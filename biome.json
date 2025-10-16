@@ -8,7 +8,8 @@
 			"!**/dist",
 			"!**/build",
 			"!**/node_modules",
-			"**/package.json"
+			"!**/package.json",
+			"!**/vite.config.ts"
 		]
 	},
 	"assist": {
