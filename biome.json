@@ -1,0 +1,88 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.2.6/schema.json",
+	"files": {
+		"includes": [
+			"**/*.ts",
+			"**/*.js",
+			"**/*.json",
+			"!**/dist",
+			"!**/build",
+			"!**/node_modules",
+			"**/package.json"
+		]
+	},
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"security": "warn",
+			"recommended": true,
+			"performance": {
+				"noAccumulatingSpread": "warn"
+			},
+			"suspicious": {
+				"noExplicitAny": "warn"
+			},
+			"style": {
+				"noDefaultExport": "error",
+				"useImportType": "off",
+				"noParameterAssign": "error",
+				"useAsConstAssertion": "error",
+				"useDefaultParameterLast": "error",
+				"useEnumInitializers": "error",
+				"useSelfClosingElements": "error",
+				"useSingleVarDeclarator": "error",
+				"noUnusedTemplateLiteral": "error",
+				"useNumberNamespace": "error",
+				"noInferrableTypes": "error",
+				"noUselessElse": "error"
+			},
+			"correctness": {
+				"useExhaustiveDependencies": {
+					"fix": "none",
+					"level": "warn",
+					"options": {}
+				},
+				"useUniqueElementIds": "warn",
+				"noUnusedVariables": {
+					"fix": "safe",
+					"level": "warn",
+					"options": {}
+				}
+			},
+			"a11y": {
+				"useMediaCaption": "warn",
+				"useButtonType": "error",
+				"noLabelWithoutControl": "off",
+				"noStaticElementInteractions": "off",
+				"useAriaPropsSupportedByRole": "off"
+			},
+			"complexity": {
+				"noForEach": "warn"
+			},
+			"nursery": {}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single",
+			"trailingCommas": "all",
+			"semicolons": "asNeeded",
+			"indentStyle": "space",
+			"jsxQuoteStyle": "double",
+			"arrowParentheses": "asNeeded"
+		},
+		"jsxRuntime": "reactClassic"
+	},
+	"formatter": {
+		"formatWithErrors": false,
+		"enabled": true,
+		"lineEnding": "lf"
+	}
+}
