@@ -3,6 +3,7 @@
 	"files": {
 		"includes": [
 			"**/*.ts",
+			"**/*.tsx",
 			"**/*.js",
 			"**/*.json",
 			"!**/dist",
@@ -42,7 +43,21 @@
 				"noUnusedTemplateLiteral": "error",
 				"useNumberNamespace": "error",
 				"noInferrableTypes": "error",
-				"noUselessElse": "error"
+				"noUselessElse": "error",
+				"useFilenamingConvention": {
+					"level": "error",
+					"options": {
+						"strictCase": true,
+						"filenameCases": ["kebab-case"]
+					}
+				},
+				"useNamingConvention": {
+					"level": "error",
+          "options": {
+            "strictCase": true
+          }
+        },
+				"useShorthandFunctionType": "error"
 			},
 			"correctness": {
 				"useExhaustiveDependencies": {
@@ -52,6 +67,11 @@
 				},
 				"useUniqueElementIds": "warn",
 				"noUnusedVariables": {
+					"fix": "safe",
+					"level": "warn",
+					"options": {}
+				},
+				"noUnusedImports": {
 					"fix": "safe",
 					"level": "warn",
 					"options": {}
@@ -65,7 +85,8 @@
 				"useAriaPropsSupportedByRole": "off"
 			},
 			"complexity": {
-				"noForEach": "warn"
+				"noForEach": "warn",
+				"useArrowFunction": "error"
 			},
 			"nursery": {}
 		}
@@ -77,12 +98,15 @@
 			"semicolons": "asNeeded",
 			"indentStyle": "space",
 			"jsxQuoteStyle": "double",
-			"arrowParentheses": "asNeeded"
+			"arrowParentheses": "asNeeded",
+			"indentWidth": 2,
+			"lineEnding": "lf",
+			"lineWidth": 120
 		},
 		"jsxRuntime": "reactClassic"
 	},
 	"formatter": {
-		"formatWithErrors": false,
+		"formatWithErrors": true,
 		"enabled": true,
 		"lineEnding": "lf"
 	}
