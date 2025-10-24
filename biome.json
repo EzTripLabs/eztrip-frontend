@@ -51,12 +51,6 @@
 						"filenameCases": ["kebab-case"]
 					}
 				},
-				"useNamingConvention": {
-					"level": "error",
-          "options": {
-            "strictCase": true
-          }
-        },
 				"useShorthandFunctionType": "error"
 			},
 			"correctness": {
