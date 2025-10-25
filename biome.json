@@ -95,7 +95,8 @@
 			"arrowParentheses": "asNeeded",
 			"indentWidth": 2,
 			"lineEnding": "lf",
-			"lineWidth": 120
+			"lineWidth": 120,
+			"quoteProperties": "preserve"
 		},
 		"jsxRuntime": "reactClassic"
 	},
