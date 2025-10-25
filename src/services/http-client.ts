@@ -9,5 +9,5 @@ api.interceptors.request.use(cfg => {
   // pegar token do store
   // const token = getAuthToken()
   // if (token) cfg.headers!['Authorization'] = `Bearer ${token}`
-  // return cfg
+  return cfg
 })
