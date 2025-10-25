@@ -22,10 +22,8 @@ if (rootElement) {
 // TODO: Validar se a pipeline de validation está funcionando
 // TOOD: Criar um adaptar para o axios (HttpClient)
 
-
 // TODO: Configurar estado global com Zustand
 
 // TODO: Configurar testes automatizados com Vitest
 // TODO: Configurar CI/CD
 // TODO: Configurar o React Hook Form e Zod para formulários
-// TODO: Configurar as variaveis do tailwindcss
