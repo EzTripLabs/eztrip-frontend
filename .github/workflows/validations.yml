@@ -13,20 +13,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-
+      # 1️⃣ Instalar pnpm primeiro
       - name: Setup pnpm
         uses: pnpm/action-setup@v3
         with:
           version: 10
 
+      # 2️⃣ Depois configurar Node + cache para pnpm
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      # 3️⃣ Instalar dependências
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # 4️⃣ Rodar verificações de qualidade
       - name: Check formatting
         run: pnpm format:check
 
