@@ -1,10 +1,11 @@
 import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
-import { LoginPage } from './pages/auth/login/page'
-import { RegisterPage } from './pages/auth/register/page'
+import { LoginPage } from '@/pages/auth/login/page'
+import { RegisterPage } from '@/pages/auth/register/page'
 import { RootComponent } from './root-component'
 
 const rootRoute = createRootRoute({
   component: RootComponent,
+  errorComponent: () => <div>Erro inesperado!</div>,
 })
 
 const registerRoute = createRoute({
