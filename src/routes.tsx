@@ -6,6 +6,7 @@ import { RootComponent } from './root-component'
 const rootRoute = createRootRoute({
   component: RootComponent,
   errorComponent: () => <div>Erro inesperado!</div>,
+  notFoundComponent: () => <div>Página não encontrada</div>,
 })
 
 const registerRoute = createRoute({

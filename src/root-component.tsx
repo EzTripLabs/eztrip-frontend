@@ -16,6 +16,7 @@ export function RootComponent() {
           Login
         </Link>
       </div>
+      <strong>Minha env: {import.meta.env.VITE_API_URL}</strong>
       <hr />
       <Outlet />
       <ReactQueryDevtools buttonPosition="top-right" />
