@@ -1,0 +1,108 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.3.0/schema.json",
+	"files": {
+		"includes": [
+			"**/*.ts",
+			"**/*.tsx",
+			"**/*.js",
+			"**/*.json",
+			"!**/dist",
+			"!**/build",
+			"!**/node_modules",
+			"!**/package.json",
+			"!**/vite.config.ts"
+		]
+	},
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"security": "warn",
+			"recommended": true,
+			"performance": {
+				"noAccumulatingSpread": "warn"
+			},
+			"suspicious": {
+				"noExplicitAny": "warn"
+			},
+			"style": {
+				"noDefaultExport": "error",
+				"useImportType": "off",
+				"noParameterAssign": "error",
+				"useAsConstAssertion": "error",
+				"useDefaultParameterLast": "error",
+				"useEnumInitializers": "error",
+				"useSelfClosingElements": "error",
+				"useSingleVarDeclarator": "error",
+				"noUnusedTemplateLiteral": "error",
+				"useNumberNamespace": "error",
+				"noInferrableTypes": "error",
+				"noUselessElse": "error",
+				"useFilenamingConvention": {
+					"level": "error",
+					"options": {
+						"strictCase": true,
+						"filenameCases": ["kebab-case"]
+					}
+				},
+				"useShorthandFunctionType": "error"
+			},
+			"correctness": {
+				"useExhaustiveDependencies": {
+					"fix": "none",
+					"level": "warn",
+					"options": {}
+				},
+				"useUniqueElementIds": "warn",
+				"noUnusedVariables": {
+					"fix": "safe",
+					"level": "warn",
+					"options": {}
+				},
+				"noUnusedImports": {
+					"fix": "safe",
+					"level": "warn",
+					"options": {}
+				}
+			},
+			"a11y": {
+				"useMediaCaption": "warn",
+				"useButtonType": "error",
+				"noLabelWithoutControl": "off",
+				"noStaticElementInteractions": "off",
+				"useAriaPropsSupportedByRole": "off"
+			},
+			"complexity": {
+				"noForEach": "warn",
+				"useArrowFunction": "error"
+			},
+			"nursery": {}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single",
+			"trailingCommas": "all",
+			"semicolons": "asNeeded",
+			"indentStyle": "space",
+			"jsxQuoteStyle": "double",
+			"arrowParentheses": "asNeeded",
+			"indentWidth": 2,
+			"lineEnding": "lf",
+			"lineWidth": 120,
+			"quoteProperties": "preserve"
+		},
+		"jsxRuntime": "reactClassic"
+	},
+	"formatter": {
+		"formatWithErrors": true,
+		"enabled": true,
+		"lineEnding": "lf"
+	}
+}
