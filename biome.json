@@ -76,7 +76,8 @@
 				"useButtonType": "error",
 				"noLabelWithoutControl": "off",
 				"noStaticElementInteractions": "off",
-				"useAriaPropsSupportedByRole": "off"
+				"useAriaPropsSupportedByRole": "off",
+				"noSvgWithoutTitle": "off"
 			},
 			"complexity": {
 				"noForEach": "warn",

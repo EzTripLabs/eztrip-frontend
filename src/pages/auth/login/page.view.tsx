@@ -1,27 +1,46 @@
+import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { EzTripIcon } from '@/components/eztrip-icon'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import type { useLoginPageModel } from './page.model'
 
-export const LoginPageView = ({
-  state,
-  setState,
-  count,
-  increment,
-  decrement,
-}: ReturnType<typeof useLoginPageModel>) => {
+export const LoginPageView = ({ register, handleSubmit, errors }: ReturnType<typeof useLoginPageModel>) => {
+  const { t } = useTranslation()
+
   return (
-    <div>
-      Login Page {state}{' '}
-      <button type="button" onClick={() => setState(prev => prev + 1)}>
-        increase count
-      </button>
-      <div className="p-2 border rounded-xl">
-        <p>Contador global: {count}</p>
-        <button type="button" className="mr-2 px-2 py-1 bg-blue-500 text-white rounded" onClick={increment}>
-          Incrementar
-        </button>
-        <button type="button" className="px-2 py-1 bg-red-500 text-white rounded" onClick={decrement}>
-          Decrementar
-        </button>
-      </div>
-    </div>
+    <main className="h-dvh px-4 flex items-center justify-center">
+      <form
+        className="w-full p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
+        onSubmit={handleSubmit}
+      >
+        <EzTripIcon className="h-20 w-auto" />
+
+        <h1>{t('Login to your account')}</h1>
+
+        <fieldset className="w-full">
+          <Input type="email" placeholder={t('Email')} {...register('email')} />
+
+          {errors.email?.message && <div className="px-3 text-sm text-destructive">{t(errors.email?.message)}</div>}
+        </fieldset>
+
+        <fieldset className="w-full">
+          <Input type="password" placeholder={t('Password')} {...register('password')} />
+
+          {errors.password?.message && (
+            <div className="px-3 text-sm text-destructive">{t(errors.password?.message)}</div>
+          )}
+        </fieldset>
+
+        <Button className="w-full">{t('Login')}</Button>
+
+        <p className="text-accent-foreground">
+          {t("Don't have an account?")}{' '}
+          <Link to="/register" className="underline">
+            {t('Sign up')}
+          </Link>
+        </p>
+      </form>
+    </main>
   )
 }

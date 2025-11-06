@@ -1,9 +1,16 @@
-import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
+import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
+import { logoutService, refreshService } from './services/auth'
+import type { AuthStoreState } from './stores/auth-store'
 
-const rootRoute = createRootRoute({
+type RouterContext = {
+  authState: AuthStoreState
+}
+
+const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
   errorComponent: () => <div>Erro inesperado!</div>,
   notFoundComponent: () => <div>Página não encontrada</div>,
@@ -21,12 +28,56 @@ const loginRoute = createRoute({
   component: LoginPage,
 })
 
-const routeTree = rootRoute.addChildren([registerRoute, loginRoute])
+const privateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'private',
+  beforeLoad: async ({ context }) => {
+    if (context.authState.isAuthenticated) {
+      return
+    }
+
+    const itWasPreviouslyAuthenticated = localStorage.getItem('eztrip:logged-in') === 'true'
+
+    if (itWasPreviouslyAuthenticated) {
+      try {
+        const data = await refreshService()
+
+        if (data.accessToken) {
+          await context.authState.authenticate(data.user)
+
+          context.authState.isAuthenticated = true
+
+          return
+        }
+      } catch {
+        await logoutService()
+      }
+    }
+
+    throw redirect({ to: '/login' })
+  },
+  component: () => <Outlet />,
+})
+
+const tripsRoute = createRoute({
+  getParentRoute: () => privateRoute,
+  path: '/trips',
+  component: TripsPage,
+})
+
+const routeTree = rootRoute.addChildren([registerRoute, loginRoute, privateRoute.addChildren([tripsRoute])])
 
 export const router = createRouter({
   routeTree,
   defaultPreload: 'intent',
   scrollRestoration: true,
+  context: {
+    authState: {
+      user: undefined,
+      isAuthenticated: false,
+      authenticate: async () => {},
+    },
+  },
 })
 
 declare module '@tanstack/react-router' {
