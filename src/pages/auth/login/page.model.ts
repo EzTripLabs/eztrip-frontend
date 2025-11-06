@@ -34,7 +34,7 @@ export const useLoginPageModel = ({ loginService }: { loginService: LoginService
   const { mutateAsync, isPending } = useMutation({
     mutationFn: loginService,
     onSuccess: async data => {
-      await authenticate(data.user)
+      await authenticate(data.user, data.accessToken)
 
       navigate({ to: '/trips' })
     },

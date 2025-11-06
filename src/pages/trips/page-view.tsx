@@ -14,7 +14,7 @@ export const TripsPageView = ({ user, handleLogout }: ReturnType<typeof useTrips
       <main className="p-4">
         {user && <p>Welcome, {user.name}!</p>}
 
-        <Button type="button" onClick={() => handleLogout}>
+        <Button type="button" onClick={() => handleLogout()}>
           {t('Logout')}
         </Button>
       </main>

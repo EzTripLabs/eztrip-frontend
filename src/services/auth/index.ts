@@ -1,7 +1,7 @@
 import type { User } from '@/types/user-types'
 import { httpClient } from '../http-client'
 
-type AuthResponse = {
+export type AuthResponse = {
   accessToken: string
   user: User
 }
