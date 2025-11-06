@@ -8,7 +8,7 @@ export type TranslationContract = {
   'Login to your account': string
   'Login': string
   "Don't have an account?": string
-  "Sign up": string
+  'Sign up': string
   'Invalid credentials': string
   'An unexpected error occurred': string
 }
