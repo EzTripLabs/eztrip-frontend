@@ -114,4 +114,22 @@ describe('<LoginPage />', () => {
     const registerLink = screen.getByTestId('register-link')
     expect(registerLink).toHaveAttribute('href', '/register')
   })
+
+  // Testa redirecionamento após login bem sucedido
+  it('should navigate to trips page after successful login', async () => {
+    loginServiceMock.mockImplementation(async () => fakeLoginServiceResponse)
+
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: '/login',
+    })
+
+    // Preenche o formulário
+    await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
+    await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
+
+    // Submete o formulário
+    await userEvent.click(screen.getByTestId('submit-button'))
+
+    expect(screen.getByTestId('location-path')).toHaveTextContent('/trips')
+  })
 })

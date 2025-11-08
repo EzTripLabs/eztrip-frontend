@@ -7,6 +7,7 @@ import {
   Outlet,
   type RegisteredRouter,
   RouterProvider,
+  useLocation,
 } from '@tanstack/react-router'
 import { type RenderOptions, render, waitFor } from '@testing-library/react'
 import i18n from 'i18next'
@@ -70,6 +71,11 @@ export const MockedRouter = ({ initialLocation = '/', mockRoute, children }: Moc
   return <RouterProvider router={router} />
 }
 
+const LocationDisplay = () => {
+  const location = useLocation()
+  return <div data-testid="location-path">{location.pathname}</div>
+}
+
 export const renderWithProviders = async <R extends keyof Routes>(
   component: React.ReactElement,
   {
@@ -84,6 +90,7 @@ export const renderWithProviders = async <R extends keyof Routes>(
     <QueryClientProvider client={queryClient}>
       <MockedRouter initialLocation={initialLocation} mockRoute={mockRoute}>
         {component}
+        <LocationDisplay />
       </MockedRouter>
     </QueryClientProvider>,
     options,
