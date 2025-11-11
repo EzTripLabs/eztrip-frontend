@@ -110,12 +110,14 @@ The project uses a modern styling approach with:
 pnpm install
 ```
 
-2. Start development server:
+2. Copy ```.env.example```, paste and rename it to ```.env```
+
+3. Start development server:
 ```bash
 pnpm dev
 ```
 
-3. Build for production:
+4. Build for production:
 ```bash
 pnpm build
 ```
