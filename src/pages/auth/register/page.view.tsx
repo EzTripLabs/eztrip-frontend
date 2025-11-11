@@ -1,33 +1,65 @@
 import { useTranslation } from 'react-i18next'
 import type { useRegisterPageModel } from './page.model'
+import { EzTripIcon } from '@/components/eztrip-icon'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Link } from '@tanstack/react-router'
 
-export const RegisterPageView = ({
-  state,
-  setState,
-  count,
-  increment,
-  decrement,
-}: ReturnType<typeof useRegisterPageModel>) => {
+export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<typeof useRegisterPageModel>) => {
   const { t } = useTranslation()
+
   return (
-    <div>
-      Register Page {state}{' '}
-      <button type="button" onClick={() => setState(prev => prev + 1)}>
-        increase count
-      </button>
-      <p>
-        exemplo de tradução
-        {t('Trips')}
-      </p>
-      <div className="p-2 border rounded-xl">
-        <p>Contador global: {count}</p>
-        <button type="button" className="mr-2 px-2 py-1 bg-blue-500 text-white rounded" onClick={increment}>
-          Incrementar
-        </button>
-        <button type="button" className="px-2 py-1 bg-red-500 text-white rounded" onClick={decrement}>
-          Decrementar
-        </button>
-      </div>
-    </div>
+    <main className="h-dvh px-4 flex items-center justify-center">
+      <form
+        data-testid="login-form"
+        className="w-full p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
+        onSubmit={handleSubmit}
+      >
+        <EzTripIcon className="h-20 w-auto" />
+
+        <h1 data-testid="login-title">{t('Login to your account')}</h1>
+
+        <fieldset className="w-full">
+          <Input data-testid="name-input" type="name" placeholder={t('Name')} {...register('name')} />
+
+          {errors.name?.message && (
+            <div data-testid="name-error" className="px-3 text-sm text-destructive">
+              {t(errors.name?.message)}
+            </div>
+          )}
+        </fieldset>
+
+        <fieldset className="w-full">
+          <Input data-testid="email-input" type="email" placeholder={t('Email')} {...register('email')} />
+
+          {errors.email?.message && (
+            <div data-testid="email-error" className="px-3 text-sm text-destructive">
+              {t(errors.email?.message)}
+            </div>
+          )}
+        </fieldset>
+
+        <fieldset className="w-full">
+          <Input data-testid="password-input" type="password" placeholder={t('Password')} {...register('password')} />
+
+          {errors.password?.message && (
+            <div data-testid="password-error" className="px-3 text-sm text-destructive">
+              {t(errors.password?.message)}
+            </div>
+          )}
+        </fieldset>
+
+        <Button data-testid="submit-button" className="w-full">
+          {t('Login')}
+        </Button>
+
+        <p className="text-accent-foreground">
+          {t("Don't have an account?")}{' '}
+          <Link to="/register" data-testid="register-link" className="underline">
+            {t('Sign up')}
+          </Link>
+        </p>
+      </form>
+    </main>
   )
 }

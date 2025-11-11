@@ -1,10 +1,49 @@
-import { useState } from 'react'
-import { useExampleStore } from '@/stores/example-store'
+import { z } from 'zod/v4'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import type { RegisterService } from '@/services/auth'
+import { toast } from 'sonner'
+import { useNavigate } from '@tanstack/react-router'
+import { useErrorHandler } from '@/utils/use-error-handler'
 
-export const useRegisterPageModel = () => {
-  const { count, increment, decrement } = useExampleStore()
+const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W).{8,}$/
 
-  const [state, setState] = useState(0)
+const registerFormSchema = z.object({
+  name: z
+    .string()
+    .min(2, { message: 'Name must be at least 2 characters' })
+    .max(255, { message: 'Name cannot have more than 255 characters' }),
+  email: z.email({ message: 'Invalid email' }),
+  password: z.string().min(8, { message: 'Password must be at least 8 characters' }).regex(passwordPattern, {
+    message: 'Password must contain an uppercase letter, a lowercase letter, a number and a symbol',
+  }),
+})
 
-  return { state, setState, count, increment, decrement }
+type RegisterFormSchema = z.infer<typeof registerFormSchema>
+
+export const useRegisterPageModel = ({ registerService }: { registerService: RegisterService }) => {
+  const navigate = useNavigate()
+  const { errorHandler } = useErrorHandler()
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormSchema>({
+    resolver: zodResolver(registerFormSchema),
+  })
+
+  const { mutateAsync } = useMutation({
+    mutationFn: registerService,
+    onSuccess() {
+      toast.success('Registration successful!')
+      setTimeout(() => {
+        navigate({ to: '/login' })
+      }, 2000)
+    },
+    onError: errorHandler,
+  })
+
+  return { register, handleSubmit: handleSubmit(data => mutateAsync(data)), errors }
 }

@@ -1,6 +1,22 @@
 import type { User } from '@/types/user-types'
 import { httpClient } from '../http-client'
 
+export type RegisterResponse = {
+  isSuccess: boolean
+  erros: {
+    message: string
+    messageValues: string
+  }[]
+  data: string
+}
+
+export type RegisterService = (body: { name: string; email: string; password: string }) => Promise<RegisterResponse>
+
+export const registerService: RegisterService = async body => {
+  const { data } = await httpClient.post<RegisterResponse>('/auth/register', body)
+  return data
+}
+
 export type AuthResponse = {
   accessToken: string
   user: User
