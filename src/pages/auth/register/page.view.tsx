@@ -49,14 +49,29 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
           )}
         </fieldset>
 
+        <fieldset className="w-full">
+          <Input
+            data-testid="password-confirmation-input"
+            type="password"
+            placeholder={t('Confirm Password')}
+            {...register('password')}
+          />
+
+          {errors.password?.message && (
+            <div data-testid="password-error" className="px-3 text-sm text-destructive">
+              {t(errors.password?.message)}
+            </div>
+          )}
+        </fieldset>
+
         <Button data-testid="submit-button" className="w-full">
           {t('Login')}
         </Button>
 
         <p className="text-accent-foreground">
-          {t("Don't have an account?")}{' '}
-          <Link to="/register" data-testid="register-link" className="underline">
-            {t('Sign up')}
+          {t('Already have an account?')}{' '}
+          <Link to="/login" data-testid="register-link" className="underline">
+            {t('Sign in')}
           </Link>
         </p>
       </form>

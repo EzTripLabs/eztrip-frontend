@@ -14,4 +14,7 @@ export const translationPtBr: TranslationContract = {
   'Sign up': 'Cadastre-se',
   'Invalid credentials': 'Credenciais inválidas',
   'An unexpected error occurred': 'Ocorreu um erro inesperado',
+  'Sign in': 'Fazer login',
+  'Already have an account?': 'Ja tem uma conta?',
+  'Confirm Password': 'Confirmar senha',
 }

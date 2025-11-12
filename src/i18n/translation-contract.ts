@@ -7,8 +7,11 @@ export type TranslationContract = {
   'Password must contain an uppercase letter, a lowercase letter, a number and a symbol': string
   'Login to your account': string
   'Login': string
+  'Already have an account?': string
+  'Sign in': string
   "Don't have an account?": string
   'Sign up': string
   'Invalid credentials': string
   'An unexpected error occurred': string
+  'Confirm Password': string
 }

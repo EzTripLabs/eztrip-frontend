@@ -14,4 +14,7 @@ export const translationEnUs: TranslationContract = {
   'Sign up': 'Sign up',
   'Invalid credentials': 'Invalid credentials',
   'An unexpected error occurred': 'An unexpected error occurred',
+  'Sign in': 'Sign in',
+  'Already have an account?': 'Already have an account?',
+  'Confirm Password': 'Confirm Password',
 }
