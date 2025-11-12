@@ -12,7 +12,7 @@ export const useErrorHandler = () => {
     }
 
     if (error instanceof AxiosError) {
-      const responseErrors = error.response?.data?.errors as
+      const responseErrors = error.response?.data?.errorMessages as
         | Array<{ message: string; messageValues: Record<string, string> }>
         | undefined
 
