@@ -1,9 +1,9 @@
-import { useTranslation } from 'react-i18next'
-import type { useRegisterPageModel } from './page.model'
-import { EzTripIcon } from '@/components/eztrip-icon'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { EzTripIcon } from '@/components/eztrip-icon'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import type { useRegisterPageModel } from './page.model'
 
 export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<typeof useRegisterPageModel>) => {
   const { t } = useTranslation()
