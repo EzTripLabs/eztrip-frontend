@@ -26,7 +26,7 @@ export const RegisterPageView = ({
       >
         <EzTripIcon className="h-20 w-auto" />
 
-        <h1 data-testid="login-title">{t("Create an account")}</h1>
+        <h1 data-testid="login-title">{t("Create your account")}</h1>
 
         <fieldset className="w-full gap-4">
           <InputWithLabel
