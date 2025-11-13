@@ -105,7 +105,7 @@ export const RegisterPageView = ({
         </fieldset>
 
         <Button data-testid="submit-button" className="w-full">
-          {t("Login")}
+          {t("Create Account")}
         </Button>
 
         <p className="text-accent-foreground">

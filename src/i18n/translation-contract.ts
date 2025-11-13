@@ -18,4 +18,5 @@ export type TranslationContract = {
   'Confirm password must match the password': string
   'Name must be at least 2 characters': string
   'Create your account': string
+  'Create Account': string
 }

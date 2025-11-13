@@ -21,4 +21,5 @@ export const translationPtBr: TranslationContract = {
   'Confirm password must match the password': 'As senhas não coincidem',
   'Name must be at least 2 characters': 'Nome precisa ter ao menos 2 caracteres',
   'Create your account': 'Crie sua conta',
+  'Create Account': 'Criar conta',
 }

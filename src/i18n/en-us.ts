@@ -21,4 +21,5 @@ export const translationEnUs: TranslationContract = {
   'Confirm password must match the password': 'Confirm password must match the password',
   'Name must be at least 2 characters': 'Name must be at least 2 characters',
   'Create your account': 'Create your account',
+  'Create Account': 'Create Account',
 }
