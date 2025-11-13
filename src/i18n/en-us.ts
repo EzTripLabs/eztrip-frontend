@@ -2,6 +2,7 @@ import type { TranslationContract } from './translation-contract'
 
 export const translationEnUs: TranslationContract = {
   'Trips': 'Trips',
+  'Name': 'Name',
   'Email': 'Email',
   'Password': 'Password',
   'Invalid email': 'Invalid email',
@@ -17,4 +18,7 @@ export const translationEnUs: TranslationContract = {
   'Sign in': 'Sign in',
   'Already have an account?': 'Already have an account?',
   'Confirm Password': 'Confirm Password',
+  'Confirm password must match the password': 'Confirm password must match the password',
+  'Name must be at least 2 characters': 'Name must be at least 2 characters',
+  'Create your account': 'Create your account',
 }

@@ -1,5 +1,6 @@
 export type TranslationContract = {
   'Trips': string
+  'Name': string
   'Email': string
   'Password': string
   'Invalid email': string
@@ -14,4 +15,7 @@ export type TranslationContract = {
   'Invalid credentials': string
   'An unexpected error occurred': string
   'Confirm Password': string
+  'Confirm password must match the password': string
+  'Name must be at least 2 characters': string
+  'Create your account': string
 }

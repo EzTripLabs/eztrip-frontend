@@ -1,12 +1,21 @@
-import { useTranslation } from 'react-i18next'
-import type { useRegisterPageModel } from './page.model'
-import { EzTripIcon } from '@/components/eztrip-icon'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Link } from '@tanstack/react-router'
+import { useTranslation } from "react-i18next";
+import type { useRegisterPageModel } from "./page.model";
+import { EzTripIcon } from "@/components/eztrip-icon";
+import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { InputWithLabel } from "@/components/ui/inputLabel";
+import { useId } from "react";
 
-export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<typeof useRegisterPageModel>) => {
-  const { t } = useTranslation()
+export const RegisterPageView = ({
+  register,
+  handleSubmit,
+  errors,
+}: ReturnType<typeof useRegisterPageModel>) => {
+  const { t } = useTranslation();
+  const nameId = useId();
+  const emailId = useId();
+  const passwordId = useId();
+  const confirmPasswordId = useId();
 
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
@@ -17,64 +26,95 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
       >
         <EzTripIcon className="h-20 w-auto" />
 
-        <h1 data-testid="login-title">{t('Login to your account')}</h1>
+        <h1 data-testid="login-title">{t("Create an account")}</h1>
 
-        <fieldset className="w-full">
-          <Input data-testid="name-input" type="name" placeholder={t('Name')} {...register('name')} />
-
+        <fieldset className="w-full gap-4">
+          <InputWithLabel
+            label={t("Name")}
+            nameId={nameId}
+            data-testid="name-input"
+            type="name"
+            placeholder={t("Name")}
+            {...register("name")}
+          />
           {errors.name?.message && (
-            <div data-testid="name-error" className="px-3 text-sm text-destructive">
+            <div
+              data-testid="Password-error"
+              className="px-3 text-sm text-destructive"
+            >
               {t(errors.name?.message)}
             </div>
           )}
         </fieldset>
 
-        <fieldset className="w-full">
-          <Input data-testid="email-input" type="email" placeholder={t('Email')} {...register('email')} />
-
+        <fieldset className="w-full gap-4">
+          <InputWithLabel
+            label={t("Email")}
+            nameId={emailId}
+            data-testid="email-input"
+            type="email"
+            placeholder={t("Email")}
+            {...register("email")}
+          />
           {errors.email?.message && (
-            <div data-testid="email-error" className="px-3 text-sm text-destructive">
+            <div
+              data-testid="Password-error"
+              className="px-3 text-sm text-destructive"
+            >
               {t(errors.email?.message)}
             </div>
           )}
         </fieldset>
 
-        <fieldset className="w-full">
-          <Input data-testid="password-input" type="password" placeholder={t('Password')} {...register('password')} />
-
+        <fieldset className="w-full gap-4">
+          <InputWithLabel
+            label={t("Password")}
+            nameId={passwordId}
+            data-testid="password-input"
+            type="password"
+            placeholder={t("Password")}
+            {...register("password")}
+          />
           {errors.password?.message && (
-            <div data-testid="password-error" className="px-3 text-sm text-destructive">
+            <div
+              data-testid="Password-error"
+              className="px-3 text-sm text-destructive"
+            >
               {t(errors.password?.message)}
             </div>
           )}
         </fieldset>
 
-        <fieldset className="w-full">
-          <Input
-            data-testid="password-confirmation-input"
+        <fieldset className="w-full gap-4">
+          <InputWithLabel
+            label={t("Confirm Password")}
+            nameId={confirmPasswordId}
+            data-testid="confirm-password-input"
             type="password"
-            placeholder={t('Confirm Password')}
-            {...register('password')}
+            placeholder={t("Confirm Password")}
+            {...register("confirmPassword")}
           />
-
-          {errors.password?.message && (
-            <div data-testid="password-error" className="px-3 text-sm text-destructive">
-              {t(errors.password?.message)}
+          {errors.confirmPassword?.message && (
+            <div
+              data-testid="confirmPassword-error"
+              className="px-3 text-sm text-destructive"
+            >
+              {t(errors.confirmPassword?.message)}
             </div>
           )}
         </fieldset>
 
         <Button data-testid="submit-button" className="w-full">
-          {t('Login')}
+          {t("Login")}
         </Button>
 
         <p className="text-accent-foreground">
-          {t('Already have an account?')}{' '}
+          {t("Already have an account?")}{" "}
           <Link to="/login" data-testid="register-link" className="underline">
-            {t('Sign in')}
+            {t("Sign in")}
           </Link>
         </p>
       </form>
     </main>
-  )
-}
+  );
+};

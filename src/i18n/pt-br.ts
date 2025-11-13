@@ -2,6 +2,7 @@ import type { TranslationContract } from './translation-contract'
 
 export const translationPtBr: TranslationContract = {
   'Trips': 'Viagens',
+  'Name': 'Nome',
   'Email': 'E-mail',
   'Password': 'Senha',
   'Invalid email': 'E-mail inválido',
@@ -17,4 +18,7 @@ export const translationPtBr: TranslationContract = {
   'Sign in': 'Fazer login',
   'Already have an account?': 'Ja tem uma conta?',
   'Confirm Password': 'Confirmar senha',
+  'Confirm password must match the password': 'As senhas não coincidem',
+  'Name must be at least 2 characters': 'Nome precisa ter ao menos 2 caracteres',
+  'Create your account': 'Crie sua conta',
 }
