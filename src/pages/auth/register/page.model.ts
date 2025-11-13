@@ -1,10 +1,10 @@
-import { z } from 'zod/v4'
-import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import type { RegisterService } from '@/services/auth'
-import { toast } from 'sonner'
 import { useNavigate } from '@tanstack/react-router'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod/v4'
+import type { RegisterService } from '@/services/auth'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W).{8,}$/

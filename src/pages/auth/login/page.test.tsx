@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LoginService } from '@/services/auth'
+import { renderWithProviders } from '../../../utils/tests/render-with-providers'
 import { useLoginPageModel } from './page.model'
 import { LoginPageView } from './page.view'
-import { renderWithProviders } from './render-with-router'
 
 const fakeLoginServiceResponse = {
   accessToken: 'fake-token',

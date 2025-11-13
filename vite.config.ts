@@ -15,7 +15,7 @@ export default defineConfig({
   test: {
     globals: true,             // Permite usar describe, it, expect sem importar
     environment: "jsdom",      // Simula o navegador
-    setupFiles: "./src/setupTests.ts", // Arquivo de setup
+    setupFiles: "./src/setup-tests.ts", // Arquivo de setup
     css: true,                 // Permite importar CSS/Tailwind nos testes
     coverage: {
       provider: "v8",          // Gera relatório de cobertura
