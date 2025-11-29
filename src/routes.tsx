@@ -16,6 +16,12 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: () => <div>Página não encontrada</div>,
 })
 
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  beforeLoad: () => redirect({ to: '/trips' }),
+})
+
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/register',
@@ -65,7 +71,7 @@ const tripsRoute = createRoute({
   component: TripsPage,
 })
 
-const routeTree = rootRoute.addChildren([registerRoute, loginRoute, privateRoute.addChildren([tripsRoute])])
+const routeTree = rootRoute.addChildren([indexRoute, registerRoute, loginRoute, privateRoute.addChildren([tripsRoute])])
 
 export const router = createRouter({
   routeTree,

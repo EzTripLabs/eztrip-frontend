@@ -2,12 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod/v4'
 import type { RegisterService } from '@/services/auth'
+import { passwordPattern } from '@/utils/password-regex'
 import { useErrorHandler } from '@/utils/use-error-handler'
-
-const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W).{8,}$/
 
 const registerFormSchema = z
   .object({
@@ -29,6 +29,7 @@ const registerFormSchema = z
 type RegisterFormSchema = z.infer<typeof registerFormSchema>
 
 export const useRegisterPageModel = ({ registerService }: { registerService: RegisterService }) => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { errorHandler } = useErrorHandler()
 
@@ -43,10 +44,9 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
   const { mutateAsync } = useMutation({
     mutationFn: registerService,
     onSuccess() {
-      toast.success('Registration successful!')
-      setTimeout(() => {
-        navigate({ to: '/login' })
-      }, 2000)
+      toast.success(t('Account created successfully'))
+
+      navigate({ to: '/login' })
     },
     onError: errorHandler,
   })

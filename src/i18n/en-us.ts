@@ -22,4 +22,5 @@ export const translationEnUs: TranslationContract = {
   'Name must be at least 2 characters': 'Name must be at least 2 characters',
   'Create your account': 'Create your account',
   'Create Account': 'Create Account',
+  'Account created successfully': 'Account created successfully',
 }

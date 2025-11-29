@@ -22,4 +22,5 @@ export const translationPtBr: TranslationContract = {
   'Name must be at least 2 characters': 'Nome precisa ter ao menos 2 caracteres',
   'Create your account': 'Crie sua conta',
   'Create Account': 'Criar conta',
+  'Account created successfully': 'Conta criada com sucesso',
 }

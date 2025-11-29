@@ -5,9 +5,8 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod/v4'
 import type { LoginService } from '@/services/auth'
 import { useAuthStore } from '@/stores/auth-store'
+import { passwordPattern } from '@/utils/password-regex'
 import { useErrorHandler } from '@/utils/use-error-handler'
-
-const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W).{8,}$/
 
 const loginFormSchema = z.object({
   email: z.email({ message: 'Invalid email' }),

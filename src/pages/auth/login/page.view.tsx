@@ -1,20 +1,18 @@
-import { Link } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
-import { EzTripIcon } from "@/components/eztrip-icon";
-import { Button } from "@/components/ui/button";
-import type { useLoginPageModel } from "./page.model";
-import { useId } from "react";
-import { InputWithLabel } from "@/components/ui/inputLabel";
+import { Link } from '@tanstack/react-router'
+import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import { EzTripIcon } from '@/components/eztrip-icon'
+import { Button } from '@/components/ui/button'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import type { useLoginPageModel } from './page.model'
 
-export const LoginPageView = ({
-  register,
-  handleSubmit,
-  errors,
-  isPending,
-}: ReturnType<typeof useLoginPageModel>) => {
-  const { t } = useTranslation();
-  const emailId = useId();
-  const passwordId = useId();
+export const LoginPageView = ({ register, handleSubmit, errors, isPending }: ReturnType<typeof useLoginPageModel>) => {
+  const { t } = useTranslation()
+
+  const emailId = useId()
+  const passwordId = useId()
+
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
       <form
@@ -24,65 +22,43 @@ export const LoginPageView = ({
       >
         <EzTripIcon className="h-20 w-auto" />
 
-        <h1 data-testid="login-title">{t("Login to your account")}</h1>
+        <h1 data-testid="login-title">{t('Login to your account')}</h1>
 
-        <fieldset className="w-full gap-4">
-          <InputWithLabel
-            label={t("Email")}
-            nameId={emailId}
-            data-testid="email-input"
-            type="email"
-            placeholder={t("Email")}
-            {...register("email")}
-          />
-          {errors.email?.message && (
-            <div
-              data-testid="Password-error"
-              className="px-3 text-sm text-destructive"
-            >
-              {t(errors.email?.message)}
-            </div>
-          )}
-        </fieldset>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor={emailId}>{t('Email')}</FieldLabel>
 
-        <fieldset className="w-full gap-4">
-          <InputWithLabel
-            label={t("Password")}
-            nameId={passwordId}
-            data-testid="password-input"
-            type="password"
-            placeholder={t("Password")}
-            {...register("password")}
-          />
-          {errors.password?.message && (
-            <div
-              data-testid="Password-error"
-              className="px-3 text-sm text-destructive"
-            >
-              {t(errors.password?.message)}
-            </div>
-          )}
-        </fieldset>
+            <Input
+              id={emailId}
+              type="email"
+              placeholder="m@example.com"
+              data-testid="email-input"
+              {...register('email')}
+            />
 
-        <Button
-          data-testid="submit-button"
-          className="w-full"
-          disabled={isPending}
-        >
-          {t("Login")}
-        </Button>
+            <FieldError data-testid="email-error">{t(errors.email?.message ?? '')}</FieldError>
+          </Field>
 
-        <p className="text-accent-foreground">
-          {t("Don't have an account?")}{" "}
-          <Link
-            to="/register"
-            data-testid="register-link"
-            className="underline"
-          >
-            {t("Sign up")}
-          </Link>
-        </p>
+          <Field>
+            <FieldLabel htmlFor={passwordId}>{t('Password')}</FieldLabel>
+
+            <Input id={passwordId} type="password" data-testid="password-input" {...register('password')} />
+
+            <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
+          </Field>
+
+          <Button data-testid="submit-button" className="w-full" disabled={isPending}>
+            {t('Login')}
+          </Button>
+
+          <FieldDescription className="px-6 text-center">
+            {t("Don't have an account?")}{' '}
+            <Link to="/register" data-testid="register-link" className="underline">
+              {t('Sign up')}
+            </Link>
+          </FieldDescription>
+        </FieldGroup>
       </form>
     </main>
-  );
-};
+  )
+}

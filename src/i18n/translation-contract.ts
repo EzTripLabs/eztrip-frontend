@@ -19,4 +19,5 @@ export type TranslationContract = {
   'Name must be at least 2 characters': string
   'Create your account': string
   'Create Account': string
+  'Account created successfully': string
 }
