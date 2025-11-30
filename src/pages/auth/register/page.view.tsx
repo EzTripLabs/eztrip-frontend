@@ -19,7 +19,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
       <form
-        className="w-full p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
+        className="w-full max-w-140 p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
         onSubmit={handleSubmit}
         data-testid="register-form"
       >
@@ -82,7 +82,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
             {t('Create Account')}
           </Button>
 
-          <FieldDescription>
+          <FieldDescription className="px-6 text-center">
             {t('Already have an account?')}{' '}
             <Link to="/login" data-testid="login-link" className="underline">
               {t('Sign in')}
