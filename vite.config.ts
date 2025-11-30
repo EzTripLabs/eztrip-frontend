@@ -12,17 +12,20 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  preview: {
+    port: 5173,
+  },
   test: {
-    globals: true,             // Permite usar describe, it, expect sem importar
-    environment: "jsdom",      // Simula o navegador
-    setupFiles: "./src/setup-tests.ts", // Arquivo de setup
-    css: true,                 // Permite importar CSS/Tailwind nos testes
+    globals: true,
+    environment: "jsdom",
+    setupFiles: "./src/setup-tests.ts",
+    css: true,
     coverage: {
-      provider: "v8",          // Gera relatório de cobertura
+      provider: "v8",
       reporter: ["text", "html"],
     },
     alias: {
-      "@": "/src",             // Garante que o alias funciona nos testes
+      "@": "/src",
     },
   },
 })
