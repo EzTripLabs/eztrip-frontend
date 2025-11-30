@@ -19,13 +19,13 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
       <form
-        data-testid="login-form"
         className="w-full p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
         onSubmit={handleSubmit}
+        data-testid="register-form"
       >
         <EzTripIcon className="h-20 w-auto" />
 
-        <h1 data-testid="login-title">{t('Create your account')}</h1>
+        <h1>{t('Create your account')}</h1>
 
         <FieldGroup>
           <Field>
@@ -61,7 +61,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
               {...register('password')}
             />
 
-            <FieldError data-testid="Password-error">{t(errors.password?.message ?? '')}</FieldError>
+            <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
           </Field>
 
           <Field>
@@ -74,6 +74,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
               data-testid="confirm-password-input"
               {...register('confirmPassword')}
             />
+
             <FieldError data-testid="confirm-password-error">{t(errors.confirmPassword?.message ?? '')}</FieldError>
           </Field>
 
@@ -83,7 +84,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
 
           <FieldDescription>
             {t('Already have an account?')}{' '}
-            <Link to="/login" data-testid="register-link" className="underline">
+            <Link to="/login" data-testid="login-link" className="underline">
               {t('Sign in')}
             </Link>
           </FieldDescription>

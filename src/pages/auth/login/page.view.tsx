@@ -16,13 +16,13 @@ export const LoginPageView = ({ register, handleSubmit, errors, isPending }: Ret
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
       <form
-        data-testid="login-form"
         className="w-full p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
         onSubmit={handleSubmit}
+        data-testid="login-form"
       >
         <EzTripIcon className="h-20 w-auto" />
 
-        <h1 data-testid="login-title">{t('Login to your account')}</h1>
+        <h1>{t('Login to your account')}</h1>
 
         <FieldGroup>
           <Field>

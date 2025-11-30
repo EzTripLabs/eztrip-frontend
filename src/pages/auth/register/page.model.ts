@@ -51,5 +51,15 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
     onError: errorHandler,
   })
 
-  return { register, handleSubmit: handleSubmit(data => mutateAsync(data)), errors }
+  return {
+    register,
+    handleSubmit: handleSubmit(data =>
+      mutateAsync({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      }),
+    ),
+    errors,
+  }
 }

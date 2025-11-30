@@ -113,6 +113,10 @@ describe('<LoginPage />', () => {
 
     const registerLink = screen.getByTestId('register-link')
     expect(registerLink).toHaveAttribute('href', '/register')
+
+    await userEvent.click(registerLink)
+
+    expect(screen.getByTestId('location-path')).toHaveTextContent('/register')
   })
 
   // Testa redirecionamento após login bem sucedido
