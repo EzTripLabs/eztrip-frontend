@@ -25,13 +25,13 @@ const indexRoute = createRoute({
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/register',
-  component: RegisterPage,
+  component: () => <RegisterPage />,
 })
 
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
-  component: LoginPage,
+  component: () => <LoginPage />,
 })
 
 const privateRoute = createRoute({
@@ -68,7 +68,7 @@ const privateRoute = createRoute({
 const tripsRoute = createRoute({
   getParentRoute: () => privateRoute,
   path: '/trips',
-  component: TripsPage,
+  component: () => <TripsPage />,
 })
 
 const routeTree = rootRoute.addChildren([indexRoute, registerRoute, loginRoute, privateRoute.addChildren([tripsRoute])])

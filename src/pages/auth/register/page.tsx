@@ -5,5 +5,5 @@ import { RegisterPageView } from './page.view'
 export const RegisterPage = () => {
   const props = useRegisterPageModel({ registerService })
 
-  return RegisterPageView(props)
+  return <RegisterPageView {...props} />
 }
