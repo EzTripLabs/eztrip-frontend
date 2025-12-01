@@ -16,7 +16,7 @@ export const LoginPageView = ({ register, handleSubmit, errors, isPending }: Ret
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
       <form
-        className="w-full max-w-140 p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
+        className="w-full max-w-140 p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl shadow-[0px_10px_18px_0px] shadow-black/50"
         onSubmit={handleSubmit}
         data-testid="login-form"
       >

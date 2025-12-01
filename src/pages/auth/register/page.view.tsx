@@ -19,7 +19,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
       <form
-        className="w-full max-w-140 p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl"
+        className="w-full max-w-140 p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl shadow-[0px_10px_18px_0px] shadow-black/50"
         onSubmit={handleSubmit}
         data-testid="register-form"
       >
@@ -53,13 +53,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
           <Field>
             <Label htmlFor={passwordId}>{t('Password')}</Label>
 
-            <Input
-              id={passwordId}
-              type="password"
-              placeholder={t('Password')}
-              data-testid="password-input"
-              {...register('password')}
-            />
+            <Input id={passwordId} type="password" data-testid="password-input" {...register('password')} />
 
             <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
           </Field>
@@ -70,7 +64,6 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
             <Input
               id={confirmPasswordId}
               type="password"
-              placeholder={t('Confirm Password')}
               data-testid="confirm-password-input"
               {...register('confirmPassword')}
             />
