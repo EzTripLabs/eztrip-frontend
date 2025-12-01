@@ -20,4 +20,5 @@ export type TranslationContract = {
   'Create your account': string
   'Create Account': string
   'Account created successfully': string
+  'An account with that email already exists': string
 }

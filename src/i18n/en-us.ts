@@ -23,4 +23,5 @@ export const translationEnUs: TranslationContract = {
   'Create your account': 'Create your account',
   'Create Account': 'Create Account',
   'Account created successfully': 'Account created successfully',
+  'An account with that email already exists': 'An account with that email already exists',
 }

@@ -23,4 +23,5 @@ export const translationPtBr: TranslationContract = {
   'Create your account': 'Crie sua conta',
   'Create Account': 'Criar conta',
   'Account created successfully': 'Conta criada com sucesso',
+  'An account with that email already exists': 'Já existe uma conta com esse endereço de e-mail',
 }
