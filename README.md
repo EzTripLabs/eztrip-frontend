@@ -137,7 +137,7 @@ pnpm build
 3. **Component Structure**
    - Follow MVVM pattern for pages
    - Keep components focused and reusable
-   - Use TypeScript interfaces for props
+   - Use TypeScript types for props
 
 4. **State Management**
    - Use TanStack Query for API data
