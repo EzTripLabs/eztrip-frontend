@@ -1,0 +1,17 @@
+# FORMAT
+if ! pnpm format:check >/dev/null 2>&1; then
+  echo "❌ Falha na formatação — rode: pnpm format"
+  exit 1
+fi
+
+# LINT
+if ! pnpm lint >/dev/null 2>&1; then
+  echo "❌ Falha no lint — rode: pnpm lint:fix"
+  exit 1
+fi
+
+# TYPES
+if ! pnpm check-types >/dev/null 2>&1; then
+  echo "❌ Erro de tipos — rode: pnpm check-types"
+  exit 1
+fi

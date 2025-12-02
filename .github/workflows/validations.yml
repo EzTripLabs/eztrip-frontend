@@ -39,3 +39,7 @@ jobs:
 
       - name: Check types
         run: pnpm check-types
+
+      # 5️⃣ Rodar testes
+      - name: Run tests
+        run: pnpm test

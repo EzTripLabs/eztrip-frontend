@@ -1,33 +1,88 @@
+import { Link } from '@tanstack/react-router'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EzTripIcon } from '@/components/eztrip-icon'
+import { Button } from '@/components/ui/button'
+import { Field, FieldDescription, FieldError, FieldGroup } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import type { useRegisterPageModel } from './page.model'
 
-export const RegisterPageView = ({
-  state,
-  setState,
-  count,
-  increment,
-  decrement,
-}: ReturnType<typeof useRegisterPageModel>) => {
+export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<typeof useRegisterPageModel>) => {
   const { t } = useTranslation()
+
+  const nameId = useId()
+  const emailId = useId()
+  const passwordId = useId()
+  const confirmPasswordId = useId()
+
   return (
-    <div>
-      Register Page {state}{' '}
-      <button type="button" onClick={() => setState(prev => prev + 1)}>
-        increase count
-      </button>
-      <p>
-        exemplo de tradução
-        {t('Trips')}
-      </p>
-      <div className="p-2 border rounded-xl">
-        <p>Contador global: {count}</p>
-        <button type="button" className="mr-2 px-2 py-1 bg-blue-500 text-white rounded" onClick={increment}>
-          Incrementar
-        </button>
-        <button type="button" className="px-2 py-1 bg-red-500 text-white rounded" onClick={decrement}>
-          Decrementar
-        </button>
-      </div>
-    </div>
+    <main className="h-dvh px-4 flex items-center justify-center">
+      <form
+        className="w-full max-w-140 p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl shadow-[0px_10px_18px_0px] shadow-black/50"
+        onSubmit={handleSubmit}
+        data-testid="register-form"
+      >
+        <EzTripIcon className="h-20 w-auto" />
+
+        <h1>{t('Create your account')}</h1>
+
+        <FieldGroup>
+          <Field>
+            <Label htmlFor={nameId}>{t('Name')}</Label>
+
+            <Input id={nameId} type="name" placeholder="John Doe" data-testid="name-input" {...register('name')} />
+
+            <FieldError data-testid="name-error">{t(errors.name?.message ?? '')}</FieldError>
+          </Field>
+
+          <Field>
+            <Label htmlFor={emailId}>{t('Email')}</Label>
+
+            <Input
+              id={emailId}
+              type="email"
+              placeholder="m@example.com"
+              data-testid="email-input"
+              {...register('email')}
+            />
+
+            <FieldError data-testid="email-error">{t(errors.email?.message ?? '')}</FieldError>
+          </Field>
+
+          <Field>
+            <Label htmlFor={passwordId}>{t('Password')}</Label>
+
+            <Input id={passwordId} type="password" data-testid="password-input" {...register('password')} />
+
+            <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
+          </Field>
+
+          <Field>
+            <Label htmlFor={confirmPasswordId}>{t('Confirm Password')}</Label>
+
+            <Input
+              id={confirmPasswordId}
+              type="password"
+              data-testid="confirm-password-input"
+              {...register('confirmPassword')}
+            />
+
+            <FieldError data-testid="confirm-password-error">{t(errors.confirmPassword?.message ?? '')}</FieldError>
+          </Field>
+
+          <Button data-testid="submit-button" className="w-full">
+            {t('Create Account')}
+          </Button>
+
+          <FieldDescription className="px-6 text-center">
+            {t('Already have an account?')}{' '}
+            <Link to="/login" data-testid="login-link" className="underline">
+              {t('Sign in')}
+            </Link>
+          </FieldDescription>
+        </FieldGroup>
+      </form>
+    </main>
   )
 }

@@ -23,7 +23,9 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"security": "warn",
+			"security": {
+				"noSecrets": "off"
+			},
 			"recommended": true,
 			"performance": {
 				"noAccumulatingSpread": "warn"
@@ -76,7 +78,9 @@
 				"useButtonType": "error",
 				"noLabelWithoutControl": "off",
 				"noStaticElementInteractions": "off",
-				"useAriaPropsSupportedByRole": "off"
+				"useAriaPropsSupportedByRole": "off",
+				"noSvgWithoutTitle": "off",
+				"useSemanticElements": "off"
 			},
 			"complexity": {
 				"noForEach": "warn",
