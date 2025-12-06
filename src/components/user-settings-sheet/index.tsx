@@ -1,0 +1,67 @@
+import { LogOutIcon, User2Icon } from 'lucide-react'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Separator } from '@/components/ui/separator'
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTrigger } from '@/components/ui/sheet'
+import type { UserSummary } from '@/types/user-types'
+
+type UserSettingsSheetProps = {
+  userSummary: UserSummary
+  logout: () => void
+}
+
+export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProps) {
+  return (
+    <Sheet>
+      <SheetTrigger>
+        <Avatar className="size-12">
+          <AvatarImage src={userSummary?.avatar.url} alt={userSummary?.name} />
+          <AvatarFallback style={{ backgroundColor: userSummary.avatar.color }}>
+            {userSummary?.avatar.initials}
+          </AvatarFallback>
+        </Avatar>
+      </SheetTrigger>
+
+      <SheetContent className="gap-4 py-6 px-4">
+        <SheetHeader className="p-0 flex flex-row items-center gap-2">
+          <Avatar className="size-12">
+            <AvatarImage src={userSummary?.avatar.url} alt={userSummary?.name} />
+            <AvatarFallback style={{ backgroundColor: userSummary.avatar.color }}>
+              {userSummary?.avatar.initials}
+            </AvatarFallback>
+          </Avatar>
+
+          <span className="truncate">{userSummary.name}</span>
+        </SheetHeader>
+
+        <Separator />
+
+        <section className="flex-1 flex flex-col">
+          <Item variant="button" size="sm">
+            <ItemMedia>
+              <User2Icon className="size-5" />
+            </ItemMedia>
+
+            <ItemContent>
+              <ItemTitle>Profile</ItemTitle>
+            </ItemContent>
+          </Item>
+        </section>
+
+        <Separator />
+
+        <SheetFooter className="p-0">
+          <Item variant="button" size="sm" onClick={logout}>
+            <ItemMedia>
+              <LogOutIcon className="size-5" />
+            </ItemMedia>
+
+            <ItemContent>
+              <ItemTitle>Sign out</ItemTitle>
+            </ItemContent>
+          </Item>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  )
+}

@@ -7,3 +7,15 @@ export type User = {
   createdAt: Date
   updatedAt: Date
 }
+
+export type UserSummary = {
+  id: string
+  name: string
+  avatar: Avatar
+}
+
+export type Avatar = {
+  url: string
+  initials: string
+  color: string
+}

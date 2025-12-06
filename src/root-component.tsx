@@ -8,7 +8,7 @@ export function RootComponent() {
     <>
       <Outlet />
       <Toaster />
-      <ReactQueryDevtools buttonPosition="top-right" />
+      <ReactQueryDevtools buttonPosition="bottom-left" />
       <TanStackRouterDevtools position="bottom-right" />
     </>
   )

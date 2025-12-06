@@ -18,9 +18,16 @@ export const useTripsPageModel = () => {
     onError: errorHandler,
   })
 
+  const createTrip = () => navigate({ to: '/create-trip' })
+
+  const navigateToTrip = () => navigate({ to: '/create-trip' })
+
   return {
     user,
-    handleLogout: mutateAsync,
+    logout: mutateAsync,
+    trips: [],
+    createTrip,
+    navigateToTrip,
     isPending,
   }
 }
