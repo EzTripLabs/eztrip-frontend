@@ -1,6 +1,7 @@
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
+import { CreateTripPage } from './pages/create-trip/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
@@ -71,7 +72,18 @@ const tripsRoute = createRoute({
   component: () => <TripsPage />,
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, registerRoute, loginRoute, privateRoute.addChildren([tripsRoute])])
+const createTripRoute = createRoute({
+  getParentRoute: () => privateRoute,
+  path: '/create-trip',
+  component: () => <CreateTripPage />,
+})
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  registerRoute,
+  loginRoute,
+  privateRoute.addChildren([tripsRoute, createTripRoute]),
+])
 
 export const router = createRouter({
   routeTree,

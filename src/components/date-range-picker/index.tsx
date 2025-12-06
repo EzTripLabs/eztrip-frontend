@@ -1,0 +1,61 @@
+import { add, format } from 'date-fns'
+import { ChevronDownIcon } from 'lucide-react'
+import React from 'react'
+import type { DateRange } from 'react-day-picker'
+import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+
+type DateRangePickerProps = {
+  placeholder?: string
+  selected: DateRange | undefined
+  onChange: (dateRange: DateRange | undefined) => void
+}
+
+export function DateRangePicker({ placeholder, selected, onChange }: DateRangePickerProps) {
+  const now = new Date()
+  const [open, setOpen] = React.useState(false)
+
+  const getFormattedDate = () => {
+    const formatDate = (date: Date) => format(date, 'PP')
+
+    if (!selected?.from || !selected?.to) {
+      return ''
+    }
+
+    if (selected.from.toISOString() === selected.to.toISOString()) {
+      return `${formatDate(selected.from)}`
+    }
+
+    return `${formatDate(selected.from)} - ${formatDate(selected.to)}`
+  }
+
+  const hasDateSelected = selected?.from && selected?.to
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline" className="w-full justify-between font-normal">
+            {!hasDateSelected && <span className="text-base text-muted-foreground">{placeholder}</span>}
+
+            <span>{hasDateSelected && getFormattedDate()}</span>
+            <ChevronDownIcon />
+          </Button>
+        </PopoverTrigger>
+
+        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+          <Calendar
+            mode="range"
+            captionLayout="dropdown"
+            endMonth={add(now, { years: 100 })}
+            defaultMonth={selected?.from}
+            selected={selected}
+            onSelect={onChange}
+            className="rounded-lg border shadow-sm"
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}
