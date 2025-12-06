@@ -5,7 +5,7 @@ import { EzTripIcon } from '@/components/eztrip-icon'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import type { useLoginPageModel } from './page.model'
+import type { useLoginPageModel } from './page-model'
 
 export const LoginPageView = ({ register, handleSubmit, errors, isPending }: ReturnType<typeof useLoginPageModel>) => {
   const { t } = useTranslation()
