@@ -26,10 +26,10 @@ httpClient.interceptors.response.use(
           { withCredentials: true },
         )
 
-        const { accessToken, user } = response
+        const { accessToken, userSummary } = response
 
         // atualiza o estado global
-        useAuthStore.getState().authenticate(user, accessToken)
+        useAuthStore.getState().authenticate(userSummary, accessToken)
 
         // repete a requisição original com o novo token
         error.config.headers.Authorization = `Bearer ${accessToken}`

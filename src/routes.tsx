@@ -50,7 +50,7 @@ const privateRoute = createRoute({
         const response = await refreshService()
 
         if (response.accessToken) {
-          await context.authState.authenticate(response.user, response.accessToken)
+          await context.authState.authenticate(response.userSummary, response.accessToken)
 
           context.authState.isAuthenticated = true
 
@@ -91,7 +91,7 @@ export const router = createRouter({
   scrollRestoration: true,
   context: {
     authState: {
-      user: undefined,
+      userSummary: undefined,
       accessToken: '',
       isAuthenticated: false,
       authenticate: async () => {},

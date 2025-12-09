@@ -3,20 +3,17 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LogoutService } from '@/services/auth'
 import type { GetTripsService } from '@/services/trips'
-import type { User } from '@/types/user-types'
+import type { UserSummary } from '@/types/user-types'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
 import { useTripsPageModel } from './page-model'
 import { TripsPageView } from './page-view'
 
 describe('<TripsPage />', () => {
-  const userMock: User = {
+  const userMock: UserSummary = {
     id: '1',
     name: 'John Doe',
-    active: true,
-    avatarPath: '',
-    avatarColor: '',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    avatar: { url: '', initials: 'EN', color: '#000' },
+    language: 'enUS',
   }
   const getTripsServiceMock = vi.fn<GetTripsService>()
   const logoutServiceMock = vi.fn<LogoutService>()
@@ -33,7 +30,7 @@ describe('<TripsPage />', () => {
 
   const ComponentToRender = () => {
     const props = useTripsPageModel({
-      user: userMock,
+      userSummary: userMock,
       getTripsService: getTripsServiceMock,
       logoutService: logoutServiceMock,
       clearAuthState: clearAuthStateMock,

@@ -69,7 +69,7 @@ export const MockedRouter = ({ initialLocation = '/', mockRoute, children }: Moc
     history: memoryHistory,
     context: {
       authState: {
-        user: undefined,
+        userSummary: undefined,
         accessToken: '',
         isAuthenticated: false,
         authenticate: async () => {},

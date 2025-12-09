@@ -1,18 +1,18 @@
 import { create } from 'zustand'
-import type { User } from '@/types/user-types'
+import type { UserSummary } from '@/types/user-types'
 
 export type AuthStoreState = {
-  user: User | undefined
+  userSummary: UserSummary | undefined
   accessToken: string
   isAuthenticated: boolean
-  authenticate: (user: User, accessToken: string) => Promise<void>
+  authenticate: (user: UserSummary, accessToken: string) => Promise<void>
   clearAuthState: () => void
 }
 
 export const useAuthStore = create<AuthStoreState>()(set => ({
-  user: undefined,
+  userSummary: undefined,
   accessToken: '',
   isAuthenticated: false,
-  authenticate: async (user: User, accessToken: string) => set({ user, accessToken, isAuthenticated: true }),
-  clearAuthState: () => set({ user: undefined, accessToken: '', isAuthenticated: false }),
+  authenticate: async (userSummary, accessToken) => set({ userSummary, accessToken, isAuthenticated: true }),
+  clearAuthState: () => set({ userSummary: undefined, accessToken: '', isAuthenticated: false }),
 }))

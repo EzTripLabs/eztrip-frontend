@@ -3,17 +3,22 @@ import { useNavigate } from '@tanstack/react-router'
 import { type LogoutService } from '@/services/auth'
 import type { GetTripsService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
-import type { User } from '@/types/user-types'
+import type { UserSummary } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 type UseTripsPageModelProps = {
-  user: User
+  userSummary: UserSummary
   getTripsService: GetTripsService
   logoutService: LogoutService
   clearAuthState: () => void
 }
 
-export const useTripsPageModel = ({ user, getTripsService, logoutService, clearAuthState }: UseTripsPageModelProps) => {
+export const useTripsPageModel = ({
+  userSummary,
+  getTripsService,
+  logoutService,
+  clearAuthState,
+}: UseTripsPageModelProps) => {
   const navigate = useNavigate()
   const { errorHandler } = useErrorHandler()
 
@@ -36,7 +41,7 @@ export const useTripsPageModel = ({ user, getTripsService, logoutService, clearA
   const navigateToTrip = () => navigate({ to: '/create-trip' })
 
   return {
-    user,
+    userSummary,
     logout: mutateAsync,
     trips: data ?? [],
     createTrip,

@@ -1,17 +1,8 @@
-export type User = {
-  id: string
-  name: string
-  avatarPath: string
-  avatarColor: string
-  active: boolean
-  createdAt: Date
-  updatedAt: Date
-}
-
 export type UserSummary = {
   id: string
   name: string
   avatar: Avatar
+  language: string
 }
 
 export type Avatar = {

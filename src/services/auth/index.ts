@@ -1,4 +1,4 @@
-import type { User } from '@/types/user-types'
+import type { UserSummary } from '@/types/user-types'
 import { httpClient } from '../http-client'
 
 export type RegisterService = (body: { name: string; email: string; password: string }) => Promise<void>
@@ -9,7 +9,7 @@ export const registerService: RegisterService = async body => {
 
 export type AuthResponse = {
   accessToken: string
-  user: User
+  userSummary: UserSummary
 }
 
 export type LoginService = (body: { email: string; password: string }) => Promise<AuthResponse>
