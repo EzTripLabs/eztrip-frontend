@@ -36,7 +36,11 @@ export function DateRangePicker({ placeholder, selected, onChange }: DateRangePi
     <div className="flex flex-col gap-3">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="w-full justify-between font-normal">
+          <Button
+            variant="outline"
+            className="w-full justify-between font-normal"
+            data-testid="date-range-picker-trigger"
+          >
             {!hasDateSelected && <span className="text-base text-muted-foreground">{placeholder}</span>}
 
             <span>{hasDateSelected && getFormattedDate()}</span>

@@ -8,7 +8,7 @@ import type { CreateTripService } from '@/services/trips'
 
 type PermissionKey = keyof typeof DEFAULT_PERMISSIONS
 
-const DEFAULT_PERMISSIONS = {
+export const DEFAULT_PERMISSIONS = {
   'Invites.InviteOtherParticipants': false,
   'Invites.AcceptInvitations': false,
   'Events.Add': true,
@@ -62,8 +62,6 @@ const createTripFormSchema = z.object({
     }),
   permissions: z.record(z.string(), z.boolean()),
 })
-
-export type CreateTripFormSchema = z.infer<typeof createTripFormSchema>
 
 const MAX_STEP = 2
 

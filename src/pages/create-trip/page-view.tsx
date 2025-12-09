@@ -39,7 +39,7 @@ export const CreateTripPageView = ({
       <form className="flex-1 flex flex-col gap-6" onSubmit={handleSubmit}>
         {/* STEP 1 */}
         {step === 1 && (
-          <FieldGroup className="flex-1">
+          <FieldGroup className="flex-1" data-testid="form-step-1">
             <Field>
               <FieldLabel htmlFor={nameId}>{t('Name')}</FieldLabel>
 
@@ -99,7 +99,7 @@ export const CreateTripPageView = ({
 
         {/* STEP 2 */}
         {step === 2 && (
-          <FieldGroup className="flex-1">
+          <FieldGroup className="flex-1" data-testid="form-step-2">
             <div className="flex flex-col items-center gap-2 text-center">
               <FieldLegend className="m-0">
                 {t('Define what each participant can do on the trip, with adjustable permissions')}
@@ -128,6 +128,7 @@ export const CreateTripPageView = ({
 
                               onChange(value)
                             }}
+                            data-testid={`${permission}-permission-switch`}
                           />
                         )}
                       />
@@ -139,11 +140,11 @@ export const CreateTripPageView = ({
           </FieldGroup>
         )}
 
-        <Button type="submit" variant="default" data-testid="next-button" className="w-full">
+        <Button type="submit" variant="default" className="w-full" data-testid="submit-button">
           {t(step === maxStep ? 'Finish' : 'Next')}
         </Button>
 
-        <Button type="button" variant="secondary" data-testid="back-button" className="w-full" onClick={backStep}>
+        <Button type="button" variant="secondary" className="w-full" onClick={backStep} data-testid="back-button">
           {t('Back')}
         </Button>
       </form>
