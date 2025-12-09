@@ -20,10 +20,6 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/setup-tests.ts",
     css: true,
-    coverage: {
-      provider: "v8",
-      reporter: ["text", "html"],
-    },
     alias: {
       "@": "/src",
     },

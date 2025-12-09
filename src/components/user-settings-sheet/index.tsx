@@ -14,7 +14,7 @@ export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProp
   return (
     <Sheet>
       <SheetTrigger>
-        <Avatar className="size-12">
+        <Avatar className="size-12" data-testid="user-avatar">
           <AvatarImage src={userSummary?.avatar.url} alt={userSummary?.name} />
           <AvatarFallback style={{ backgroundColor: userSummary.avatar.color }}>
             {userSummary?.avatar.initials}
@@ -22,16 +22,18 @@ export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProp
         </Avatar>
       </SheetTrigger>
 
-      <SheetContent className="gap-4 py-6 px-4">
+      <SheetContent className="gap-4 py-6 px-4" data-testid="user-settings-container">
         <SheetHeader className="p-0 flex flex-row items-center gap-2">
-          <Avatar className="size-12">
+          <Avatar className="size-12" data-testid="user-settings-avatar">
             <AvatarImage src={userSummary?.avatar.url} alt={userSummary?.name} />
             <AvatarFallback style={{ backgroundColor: userSummary.avatar.color }}>
               {userSummary?.avatar.initials}
             </AvatarFallback>
           </Avatar>
 
-          <span className="truncate">{userSummary.name}</span>
+          <span className="truncate" data-testid="user-settings-name">
+            {userSummary.name}
+          </span>
         </SheetHeader>
 
         <Separator />
@@ -51,7 +53,7 @@ export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProp
         <Separator />
 
         <SheetFooter className="p-0">
-          <Item variant="button" size="sm" onClick={logout}>
+          <Item variant="button" size="sm" onClick={logout} data-testid="user-settings-logout-button">
             <ItemMedia>
               <LogOutIcon className="size-5" />
             </ItemMedia>

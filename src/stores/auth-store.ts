@@ -6,7 +6,7 @@ export type AuthStoreState = {
   accessToken: string
   isAuthenticated: boolean
   authenticate: (user: User, accessToken: string) => Promise<void>
-  logout: () => void
+  clearAuthState: () => void
 }
 
 export const useAuthStore = create<AuthStoreState>()(set => ({
@@ -14,5 +14,5 @@ export const useAuthStore = create<AuthStoreState>()(set => ({
   accessToken: '',
   isAuthenticated: false,
   authenticate: async (user: User, accessToken: string) => set({ user, accessToken, isAuthenticated: true }),
-  logout: () => set({ user: undefined, accessToken: '', isAuthenticated: false }),
+  clearAuthState: () => set({ user: undefined, accessToken: '', isAuthenticated: false }),
 }))

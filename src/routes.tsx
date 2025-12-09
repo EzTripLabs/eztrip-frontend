@@ -7,7 +7,7 @@ import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
 import type { AuthStoreState } from './stores/auth-store'
 
-type RouterContext = {
+export type RouterContext = {
   authState: AuthStoreState
 }
 
@@ -95,7 +95,7 @@ export const router = createRouter({
       accessToken: '',
       isAuthenticated: false,
       authenticate: async () => {},
-      logout: async () => {},
+      clearAuthState: async () => {},
     },
   },
 })

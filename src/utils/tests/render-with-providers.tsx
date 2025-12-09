@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
-  createRootRoute,
+  createRootRouteWithContext,
   createRoute,
   createRouter,
   Outlet,
@@ -14,6 +14,7 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { expect } from 'vitest'
 import { resources } from '@/i18n'
+import type { RouterContext } from '@/routes'
 
 i18n.use(initReactI18next).init({
   resources,
@@ -35,7 +36,7 @@ type MockedRouterProps<T extends keyof Routes = keyof Routes> = {
 type MockRoute<T extends keyof Routes> = {
   path: T
   loaderData?: Routes[T] extends { types: { loaderData: infer LoaderData } } ? LoaderData : never
-  context?: Routes[T] extends { types: { routeContext: infer Context } } ? Context : never
+  context?: RouterContext
 }
 
 /**
@@ -46,7 +47,7 @@ export const MockedRouter = ({ initialLocation = '/', mockRoute, children }: Moc
     initialEntries: [initialLocation],
   })
 
-  const testRouteTree = createRootRoute({
+  const testRouteTree = createRootRouteWithContext<RouterContext>()({
     component: () => (mockRoute ? <Outlet /> : children),
   })
 
@@ -66,9 +67,18 @@ export const MockedRouter = ({ initialLocation = '/', mockRoute, children }: Moc
     routeTree: testRouteTree,
     defaultPendingMs: 0,
     history: memoryHistory,
+    context: {
+      authState: {
+        user: undefined,
+        accessToken: '',
+        isAuthenticated: false,
+        authenticate: async () => {},
+        clearAuthState: async () => {},
+      },
+    },
   })
 
-  return <RouterProvider router={router} />
+  return <RouterProvider router={router} context={mockRoute?.context} />
 }
 
 const LocationDisplay = () => {

@@ -1,21 +1,34 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { logoutService } from '@/services/auth'
-import { useAuthStore } from '@/stores/auth-store'
+import { type LogoutService } from '@/services/auth'
+import type { GetTripsService } from '@/services/trips'
+import { QueryKeys } from '@/types/query-keys'
+import type { User } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
-export const useTripsPageModel = () => {
+type UseTripsPageModelProps = {
+  user: User
+  getTripsService: GetTripsService
+  logoutService: LogoutService
+  clearAuthState: () => void
+}
+
+export const useTripsPageModel = ({ user, getTripsService, logoutService, clearAuthState }: UseTripsPageModelProps) => {
   const navigate = useNavigate()
-  const { user, logout } = useAuthStore()
   const { errorHandler } = useErrorHandler()
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: logoutService,
     onMutate: () => {
       navigate({ to: '/login' })
-      logout()
+      clearAuthState()
     },
     onError: errorHandler,
+  })
+
+  const { data } = useQuery({
+    queryKey: [QueryKeys.GetTrips],
+    queryFn: getTripsService,
   })
 
   const createTrip = () => navigate({ to: '/create-trip' })
@@ -25,7 +38,7 @@ export const useTripsPageModel = () => {
   return {
     user,
     logout: mutateAsync,
-    trips: [],
+    trips: data ?? [],
     createTrip,
     navigateToTrip,
     isPending,

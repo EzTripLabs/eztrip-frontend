@@ -37,14 +37,14 @@ export const TripsPageView = ({ user, logout, trips, createTrip }: ReturnType<ty
       </header>
 
       {trips.length === 0 && (
-        <main className="flex-1 p-4 flex flex-col items-center justify-center gap-5">
+        <main className="flex-1 p-4 flex flex-col items-center justify-center gap-5" data-testid="trips-empty-state">
           <div className="size-[220px] flex items-center justify-center bg-muted rounded-full">
             <MapPinnedIcon className="size-[110px] text-muted-foreground stroke-1 shrink-0" />
           </div>
 
           <p className="text-base text-muted-foreground">{t('No trip planned')}</p>
 
-          <Button type="button" className="w-75" onClick={createTrip}>
+          <Button type="button" className="w-75" onClick={createTrip} data-testid="plan-trip-button">
             <PlaneIcon />
             {t('Plan a trip')}
           </Button>
