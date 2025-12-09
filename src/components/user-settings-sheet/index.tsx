@@ -1,9 +1,10 @@
-import { LogOutIcon, User2Icon } from 'lucide-react'
+import { LanguagesIcon, LogOutIcon, User2Icon } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTrigger } from '@/components/ui/sheet'
 import type { UserSummary } from '@/types/user-types'
+import { LanguageSettingsDrawer } from '../language-settings-drawer'
 
 type UserSettingsSheetProps = {
   userSummary: UserSummary
@@ -38,7 +39,7 @@ export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProp
 
         <Separator />
 
-        <section className="flex-1 flex flex-col">
+        <section className="flex-1 flex flex-col gap-2">
           <Item variant="button" size="sm">
             <ItemMedia>
               <User2Icon className="size-5" />
@@ -48,6 +49,18 @@ export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProp
               <ItemTitle>Profile</ItemTitle>
             </ItemContent>
           </Item>
+
+          <LanguageSettingsDrawer language={userSummary.language}>
+            <Item variant="button" size="sm">
+              <ItemMedia>
+                <LanguagesIcon className="size-5" />
+              </ItemMedia>
+
+              <ItemContent>
+                <ItemTitle>Language</ItemTitle>
+              </ItemContent>
+            </Item>
+          </LanguageSettingsDrawer>
         </section>
 
         <Separator />

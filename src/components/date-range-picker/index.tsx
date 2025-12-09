@@ -1,10 +1,11 @@
-import { add, format } from 'date-fns'
+import { add } from 'date-fns'
 import { ChevronDownIcon } from 'lucide-react'
 import React from 'react'
 import type { DateRange } from 'react-day-picker'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useFormatDate } from '@/utils/use-format-date'
 
 type DateRangePickerProps = {
   placeholder?: string
@@ -13,21 +14,23 @@ type DateRangePickerProps = {
 }
 
 export function DateRangePicker({ placeholder, selected, onChange }: DateRangePickerProps) {
-  const now = new Date()
+  const { formatDate } = useFormatDate()
   const [open, setOpen] = React.useState(false)
 
+  const now = new Date()
+
   const getFormattedDate = () => {
-    const formatDate = (date: Date) => format(date, 'PP')
+    const format = (date: Date) => formatDate(date, 'PP')
 
     if (!selected?.from || !selected?.to) {
       return ''
     }
 
     if (selected.from.toISOString() === selected.to.toISOString()) {
-      return `${formatDate(selected.from)}`
+      return `${format(selected.from)}`
     }
 
-    return `${formatDate(selected.from)} - ${formatDate(selected.to)}`
+    return `${format(selected.from)} - ${format(selected.to)}`
   }
 
   const hasDateSelected = selected?.from && selected?.to
