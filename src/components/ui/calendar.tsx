@@ -3,6 +3,7 @@ import * as React from 'react'
 import { DayButton, DayPicker, getDefaultClassNames } from 'react-day-picker'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useGetLocale } from '@/utils/use-get-locale'
 
 function Calendar({
   className,
@@ -17,6 +18,7 @@ function Calendar({
   buttonVariant?: React.ComponentProps<typeof Button>['variant']
 }) {
   const defaultClassNames = getDefaultClassNames()
+  const { locale } = useGetLocale()
 
   return (
     <DayPicker
@@ -32,6 +34,7 @@ function Calendar({
         formatMonthDropdown: date => date.toLocaleString('default', { month: 'short' }),
         ...formatters,
       }}
+      locale={locale}
       classNames={{
         root: cn('w-fit', defaultClassNames.root),
         months: cn('flex gap-4 flex-col md:flex-row relative', defaultClassNames.months),
