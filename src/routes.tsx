@@ -2,6 +2,7 @@ import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
+import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
@@ -69,7 +70,18 @@ const privateRoute = createRoute({
 const tripsRoute = createRoute({
   getParentRoute: () => privateRoute,
   path: '/trips',
+})
+
+const tripsIndexRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/',
   component: () => <TripsPage />,
+})
+
+const tripRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId',
+  component: () => <TripPage />,
 })
 
 const createTripRoute = createRoute({
@@ -82,7 +94,7 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   registerRoute,
   loginRoute,
-  privateRoute.addChildren([tripsRoute, createTripRoute]),
+  privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, tripRoute]), createTripRoute]),
 ])
 
 export const router = createRouter({
@@ -96,6 +108,7 @@ export const router = createRouter({
       isAuthenticated: false,
       authenticate: async () => {},
       clearAuthState: async () => {},
+      changeLanguageState: async () => {},
     },
   },
 })
