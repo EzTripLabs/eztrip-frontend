@@ -74,6 +74,7 @@ export const MockedRouter = ({ initialLocation = '/', mockRoute, children }: Moc
         isAuthenticated: false,
         authenticate: async () => {},
         clearAuthState: async () => {},
+        changeLanguageState: async () => {},
       },
     },
   })

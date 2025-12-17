@@ -8,14 +8,15 @@ import { LoginPageView } from './page-view'
 
 const fakeLoginServiceResponse = {
   accessToken: 'fake-token',
-  user: {
+  userSummary: {
     id: 'aaa23-dsfsk3-df9s02',
     name: 'test',
-    active: true,
-    avatarPath: '',
-    avatarColor: '',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    avatar: {
+      url: '',
+      initials: '',
+      color: '',
+    },
+    language: '',
   },
 }
 
