@@ -88,6 +88,9 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
 
   const { mutateAsync } = useMutation({
     mutationFn: createTripService,
+    onSuccess: ({ tripId }) => {
+      navigate({ to: '/trips/$tripId', params: { tripId } })
+    },
   })
 
   const nextStep = async () => {
