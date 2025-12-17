@@ -66,7 +66,7 @@ describe('<TripsPage />', () => {
 
     await userEvent.click(planTripButton)
 
-    expect(screen.getByTestId('location-path')).toHaveTextContent('/create-trip')
+    expect(screen.getByTestId('location-path')).toHaveTextContent('/create')
   })
 
   it('should open user settings and render itens correctly when clicking on the avatar', async () => {

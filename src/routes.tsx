@@ -85,8 +85,8 @@ const tripRoute = createRoute({
 })
 
 const createTripRoute = createRoute({
-  getParentRoute: () => privateRoute,
-  path: '/create-trip',
+  getParentRoute: () => tripsRoute,
+  path: '/create',
   component: () => <CreateTripPage />,
 })
 

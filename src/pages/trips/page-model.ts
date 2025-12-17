@@ -52,9 +52,9 @@ export const useTripsPageModel = ({
     queryFn: getTripsService,
   })
 
-  const createTrip = () => navigate({ to: '/create-trip' })
+  const createTrip = () => navigate({ to: '/trips/create' })
 
-  const navigateToTrip = () => navigate({ to: '/create-trip' })
+  const navigateToTrip = (tripId: string) => navigate({ to: '/trips/$tripId', params: { tripId } })
 
   return {
     userSummary,

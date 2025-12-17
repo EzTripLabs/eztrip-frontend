@@ -34,7 +34,7 @@ describe('<CreateTripPage />', () => {
 
   const setup = () =>
     renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/create-trip',
+      initialLocation: '/create',
     })
 
   const selectDateRange = async (start: Date, end: Date) => {
@@ -68,7 +68,7 @@ describe('<CreateTripPage />', () => {
     it('should navigate back on step 1 back-button', async () => {
       await setup()
       await userEvent.click(screen.getByTestId('back-button'))
-      expect(screen.getByTestId('location-path')).not.toHaveTextContent('/create-trip')
+      expect(screen.getByTestId('location-path')).not.toHaveTextContent('/create')
     })
   })
 
