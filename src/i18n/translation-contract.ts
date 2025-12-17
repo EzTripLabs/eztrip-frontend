@@ -21,4 +21,39 @@ export type TranslationContract = {
   'Create Account': string
   'Account created successfully': string
   'An account with that email already exists': string
+  'No trip planned': string
+  'Plan a trip': string
+  'Profile': string
+  'Language': string
+  'Sign out': string
+  'Language settings': string
+  'Select your preferred language': string
+  'Save': string
+  'Back': string
+  'Give the trip a name': string
+  'Destination': string
+  'What is the destination of the trip?': string
+  'Period': string
+  'Select a date for the trip': string
+  'Define what each participant can do on the trip, with adjustable permissions': string
+  'Permissions can be changed individually later': string
+  'Finish': string
+  'Next': string
+  'Invites': string
+  'Events': string
+  'Expenses': string
+  'Tasks': string
+  'Memories': string
+  'Polls': string
+  'Invite other participants': string
+  'Accept invitations': string
+  'Add events': string
+  'Add expenses': string
+  'Add tasks': string
+  'Add memories': string
+  'Add polls': string
+  'Destination must be at least 2 characters': string
+  'Start date is required': string
+  'End date is required': string
+  'End date must be after start date': string
 }

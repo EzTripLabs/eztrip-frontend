@@ -1,4 +1,5 @@
 import { LanguagesIcon, LogOutIcon, User2Icon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Separator } from '@/components/ui/separator'
@@ -13,6 +14,8 @@ type UserSettingsSheetProps = {
 }
 
 export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserSettingsSheetProps) {
+  const { t } = useTranslation()
+
   return (
     <Sheet>
       <SheetTrigger>
@@ -47,7 +50,7 @@ export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserS
             </ItemMedia>
 
             <ItemContent>
-              <ItemTitle>Profile</ItemTitle>
+              <ItemTitle>{t('Profile')}</ItemTitle>
             </ItemContent>
           </Item>
 
@@ -58,7 +61,7 @@ export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserS
               </ItemMedia>
 
               <ItemContent>
-                <ItemTitle>Language</ItemTitle>
+                <ItemTitle>{t('Language')}</ItemTitle>
               </ItemContent>
             </Item>
           </LanguageSettingsDrawer>
@@ -73,7 +76,7 @@ export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserS
             </ItemMedia>
 
             <ItemContent>
-              <ItemTitle>Sign out</ItemTitle>
+              <ItemTitle>{t('Sign out')}</ItemTitle>
             </ItemContent>
           </Item>
         </SheetFooter>

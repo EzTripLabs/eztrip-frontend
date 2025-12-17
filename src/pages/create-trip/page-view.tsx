@@ -46,7 +46,7 @@ export const CreateTripPageView = ({
               <Input
                 id={nameId}
                 type="text"
-                placeholder="Give the trip a name"
+                placeholder={t('Give the trip a name')}
                 data-testid="name-input"
                 {...register('name')}
               />
@@ -60,7 +60,7 @@ export const CreateTripPageView = ({
               <Input
                 id={destinationId}
                 type="text"
-                placeholder="What is the destination of the trip?"
+                placeholder={t('What is the destination of the trip?')}
                 data-testid="destination-input"
                 {...register('destination')}
               />
@@ -76,7 +76,7 @@ export const CreateTripPageView = ({
                 name="period"
                 render={({ field: { onChange, value } }) => (
                   <DateRangePicker
-                    placeholder="Select a start and end date for the trip"
+                    placeholder={t('Select a date for the trip')}
                     selected={{
                       from: value?.startDate,
                       to: value?.endDate,
