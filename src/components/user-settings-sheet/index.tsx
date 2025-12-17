@@ -8,10 +8,11 @@ import { LanguageSettingsDrawer } from '../language-settings-drawer'
 
 type UserSettingsSheetProps = {
   userSummary: UserSummary
+  changeLanguage: (language: string) => void
   logout: () => void
 }
 
-export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProps) {
+export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserSettingsSheetProps) {
   return (
     <Sheet>
       <SheetTrigger>
@@ -50,7 +51,7 @@ export function UserSettingsSheet({ userSummary, logout }: UserSettingsSheetProp
             </ItemContent>
           </Item>
 
-          <LanguageSettingsDrawer language={userSummary.language}>
+          <LanguageSettingsDrawer language={userSummary.language} onSelect={changeLanguage}>
             <Item variant="button" size="sm">
               <ItemMedia>
                 <LanguagesIcon className="size-5" />

@@ -7,6 +7,7 @@ export type AuthStoreState = {
   isAuthenticated: boolean
   authenticate: (user: UserSummary, accessToken: string) => Promise<void>
   clearAuthState: () => void
+  changeLanguageState: (language: string) => void
 }
 
 export const useAuthStore = create<AuthStoreState>()(set => ({
@@ -15,4 +16,12 @@ export const useAuthStore = create<AuthStoreState>()(set => ({
   isAuthenticated: false,
   authenticate: async (userSummary, accessToken) => set({ userSummary, accessToken, isAuthenticated: true }),
   clearAuthState: () => set({ userSummary: undefined, accessToken: '', isAuthenticated: false }),
+  changeLanguageState: language =>
+    set(state => {
+      if (!state.userSummary) {
+        return state
+      }
+
+      return { ...state, userSummary: { ...state?.userSummary, language } }
+    }),
 }))

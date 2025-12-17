@@ -5,7 +5,13 @@ import { Button } from '@/components/ui/button'
 import { UserSettingsSheet } from '@/components/user-settings-sheet'
 import type { useTripsPageModel } from './page-model'
 
-export const TripsPageView = ({ userSummary, logout, trips, createTrip }: ReturnType<typeof useTripsPageModel>) => {
+export const TripsPageView = ({
+  userSummary,
+  logout,
+  trips,
+  createTrip,
+  changeLanguage,
+}: ReturnType<typeof useTripsPageModel>) => {
   const { t } = useTranslation()
 
   if (!userSummary) {
@@ -17,7 +23,11 @@ export const TripsPageView = ({ userSummary, logout, trips, createTrip }: Return
       <header className="p-2  flex items-center justify-between border-b border-border">
         <EzTripIcon className="h-12 w-30" />
 
-        <UserSettingsSheet userSummary={userSummary} logout={logout} />
+        <UserSettingsSheet
+          userSummary={userSummary}
+          changeLanguage={language => changeLanguage({ language })}
+          logout={logout}
+        />
       </header>
 
       {trips.length === 0 && (

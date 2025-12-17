@@ -13,44 +13,57 @@ import {
 import { Button } from '../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
+const languages = [
+  { label: 'Português', value: 'ptBR' },
+  { label: 'English', value: 'enUS' },
+] as const
+
 type LanguageSettingsDrawerProps = {
   children: React.ReactNode
   language: string
+  onSelect: (language: string) => void
 }
 
-export const LanguageSettingsDrawer = ({ children, language }: LanguageSettingsDrawerProps) => {
-  const { t, i18n } = useTranslation()
+export const LanguageSettingsDrawer = ({ children, language, onSelect }: LanguageSettingsDrawerProps) => {
+  const { t } = useTranslation()
   const [selectedLanguage, setSelectedLanguage] = useState(language)
 
   return (
     <Drawer>
-      <DrawerTrigger>{children}</DrawerTrigger>
+      <DrawerTrigger data-testid="user-settings-language-button">{children}</DrawerTrigger>
 
-      <DrawerContent className="flex flex-col items-center">
+      <DrawerContent className="flex flex-col items-center" data-testid="language-settings-container">
         <DrawerHeader>
           <DrawerTitle>{t('Language settings')}</DrawerTitle>
           <DrawerDescription>{t('Select your preferred language')}</DrawerDescription>
         </DrawerHeader>
 
         <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-[180px]" data-testid="select-language-trigger">
             <SelectValue placeholder="Select a language" />
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="ptBR">{t('Portuguese')}</SelectItem>
-            <SelectItem value="enUS">{t('English')}</SelectItem>
+            {languages.map(language => (
+              <SelectItem key={language.value} value={language.value} data-testid={`option-${language.value}`}>
+                {language.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
         <DrawerFooter className="w-full">
-          <DrawerClose>
-            <Button className="w-full" onClick={() => i18n.changeLanguage(selectedLanguage)}>
+          <DrawerClose asChild>
+            <Button
+              className="w-full"
+              onClick={() => onSelect(selectedLanguage)}
+              data-testid="language-settings-save-button"
+            >
               {t('Save')}
             </Button>
           </DrawerClose>
 
-          <DrawerClose>
+          <DrawerClose asChild>
             <Button variant="outline" className="w-full">
               {t('Back')}
             </Button>

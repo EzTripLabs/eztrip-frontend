@@ -1,7 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { type LogoutService } from '@/services/auth'
 import type { GetTripsService } from '@/services/trips'
+import type { ChangeLanguageService } from '@/services/users'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
@@ -9,6 +11,8 @@ import { useErrorHandler } from '@/utils/use-error-handler'
 type UseTripsPageModelProps = {
   userSummary: UserSummary
   getTripsService: GetTripsService
+  changeLanguageService: ChangeLanguageService
+  changeLanguageState: (language: string) => void
   logoutService: LogoutService
   clearAuthState: () => void
 }
@@ -16,17 +20,29 @@ type UseTripsPageModelProps = {
 export const useTripsPageModel = ({
   userSummary,
   getTripsService,
+  changeLanguageService,
+  changeLanguageState,
   logoutService,
   clearAuthState,
 }: UseTripsPageModelProps) => {
   const navigate = useNavigate()
+  const { i18n } = useTranslation()
   const { errorHandler } = useErrorHandler()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: logout } = useMutation({
     mutationFn: logoutService,
     onMutate: () => {
       navigate({ to: '/login' })
       clearAuthState()
+    },
+    onError: errorHandler,
+  })
+
+  const { mutateAsync: changeLanguage } = useMutation({
+    mutationFn: changeLanguageService,
+    onMutate: variables => {
+      i18n.changeLanguage(variables.language)
+      changeLanguageState(variables.language)
     },
     onError: errorHandler,
   })
@@ -42,10 +58,10 @@ export const useTripsPageModel = ({
 
   return {
     userSummary,
-    logout: mutateAsync,
+    logout,
     trips: data ?? [],
     createTrip,
     navigateToTrip,
-    isPending,
+    changeLanguage,
   }
 }
