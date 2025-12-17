@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LogoutService } from '@/services/auth'
 import type { GetTripsService } from '@/services/trips'
+import type { ChangeLanguageService } from '@/services/users'
 import type { UserSummary } from '@/types/user-types'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
 import { useTripsPageModel } from './page-model'
@@ -16,12 +17,18 @@ describe('<TripsPage />', () => {
     language: 'enUS',
   }
   const getTripsServiceMock = vi.fn<GetTripsService>()
+  const changeLanguageServiceMock = vi.fn<ChangeLanguageService>()
+  const changeLanguageStateMock = vi.fn<(language: string) => void>()
   const logoutServiceMock = vi.fn<LogoutService>()
   const clearAuthStateMock = vi.fn()
 
   beforeEach(() => {
     getTripsServiceMock.mockClear()
     getTripsServiceMock.mockImplementation(async () => [])
+
+    changeLanguageServiceMock.mockClear()
+
+    changeLanguageStateMock.mockClear()
 
     logoutServiceMock.mockClear()
 
@@ -32,6 +39,8 @@ describe('<TripsPage />', () => {
     const props = useTripsPageModel({
       userSummary: userMock,
       getTripsService: getTripsServiceMock,
+      changeLanguageService: changeLanguageServiceMock,
+      changeLanguageState: changeLanguageStateMock,
       logoutService: logoutServiceMock,
       clearAuthState: clearAuthStateMock,
     })
@@ -92,5 +101,29 @@ describe('<TripsPage />', () => {
     expect(clearAuthStateMock).toHaveBeenCalledOnce()
 
     expect(screen.getByTestId('location-path')).toHaveTextContent('/login')
+  })
+
+  it('should change language when selecting other language on language settings', async () => {
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: '/trips',
+    })
+
+    await userEvent.click(screen.getByTestId('user-avatar'))
+
+    expect(screen.getByTestId('user-settings-container')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByTestId('user-settings-language-button'))
+
+    expect(screen.getByTestId('language-settings-container')).toBeInTheDocument()
+
+    await userEvent.click(await screen.findByTestId('select-language-trigger'))
+
+    await userEvent.click(await screen.findByTestId('option-ptBR'))
+
+    await userEvent.click(await screen.findByTestId('language-settings-save-button'))
+
+    expect(changeLanguageServiceMock).toHaveBeenCalledOnce()
+    expect(changeLanguageStateMock).toHaveBeenCalledOnce()
+    expect(changeLanguageStateMock).toHaveBeenCalledWith('ptBR')
   })
 })
