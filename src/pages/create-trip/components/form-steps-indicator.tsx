@@ -5,7 +5,7 @@ export function FormStepsIndicator({ step, maxStep }: { step: number; maxStep: n
   const progress = (step / (maxStep - 1)) * 100
 
   return (
-    <div className="relative h-6 mx-3">
+    <div className="relative min-h-6 mx-3">
       {/* Linha de Progresso */}
       <Progress value={progress} className="absolute top-1/2 -translate-y-1/2" />
 

@@ -183,4 +183,17 @@
   #root {
     @apply min-h-dvh flex flex-col;
   }
+
+  *::-webkit-scrollbar {
+    @apply w-2 cursor-default;
+  }
+ 
+  *::-webkit-scrollbar-track {
+    @apply bg-muted rounded-2xl;
+    /* border-radius: 5px !important; */
+  }
+ 
+  *::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground rounded-2xl;
+  }
 }
