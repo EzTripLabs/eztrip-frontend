@@ -1,10 +1,10 @@
 import type { Trip } from '@/types/trip-types'
-import { httpClient } from '../http-client'
+import { eztripApi } from '../eztrip-api'
 
 export type GetTripsService = () => Promise<Trip[]>
 
 export const getTripsService: GetTripsService = async () => {
-  const { data } = await httpClient.get('/trips')
+  const { data } = await eztripApi.get('/trips')
 
   return data
 }
@@ -20,7 +20,7 @@ type CreateTripRequest = {
 export type CreateTripService = (body: CreateTripRequest) => Promise<{ tripId: string }>
 
 export const createTripService: CreateTripService = async body => {
-  const { data } = await httpClient.post('/trips', body)
+  const { data } = await eztripApi.post('/trips', body)
 
   return data
 }

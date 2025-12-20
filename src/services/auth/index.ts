@@ -1,10 +1,10 @@
 import type { UserSummary } from '@/types/user-types'
-import { httpClient } from '../http-client'
+import { eztripApi } from '../eztrip-api'
 
 export type RegisterService = (body: { name: string; email: string; password: string }) => Promise<void>
 
 export const registerService: RegisterService = async body => {
-  await httpClient.post('/auth/register', body)
+  await eztripApi.post('/auth/register', body)
 }
 
 export type AuthResponse = {
@@ -15,7 +15,7 @@ export type AuthResponse = {
 export type LoginService = (body: { email: string; password: string }) => Promise<AuthResponse>
 
 export const loginService: LoginService = async body => {
-  const { data } = await httpClient.post<AuthResponse>('/auth/login', body)
+  const { data } = await eztripApi.post<AuthResponse>('/auth/login', body)
 
   localStorage.setItem('eztrip:logged-in', 'true')
 
@@ -25,7 +25,7 @@ export const loginService: LoginService = async body => {
 export type RefreshService = () => Promise<AuthResponse>
 
 export const refreshService: RefreshService = async () => {
-  const { data } = await httpClient.post<AuthResponse>('/auth/refresh')
+  const { data } = await eztripApi.post<AuthResponse>('/auth/refresh')
 
   return data
 }
@@ -35,5 +35,5 @@ export type LogoutService = () => Promise<void>
 export const logoutService: LogoutService = async () => {
   localStorage.removeItem('eztrip:logged-in')
 
-  await httpClient.post<AuthResponse>('/auth/logout')
+  await eztripApi.post<AuthResponse>('/auth/logout')
 }
