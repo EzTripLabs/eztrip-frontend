@@ -64,7 +64,7 @@ export const TripsPageView = ({
             ))}
           </div>
 
-          <Button type="button" className="w-75" onClick={createTrip} data-testid="plan-trip-button">
+          <Button type="button" className="w-75" onClick={createTrip}>
             <PlaneIcon />
             {t('Plan a trip')}
           </Button>
@@ -93,6 +93,7 @@ export const TripsPageView = ({
             className="w-full"
             value={search}
             onChange={e => setSearch(e.currentTarget.value)}
+            data-testid="search-trips-input"
           />
 
           {filteredTrips.length === 0 ? (
