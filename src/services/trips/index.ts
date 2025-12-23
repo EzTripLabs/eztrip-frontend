@@ -1,7 +1,7 @@
-import type { Trip } from '@/types/trip-types'
+import type { TripSummary } from '@/types/trip-types'
 import { eztripApi } from '../eztrip-api'
 
-export type GetTripsService = () => Promise<Trip[]>
+export type GetTripsService = () => Promise<TripSummary[]>
 
 export const getTripsService: GetTripsService = async () => {
   const { data } = await eztripApi.get('/trips')
