@@ -132,6 +132,7 @@ describe('<CreateTripPage />', () => {
 
   describe('full flow', () => {
     it('should submit and call createTripService', async () => {
+      createTripServiceMock.mockImplementation(async () => ({ tripId: '1' }))
       await setup()
       await goToStep2()
 

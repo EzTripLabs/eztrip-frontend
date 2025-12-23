@@ -36,3 +36,9 @@ Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
   configurable: true,
   value: vi.fn(),
 })
+
+Object.defineProperty(window, 'getComputedStyle', {
+  value: () => ({
+    transform: 'translateY(0px)',
+  }),
+})
