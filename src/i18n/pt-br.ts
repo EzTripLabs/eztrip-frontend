@@ -60,4 +60,6 @@ export const translationPtBr: TranslationContract = {
   'Start date is required': 'A data de início é obrigatória',
   'End date is required': 'A data de término é obrigatória',
   'End date must be after start date': 'A data de término deve ser posterior à data de início',
+  'No trips found': 'Nenhuma viagem encontrada',
+  'Search trips...': 'Buscar viagens...',
 }

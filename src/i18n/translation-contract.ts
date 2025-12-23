@@ -56,4 +56,6 @@ export type TranslationContract = {
   'Start date is required': string
   'End date is required': string
   'End date must be after start date': string
+  'No trips found': string
+  'Search trips...': string
 }

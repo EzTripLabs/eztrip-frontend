@@ -60,4 +60,6 @@ export const translationEnUs: TranslationContract = {
   'Start date is required': 'Start date is required',
   'End date is required': 'End date is required',
   'End date must be after start date': 'End date must be after start date',
+  'No trips found': 'No trips found',
+  'Search trips...': 'Search trips...',
 }

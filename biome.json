@@ -80,7 +80,8 @@
 				"noStaticElementInteractions": "off",
 				"useAriaPropsSupportedByRole": "off",
 				"noSvgWithoutTitle": "off",
-				"useSemanticElements": "off"
+				"useSemanticElements": "off",
+				"useKeyWithClickEvents": "off"
 			},
 			"complexity": {
 				"noForEach": "warn",

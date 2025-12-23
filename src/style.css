@@ -181,7 +181,7 @@
   }
   
   #root {
-    @apply min-h-dvh flex flex-col;
+    @apply max-h-dvh h-dvh flex flex-col;
   }
 
   *::-webkit-scrollbar {

@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type LogoutService } from '@/services/auth'
 import type { GetTripsService } from '@/services/trips'
@@ -7,6 +8,7 @@ import type { ChangeLanguageService } from '@/services/users'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
+import { useSearchItems } from '@/utils/use-search-items'
 
 type UseTripsPageModelProps = {
   userSummary: UserSummary
@@ -47,7 +49,7 @@ export const useTripsPageModel = ({
     onError: errorHandler,
   })
 
-  const { data } = useQuery({
+  const { data: trips, isPending: isTripsPending } = useQuery({
     queryKey: [QueryKeys.GetTrips],
     queryFn: getTripsService,
   })
@@ -56,10 +58,27 @@ export const useTripsPageModel = ({
 
   const navigateToTrip = (tripId: string) => navigate({ to: '/trips/$tripId', params: { tripId } })
 
+  const [search, setSearch] = useState('')
+
+  const { filteredItems } = useSearchItems({
+    search: search,
+    items: trips ?? [],
+    extractors: [
+      trip => trip.name,
+      trip => trip.destination,
+      trip => new Date(trip.startAt).toLocaleDateString(),
+      trip => new Date(trip.endAt).toLocaleDateString(),
+    ],
+  })
+
   return {
     userSummary,
     logout,
-    trips: data ?? [],
+    trips: trips ?? [],
+    filteredTrips: filteredItems,
+    isTripsPending,
+    search,
+    setSearch,
     createTrip,
     navigateToTrip,
     changeLanguage,

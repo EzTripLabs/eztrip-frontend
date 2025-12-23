@@ -6,7 +6,7 @@ export type GetTripsService = () => Promise<Trip[]>
 export const getTripsService: GetTripsService = async () => {
   const { data } = await eztripApi.get('/trips')
 
-  return data
+  return data.trips
 }
 
 type CreateTripRequest = {

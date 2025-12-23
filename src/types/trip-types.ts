@@ -4,4 +4,8 @@ export type Trip = {
   destination: string
   startAt: Date
   endAt: Date
+  finished: boolean
+  createdBy: string
+  createdAt: Date
+  updatedAt: Date
 }
