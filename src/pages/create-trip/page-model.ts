@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { CreateTripService } from '@/services/trips'
+import { QueryKeys } from '@/types/query-keys'
 
 type PermissionKey = keyof typeof DEFAULT_PERMISSIONS
 
@@ -86,10 +87,14 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
     },
   })
 
+  const queryClient = useQueryClient()
+
   const { mutateAsync } = useMutation({
     mutationFn: createTripService,
     onSuccess: ({ tripId }) => {
       navigate({ to: '/trips/$tripId', params: { tripId } })
+
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetTrips] })
     },
   })
 
