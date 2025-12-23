@@ -20,13 +20,13 @@ eztripApi.interceptors.response.use(
   async error => {
     if (error.response?.status === 401) {
       try {
-        const response = await axios.post<AuthResponse, AuthResponse>(
+        const response = await axios.post<AuthResponse>(
           `${import.meta.env.VITE_API_URL}/auth/refresh`,
           {},
           { withCredentials: true },
         )
 
-        const { accessToken, userSummary } = response
+        const { accessToken, userSummary } = response.data
 
         // atualiza o estado global
         useAuthStore.getState().authenticate(userSummary, accessToken)
