@@ -3,8 +3,8 @@ import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RegisterService } from '@/services/auth'
 import { renderWithProviders } from '../../../utils/tests/render-with-providers'
-import { useRegisterPageModel } from './page.model'
-import { RegisterPageView } from './page.view'
+import { useRegisterPageModel } from './page-model'
+import { RegisterPageView } from './page-view'
 
 describe('<RegisterPage />', () => {
   const registerServiceMock = vi.fn<RegisterService>()

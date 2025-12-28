@@ -1,12 +1,14 @@
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
+import { CreateTripPage } from './pages/create-trip/page'
+import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
 import type { AuthStoreState } from './stores/auth-store'
 
-type RouterContext = {
+export type RouterContext = {
   authState: AuthStoreState
 }
 
@@ -49,7 +51,7 @@ const privateRoute = createRoute({
         const response = await refreshService()
 
         if (response.accessToken) {
-          await context.authState.authenticate(response.user, response.accessToken)
+          await context.authState.authenticate(response.userSummary, response.accessToken)
 
           context.authState.isAuthenticated = true
 
@@ -68,10 +70,32 @@ const privateRoute = createRoute({
 const tripsRoute = createRoute({
   getParentRoute: () => privateRoute,
   path: '/trips',
+})
+
+const tripsIndexRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/',
   component: () => <TripsPage />,
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, registerRoute, loginRoute, privateRoute.addChildren([tripsRoute])])
+const tripRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId',
+  component: () => <TripPage />,
+})
+
+const createTripRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/create',
+  component: () => <CreateTripPage />,
+})
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  registerRoute,
+  loginRoute,
+  privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, tripRoute]), createTripRoute]),
+])
 
 export const router = createRouter({
   routeTree,
@@ -79,11 +103,12 @@ export const router = createRouter({
   scrollRestoration: true,
   context: {
     authState: {
-      user: undefined,
+      userSummary: undefined,
       accessToken: '',
       isAuthenticated: false,
       authenticate: async () => {},
-      logout: async () => {},
+      clearAuthState: async () => {},
+      changeLanguageState: async () => {},
     },
   },
 })

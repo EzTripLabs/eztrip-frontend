@@ -4,7 +4,7 @@ import { resources } from '@/i18n'
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: 'pt',
+  lng: 'ptBR',
   keySeparator: false,
   interpolation: {
     escapeValue: false,

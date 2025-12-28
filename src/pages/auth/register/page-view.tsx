@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import type { useRegisterPageModel } from './page.model'
+import type { useRegisterPageModel } from './page-model'
 
 export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<typeof useRegisterPageModel>) => {
   const { t } = useTranslation()

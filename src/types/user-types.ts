@@ -1,9 +1,8 @@
-export type User = {
+import type { Avatar } from './avatar-types'
+
+export type UserSummary = {
   id: string
   name: string
-  avatarPath: string
-  avatarColor: string
-  active: boolean
-  createdAt: Date
-  updatedAt: Date
+  avatar: Avatar
+  language: string
 }

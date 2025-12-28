@@ -54,8 +54,8 @@
   --shadow-lg: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 4px 6px -1px hsl(0 0% 0% / 0.16);
   --shadow-xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
   --shadow-2xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.40);
-  --tracking-normal: -0.025em;
-  --spacing: 0.27rem;
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
 }
 
 .dark {
@@ -175,7 +175,25 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
+  
+  body { 
     @apply bg-background text-foreground tracking-normal;
+  }
+  
+  #root {
+    @apply max-h-dvh h-dvh flex flex-col;
+  }
+
+  *::-webkit-scrollbar {
+    @apply w-2 cursor-default;
+  }
+ 
+  *::-webkit-scrollbar-track {
+    @apply bg-muted rounded-2xl;
+    /* border-radius: 5px !important; */
+  }
+ 
+  *::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground rounded-2xl;
   }
 }

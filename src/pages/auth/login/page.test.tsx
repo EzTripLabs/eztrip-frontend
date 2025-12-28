@@ -3,19 +3,20 @@ import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LoginService } from '@/services/auth'
 import { renderWithProviders } from '../../../utils/tests/render-with-providers'
-import { useLoginPageModel } from './page.model'
-import { LoginPageView } from './page.view'
+import { useLoginPageModel } from './page-model'
+import { LoginPageView } from './page-view'
 
 const fakeLoginServiceResponse = {
   accessToken: 'fake-token',
-  user: {
+  userSummary: {
     id: 'aaa23-dsfsk3-df9s02',
     name: 'test',
-    active: true,
-    avatarPath: '',
-    avatarColor: '',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    avatar: {
+      url: '',
+      initials: '',
+      color: '',
+    },
+    language: '',
   },
 }
 
