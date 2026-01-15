@@ -51,7 +51,7 @@ export const useTripsPageModel = ({
 
   const { data: trips, isPending: isTripsPending } = useQuery({
     queryKey: [QueryKeys.GetTrips],
-    queryFn: getTripsService,
+    queryFn: ({ signal }) => getTripsService(signal),
   })
 
   const createTrip = () => navigate({ to: '/trips/create' })

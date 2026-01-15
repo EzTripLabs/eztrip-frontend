@@ -78,23 +78,29 @@ const tripsIndexRoute = createRoute({
   component: () => <TripsPage />,
 })
 
-const tripRoute = createRoute({
-  getParentRoute: () => tripsRoute,
-  path: '/$tripId',
-  component: () => <TripPage />,
-})
-
 const createTripRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/create',
   component: () => <CreateTripPage />,
 })
 
+const tripRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId',
+  component: () => <TripPage />,
+})
+
+const participantsRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/participants',
+  component: () => <div>participants page</div>,
+})
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   registerRoute,
   loginRoute,
-  privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, tripRoute]), createTripRoute]),
+  privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute])]),
 ])
 
 export const router = createRouter({
