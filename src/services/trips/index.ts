@@ -1,12 +1,20 @@
 import type { TripSummary } from '@/types/trip-types'
 import { eztripApi } from '../eztrip-api'
 
-export type GetTripsService = () => Promise<TripSummary[]>
+export type GetTripsService = (signal: AbortSignal) => Promise<TripSummary[]>
 
-export const getTripsService: GetTripsService = async () => {
-  const { data } = await eztripApi.get('/trips')
+export const getTripsService: GetTripsService = async signal => {
+  const { data } = await eztripApi.get('/trips', { signal })
 
   return data.trips
+}
+
+export type GetTripByIdService = (tripId: string, signal: AbortSignal) => Promise<TripSummary>
+
+export const getTripByIdService: GetTripByIdService = async (tripId, signal) => {
+  const { data } = await eztripApi.get(`/trips/${tripId}`, { signal })
+
+  return data
 }
 
 type CreateTripRequest = {

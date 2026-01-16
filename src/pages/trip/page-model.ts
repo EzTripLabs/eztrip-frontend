@@ -1,6 +1,21 @@
+import { useQuery } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
+import type { GetTripByIdService } from '@/services/trips'
+import { QueryKeys } from '@/types/query-keys'
+import type { UserSummary } from '@/types/user-types'
 
-export const useTripPageModel = () => {
+type UseTripPageModelProps = {
+  userSummary: UserSummary | undefined
+  getTripByIdService: GetTripByIdService
+}
+
+export const useTripPageModel = ({ userSummary, getTripByIdService }: UseTripPageModelProps) => {
   const { tripId } = useParams({ from: '/private/trips/$tripId' })
-  return { tripId }
+
+  const { data } = useQuery({
+    queryKey: [QueryKeys.GetTripById, tripId],
+    queryFn: ({ signal }) => getTripByIdService(tripId, signal),
+  })
+
+  return { userSummary, trip: data }
 }
