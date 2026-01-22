@@ -2,6 +2,7 @@ import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
+import { ParticipantsPage } from './pages/participants/page'
 import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
@@ -21,7 +22,9 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
 const publicRoute = createRoute({
   id: 'public',
   getParentRoute: () => rootRoute,
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
+    const mustIgnoreRedirect = location.pathname.startsWith('/invitation')
+
     const itWasPreviouslyAuthenticated = localStorage.getItem('eztrip:logged-in') === 'true'
 
     if (itWasPreviouslyAuthenticated) {
@@ -32,6 +35,10 @@ const publicRoute = createRoute({
           await context.authState.authenticate(response.userSummary, response.accessToken)
 
           context.authState.isAuthenticated = true
+
+          if (mustIgnoreRedirect) {
+            return
+          }
 
           return redirect({ to: '/trips' })
         }
@@ -71,6 +78,12 @@ const signInRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/sign-in',
   beforeLoad: () => redirect({ to: '/login' }),
+})
+
+const invitationRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/invitation/$token',
+  component: () => <div>Convites kkkkkkkkkk</div>,
 })
 
 const privateRoute = createRoute({
@@ -130,11 +143,11 @@ const tripRoute = createRoute({
 const participantsRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/participants',
-  component: () => <div>participants page</div>,
+  component: () => <ParticipantsPage />,
 })
 
 const routeTree = rootRoute.addChildren([
-  publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute]),
+  publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
   privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute])]),
 ])
 

@@ -13,7 +13,7 @@
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"check-types": "tsc --noEmit --pretty",
-		"prepare-commit": "pnpm check-types && pnpm lint && pnpm format",
+		"prepare-commit": "pnpm check-types && pnpm lint:fix && pnpm format",
 		"test": "vitest",
 		"prepare": "husky"
 	},
