@@ -6,6 +6,7 @@ export const translationPtBr: TranslationContract = {
   'Email': 'E-mail',
   'Password': 'Senha',
   'Invalid email': 'E-mail inválido',
+  'Password is required': 'Senha é obrigatória',
   'Password must be at least 8 characters': 'Senha precisa ter ao menos 8 caracteres',
   'Password must contain an uppercase letter, a lowercase letter, a number and a symbol':
     'Senha deve conter letra maiúscula, minúscula, número e símbolo',

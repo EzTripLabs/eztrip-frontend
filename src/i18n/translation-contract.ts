@@ -4,6 +4,7 @@ export type TranslationContract = {
   'Email': string
   'Password': string
   'Invalid email': string
+  'Password is required': string
   'Password must be at least 8 characters': string
   'Password must contain an uppercase letter, a lowercase letter, a number and a symbol': string
   'Login to your account': string

@@ -15,7 +15,11 @@ export const useAuthStore = create<AuthStoreState>()(set => ({
   accessToken: '',
   isAuthenticated: false,
   authenticate: async (userSummary, accessToken) => set({ userSummary, accessToken, isAuthenticated: true }),
-  clearAuthState: () => set({ userSummary: undefined, accessToken: '', isAuthenticated: false }),
+  clearAuthState: () => {
+    set({ userSummary: undefined, accessToken: '', isAuthenticated: false })
+
+    localStorage.setItem('eztrip:logged-in', 'false')
+  },
   changeLanguageState: language =>
     set(state => {
       if (!state.userSummary) {

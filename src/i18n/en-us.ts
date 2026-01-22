@@ -6,6 +6,7 @@ export const translationEnUs: TranslationContract = {
   'Email': 'Email',
   'Password': 'Password',
   'Invalid email': 'Invalid email',
+  'Password is required': 'Password is required',
   'Password must be at least 8 characters': 'Password must be at least 8 characters',
   'Password must contain an uppercase letter, a lowercase letter, a number and a symbol':
     'Password must contain an uppercase letter, a lowercase letter, a number and a symbol',
