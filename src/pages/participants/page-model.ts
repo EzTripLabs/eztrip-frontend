@@ -1,21 +1,30 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import type { GenerateInvitationLinkService } from '@/services/trip-invitations'
 import { QueryKeys } from '@/types/query-keys'
+import type { UserSummary } from '@/types/user-types'
 import { useClipboard } from '@/utils/use-clipboard'
 import { useShare } from '@/utils/use-share'
 
 type UseParticipantsPageModelProps = {
+  userSummary: UserSummary | undefined
   generateInvitationLinkService: GenerateInvitationLinkService
 }
-export const useParticipantsPageModel = ({ generateInvitationLinkService }: UseParticipantsPageModelProps) => {
+
+export const useParticipantsPageModel = ({
+  userSummary,
+  generateInvitationLinkService,
+}: UseParticipantsPageModelProps) => {
   const navigate = useNavigate()
   const { tripId } = useParams({ from: '/private/trips/$tripId/participants' })
   const { share } = useShare()
   const { copy } = useClipboard()
 
   const [mustGenerateInvitationLink, setMustGenerateInvitationLink] = useState(false)
+
+  const { tripSummary } = useGetTrip({ tripId })
 
   const { data, isLoading } = useQuery({
     queryKey: [QueryKeys.GenerateInvitationLink, tripId],
@@ -32,7 +41,7 @@ export const useParticipantsPageModel = ({ generateInvitationLinkService }: UseP
   const shareInvitationLink = () => {
     if (data?.invitationUrl) {
       share({
-        title: 'Invitation to {{trip_name}}',
+        title: `Invitation to ${tripSummary?.name}`,
         text: 'Enter using this link',
         url: data?.invitationUrl,
       })
@@ -40,11 +49,13 @@ export const useParticipantsPageModel = ({ generateInvitationLinkService }: UseP
   }
 
   return {
+    userSummary,
     navigate,
     onShareInvitationLinkDrawerOpenChange: (isOpen: boolean) => setMustGenerateInvitationLink(isOpen),
     invitationLink: data?.invitationUrl,
     isInvitationLinkLoading: isLoading,
     copyInvitationLink,
     shareInvitationLink,
+    participants: tripSummary?.participants ?? [],
   }
 }

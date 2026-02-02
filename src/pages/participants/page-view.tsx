@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button'
 import type { useParticipantsPageModel } from './page-model'
 
 export const ParticipantsPageView = ({
+  userSummary,
   navigate,
   invitationLink,
   isInvitationLinkLoading,
   onShareInvitationLinkDrawerOpenChange,
   copyInvitationLink,
   shareInvitationLink,
+  participants,
 }: ReturnType<typeof useParticipantsPageModel>) => {
   const { t } = useTranslation()
 
@@ -46,29 +48,8 @@ export const ParticipantsPageView = ({
         </section>
 
         <section className="flex flex-col gap-2 overflow-y-auto">
-          {[
-            {
-              id: '1',
-              name: 'Enzo Nascimento',
-              avatar: {
-                url: 'https://github.com/devenzonascimento.png',
-                initials: 'EN',
-                color: '',
-              },
-              language: 'pt-BR',
-            },
-            {
-              id: '2',
-              name: 'Leonardo Shinko',
-              avatar: {
-                url: 'https://github.com/lenyon.png',
-                initials: 'LS',
-                color: '',
-              },
-              language: 'pt-BR',
-            },
-          ].map(participant => (
-            <div key={participant.id} className="w-full p-2 flex gap-2 bg-card rounded-[12px]">
+          {participants.map(participant => (
+            <div key={participant.userId} className="w-full p-2 flex gap-2 bg-card rounded-[12px]">
               <Avatar className="size-12 text-xs">
                 <AvatarImage src={participant?.avatar.url} alt={participant?.name} />
 
@@ -78,8 +59,11 @@ export const ParticipantsPageView = ({
               </Avatar>
 
               <div className="flex flex-col">
-                <span className="text-base text-card-foreground">{participant.name}</span>
-                <span className="text-xs text-muted-foreground">{participant.id === '1' ? 'Admin' : 'Member'}</span>
+                <span className="text-base text-card-foreground">
+                  {participant.userId === userSummary?.id ? t('You') : participant.name}
+                </span>
+
+                <span className="text-xs text-muted-foreground">{participant.isAdmin ? t('Admin') : t('Member')}</span>
               </div>
             </div>
           ))}

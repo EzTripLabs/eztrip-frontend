@@ -17,22 +17,26 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useFormatDate } from '@/utils/use-format-date'
 import type { useTripPageModel } from './page-model'
 
-export const TripPageView = ({ userSummary, trip }: ReturnType<typeof useTripPageModel>) => {
+export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: ReturnType<typeof useTripPageModel>) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatDate } = useFormatDate()
 
-  if (!trip) {
+  if (!tripSummary) {
     return 'Trip not found'
   }
 
-  const periodDisplayText = `${formatDate(trip.startAt)} - ${formatDate(trip.endAt)}`
+  if (isTripLoading) {
+    return 'Trip is loading...'
+  }
+
+  const periodDisplayText = `${formatDate(tripSummary.startAt)} - ${formatDate(tripSummary.endAt)}`
 
   const navShortcuts = [
     {
       title: t('Participants'),
       icon: UsersIcon,
-      onClick: () => navigate({ to: '/trips/$tripId/participants', params: { tripId: trip.id } }),
+      onClick: () => navigate({ to: '/trips/$tripId/participants', params: { tripId: tripSummary.id } }),
     },
     { title: t('Events'), icon: CalendarHeartIcon, onClick: () => {} },
     { title: t('Expenses'), icon: BanknoteArrowDownIcon, onClick: () => {} },
@@ -62,7 +66,7 @@ export const TripPageView = ({ userSummary, trip }: ReturnType<typeof useTripPag
 
       <section className="w-full px-4 py-2 flex flex-col gap-2 border-b border-border">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg truncate">{trip.name}</h2>
+          <h2 className="text-lg truncate">{tripSummary.name}</h2>
 
           <BellIcon className="size-6" />
         </div>
@@ -76,7 +80,7 @@ export const TripPageView = ({ userSummary, trip }: ReturnType<typeof useTripPag
         <div className="flex items-center gap-1">
           <MapPinIcon className="size-4 text-muted-foreground" />
 
-          <span className="text-xs text-muted-foreground">{trip.destination}</span>
+          <span className="text-xs text-muted-foreground">{tripSummary.destination}</span>
         </div>
       </section>
 
