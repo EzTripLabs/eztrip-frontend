@@ -37,6 +37,8 @@ eztripApi.interceptors.response.use(
         return eztripApi.request(error.config)
       } catch {
         await logoutService()
+
+        window.location.href = '/login'
       }
     }
     return Promise.reject(error)

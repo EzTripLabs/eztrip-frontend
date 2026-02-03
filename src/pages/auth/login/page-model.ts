@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod/v4'
 import type { LoginService } from '@/services/auth'
@@ -16,6 +16,7 @@ type LoginFormSchema = z.infer<typeof loginFormSchema>
 
 export const useLoginPageModel = ({ loginService }: { loginService: LoginService }) => {
   const navigate = useNavigate()
+  const { redirectTo } = useSearch({ from: '/public/login' })
   const { errorHandler } = useErrorHandler()
   const { authenticate } = useAuthStore()
 
@@ -32,7 +33,7 @@ export const useLoginPageModel = ({ loginService }: { loginService: LoginService
     onSuccess: async data => {
       await authenticate(data.userSummary, data.accessToken)
 
-      navigate({ to: '/trips' })
+      navigate({ to: redirectTo || '/trips' })
     },
     onError: errorHandler,
   })

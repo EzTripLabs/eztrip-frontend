@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -31,6 +31,7 @@ type RegisterFormSchema = z.infer<typeof registerFormSchema>
 export const useRegisterPageModel = ({ registerService }: { registerService: RegisterService }) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { redirectTo } = useSearch({ from: '/public/register' })
   const { errorHandler } = useErrorHandler()
 
   const {
@@ -46,7 +47,7 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
     onSuccess() {
       toast.success(t('Account created successfully'))
 
-      navigate({ to: '/login' })
+      navigate({ to: '/login', search: { redirectTo } })
     },
     onError: errorHandler,
   })

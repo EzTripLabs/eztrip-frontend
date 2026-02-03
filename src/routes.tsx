@@ -3,6 +3,7 @@ import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
 import { ParticipantsPage } from './pages/participants/page'
+import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
@@ -60,6 +61,11 @@ const registerRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/register',
   component: () => <RegisterPage />,
+  validateSearch: (search: Record<string, string>): { redirectTo?: string } => {
+    return {
+      redirectTo: search?.redirectTo,
+    }
+  },
 })
 
 const signUpRoute = createRoute({
@@ -72,6 +78,11 @@ const loginRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/login',
   component: () => <LoginPage />,
+  validateSearch: (search: Record<string, string>): { redirectTo?: string } => {
+    return {
+      redirectTo: search?.redirectTo,
+    }
+  },
 })
 
 const signInRoute = createRoute({
@@ -83,7 +94,7 @@ const signInRoute = createRoute({
 const invitationRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/invitation/$token',
-  component: () => <div>Convites kkkkkkkkkk</div>,
+  component: () => <InvitationPage />,
 })
 
 const privateRoute = createRoute({
