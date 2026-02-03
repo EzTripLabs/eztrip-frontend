@@ -17,8 +17,8 @@ import type { useInvitationPageModel } from './page-model'
 const MAX_AVATARS_TO_SHOW = 7
 
 export const InvitationPageView = ({
-  tripSummary,
-  isTripLoading,
+  preview,
+  isPreviewLoading,
   isUserLoggedIn,
   requestAccess,
   navigateToLoginPage,
@@ -28,22 +28,22 @@ export const InvitationPageView = ({
 
   const { formatDate } = useFormatDate()
 
-  if (!tripSummary) {
+  if (!preview) {
     return 'Trip not found (TODO: Tela para link expirado)'
   }
 
-  if (isTripLoading) {
+  if (isPreviewLoading) {
     return 'Trip is loading...'
   }
 
-  const periodDisplayText = `${formatDate(tripSummary.startAt)} - ${formatDate(tripSummary.endAt)}`
+  const periodDisplayText = `${formatDate(preview.trip.startAt)} - ${formatDate(preview.trip.endAt)}`
 
   return (
     <div className="py-8 px-4 flex flex-col items-center">
       <section className="w-full flex flex-col items-center gap-4">
         <EzTripIcon className="w-full h-16" />
 
-        <h2 className="w-4/5 text-center text-lg">{tripSummary.name}</h2>
+        <h2 className="w-4/5 text-center text-lg">{preview.trip.name}</h2>
 
         <div className="flex items-center gap-1">
           <CalendarDaysIcon className="size-4 text-muted-foreground" />
@@ -54,22 +54,22 @@ export const InvitationPageView = ({
         <div className="flex items-start gap-1">
           <MapPinIcon className="size-4 text-muted-foreground shrink-0" />
 
-          <span className="text-center text-xs text-muted-foreground">{tripSummary.destination}</span>
+          <span className="text-center text-xs text-muted-foreground">{preview.trip.destination}</span>
         </div>
 
         <div className="flex items-center -space-x-2">
-          {tripSummary.participants.slice(0, MAX_AVATARS_TO_SHOW).map(({ userId, avatar }) => (
-            <Avatar key={userId} className="size-10 text-xs">
+          {preview.participants.slice(0, MAX_AVATARS_TO_SHOW).map((avatar, index) => (
+            <Avatar key={index.toString()} className="size-10 text-xs">
               <AvatarImage src={avatar.url} alt={avatar.initials} />
 
               <AvatarFallback style={{ backgroundColor: avatar.color }}>{avatar.initials}</AvatarFallback>
             </Avatar>
           ))}
 
-          {tripSummary.participants.length > MAX_AVATARS_TO_SHOW && (
+          {preview.participants.length > MAX_AVATARS_TO_SHOW && (
             <Avatar className="size-12 text-xs">
               <AvatarFallback className="bg-secondary text-base">
-                + {tripSummary.participants.length - MAX_AVATARS_TO_SHOW}
+                + {preview.participants.length - MAX_AVATARS_TO_SHOW}
               </AvatarFallback>
             </Avatar>
           )}

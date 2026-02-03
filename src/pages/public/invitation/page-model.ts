@@ -15,15 +15,15 @@ export const useInvitationPageModel = ({ userSummary, validateInvitationLinkServ
 
   const isUserLoggedIn = !!userSummary?.id
 
-  const { data: tripSummary, isLoading: isTripLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: [QueryKeys.ValidateInvitationLink],
     queryFn: async ({ signal }) => validateInvitationLinkService({ token }, signal),
     enabled: !!token,
   })
 
   return {
-    tripSummary,
-    isTripLoading,
+    preview: data,
+    isPreviewLoading: isLoading,
     isUserLoggedIn,
     requestAccess: () => {},
     navigateToLoginPage: () => navigate({ to: '/login', search: { redirectTo: pathname } }),
