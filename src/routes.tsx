@@ -15,7 +15,7 @@ export type RouterContext = {
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
-  component: RootComponent,
+  component: () => <RootComponent />,
   errorComponent: () => <div>Erro inesperado!</div>,
   notFoundComponent: () => <div>Página não encontrada</div>,
 })
