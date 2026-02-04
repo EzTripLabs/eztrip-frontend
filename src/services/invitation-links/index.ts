@@ -10,6 +10,7 @@ type ValidateInvitationLinkResponse = {
   }
   participants: Avatar[]
 }
+
 export type ValidateInvitationLinkService = (
   params: { token: string },
   signal: AbortSignal,
@@ -17,3 +18,8 @@ export type ValidateInvitationLinkService = (
 
 export const validateInvitationLinkService: ValidateInvitationLinkService = ({ token }, signal) =>
   eztripApi.get(`/invitation-links/${token}`, { signal }).then(response => response.data)
+
+export type RequestAccessService = (params: { token: string }) => Promise<void>
+
+export const requestAccessService: RequestAccessService = ({ token }) =>
+  eztripApi.post(`/invitation-links/${token}/request-access`)
