@@ -2,7 +2,6 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeftIcon,
   BanknoteArrowDownIcon,
-  BellIcon,
   CalendarDaysIcon,
   CalendarHeartIcon,
   ImagesIcon,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
+import { NotificationsDrawer } from '@/components/notifications-drawer'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useFormatDate } from '@/utils/use-format-date'
 import type { useTripPageModel } from './page-model'
@@ -68,7 +68,7 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg truncate">{tripSummary.name}</h2>
 
-          <BellIcon className="size-6" />
+          <NotificationsDrawer tripId={tripSummary.id} />
         </div>
 
         <div className="flex items-center gap-1">

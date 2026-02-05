@@ -3,4 +3,5 @@ export const QueryKeys = {
   GetTripById: 'GetTripById',
   GenerateInvitationLink: 'GenerateInvitationLink',
   ValidateInvitationLink: 'ValidateInvitationLink',
+  GetNotifications: 'GetNotifications',
 } as const
