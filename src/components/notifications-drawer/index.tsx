@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router'
 import { BellIcon, EllipsisVerticalIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,12 +14,13 @@ import { InfiniteScroll } from '../infinite-scroll'
 import { Item, ItemContent, ItemTitle } from '../ui/item'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 
-type UserSettingsSheetProps = {
+type NotificationsDrawerProps = {
   tripId: string
 }
 
-export function NotificationsDrawer({ tripId }: UserSettingsSheetProps) {
+export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { hasScrollbar, listRef } = useHasVerticalScrollbar()
 
   const [filter, setFilter] = useState<NotificationStatus | undefined>(NotificationStatus.Unread)
@@ -32,6 +34,14 @@ export function NotificationsDrawer({ tripId }: UserSettingsSheetProps) {
   const handleClick = (notification: Notification) => {
     switch (notification.type) {
       case NotificationType.TripAccessRequest:
+        navigate({
+          from: '/trips/$tripId',
+          to: '/trips/$tripId/participants',
+          params: ({ tripId }) => ({ tripId }),
+          search: { showAccessRequests: true },
+        })
+
+        // TODO: Marcar como lida
         break
 
       default:
@@ -54,7 +64,7 @@ export function NotificationsDrawer({ tripId }: UserSettingsSheetProps) {
         )}
       </DrawerTrigger>
 
-      <DrawerContent className="min-w-8/10 gap-4 py-6 px-4" data-testid="language-settings-container">
+      <DrawerContent className="min-w-8/10 gap-4 py-6 px-4">
         <DrawerHeader className="p-0 flex flex-row items-center justify-between gap-2">
           <h2>{t('Notifications')}</h2>
 

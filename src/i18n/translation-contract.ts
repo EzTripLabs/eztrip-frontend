@@ -59,6 +59,7 @@ export type TranslationContract = {
   'End date must be after start date': string
   'No trips found': string
   'Search trips...': string
+  '{{name}} is now part of the trip!': string
   'Unable to connect to the server. Please check your internet connection.': string
   'Something went wrong with your request. Please try again.': string
   'Your session has expired. Please log in again.': string

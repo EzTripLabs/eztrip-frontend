@@ -49,6 +49,7 @@ export const useParticipantsPageModel = ({
   }
 
   return {
+    tripId,
     userSummary,
     navigate,
     onShareInvitationLinkDrawerOpenChange: (isOpen: boolean) => setMustGenerateInvitationLink(isOpen),

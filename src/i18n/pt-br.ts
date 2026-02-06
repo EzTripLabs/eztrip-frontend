@@ -63,6 +63,7 @@ export const translationPtBr: TranslationContract = {
   'End date must be after start date': 'A data de término deve ser posterior à data de início',
   'No trips found': 'Nenhuma viagem encontrada',
   'Search trips...': 'Buscar viagens...',
+  '{{name}} is now part of the trip!': '{{name}} agora faz parte da viagem!',
   'Unable to connect to the server. Please check your internet connection.':
     'Não foi possível conectar ao servidor. Verifique sua conexão com a internet.',
   'Something went wrong with your request. Please try again.': 'Algo deu errado com a solicitação. Tente novamente.',

@@ -152,10 +152,15 @@ const tripRoute = createRoute({
   component: () => <TripPage />,
 })
 
+const participantsRouteSearchSchema = z.object({
+  showAccessRequests: z.boolean().optional().catch(false),
+})
+
 const participantsRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/participants',
   component: () => <ParticipantsPage />,
+  validateSearch: participantsRouteSearchSchema,
 })
 
 const routeTree = rootRoute.addChildren([

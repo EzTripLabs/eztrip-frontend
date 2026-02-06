@@ -1,11 +1,14 @@
+import { useSearch } from '@tanstack/react-router'
 import { ArrowLeftIcon, ShareIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { AccessRequestsDrawer } from '@/components/access-requests-drawer'
 import { ShareInvitationLinkDrawer } from '@/components/share-invitation-link-drawer'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import type { useParticipantsPageModel } from './page-model'
 
 export const ParticipantsPageView = ({
+  tripId,
   userSummary,
   navigate,
   invitationLink,
@@ -16,6 +19,7 @@ export const ParticipantsPageView = ({
   participants,
 }: ReturnType<typeof useParticipantsPageModel>) => {
   const { t } = useTranslation()
+  const { showAccessRequests } = useSearch({ from: '/private/trips/$tripId/participants' })
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -39,13 +43,15 @@ export const ParticipantsPageView = ({
             onShare={shareInvitationLink}
             onOpenChange={onShareInvitationLinkDrawerOpenChange}
           >
-            <Button className="w-full">
+            <Button className="w-full aria-expanded:hidden">
               <ShareIcon className="size-5" />
 
               <span>{t('Share invitation link')}</span>
             </Button>
           </ShareInvitationLinkDrawer>
         </section>
+
+        <AccessRequestsDrawer tripId={tripId} defaultOpen={showAccessRequests} />
 
         <section className="flex flex-col gap-2 overflow-y-auto">
           {participants.map(participant => (
