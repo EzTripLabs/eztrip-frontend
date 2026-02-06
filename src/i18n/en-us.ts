@@ -63,4 +63,13 @@ export const translationEnUs: TranslationContract = {
   'End date must be after start date': 'End date must be after start date',
   'No trips found': 'No trips found',
   'Search trips...': 'Search trips...',
+  'Unable to connect to the server. Please check your internet connection.':
+    'Unable to connect to the server. Please check your internet connection.',
+  'Something went wrong with your request. Please try again.':
+    'Something went wrong with your request. Please try again.',
+  'Your session has expired. Please log in again.': 'Your session has expired. Please log in again.',
+  'You do not have permission to perform this action.': 'You do not have permission to perform this action.',
+  'The requested resource was not found.': 'The requested resource was not found.',
+  'A server error occurred. Please try again later.': 'A server error occurred. Please try again later.',
+  'An unexpected error occurred. Please try again.': 'An unexpected error occurred. Please try again.',
 }

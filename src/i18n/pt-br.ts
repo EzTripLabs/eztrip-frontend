@@ -63,4 +63,12 @@ export const translationPtBr: TranslationContract = {
   'End date must be after start date': 'A data de término deve ser posterior à data de início',
   'No trips found': 'Nenhuma viagem encontrada',
   'Search trips...': 'Buscar viagens...',
+  'Unable to connect to the server. Please check your internet connection.':
+    'Não foi possível conectar ao servidor. Verifique sua conexão com a internet.',
+  'Something went wrong with your request. Please try again.': 'Algo deu errado com a solicitação. Tente novamente.',
+  'Your session has expired. Please log in again.': 'Sua sessão expirou. Faça login novamente.',
+  'You do not have permission to perform this action.': 'Você não tem permissão para realizar esta ação.',
+  'The requested resource was not found.': 'O recurso solicitado não foi encontrado.',
+  'A server error occurred. Please try again later.': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
+  'An unexpected error occurred. Please try again.': 'Ocorreu um erro inesperado. Tente novamente.',
 }
