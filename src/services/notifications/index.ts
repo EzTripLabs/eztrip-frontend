@@ -13,5 +13,10 @@ export type GetNotificationsService = (params: {
   pageSize?: number
 }) => Promise<GetNotificationsServiceResponse>
 
-export const getNotifications: GetNotificationsService = ({ tripId, ...params }) =>
+export const getNotificationsService: GetNotificationsService = ({ tripId, ...params }) =>
   eztripApi.get(`/trips/${tripId}/notifications`, { params }).then(r => r.data)
+
+export type MarkNotificationAsReadService = (params: { tripId: string; notificationId: string }) => Promise<void>
+
+export const markNotificationAsReadService: MarkNotificationAsReadService = ({ tripId, notificationId }) =>
+  eztripApi.put(`/trips/${tripId}/notifications/${notificationId}/read`).then(r => r.data)

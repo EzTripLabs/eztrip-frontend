@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
-import { getNotifications } from '@/services/notifications'
+import { useEffect } from 'react'
+import { getNotificationsService } from '@/services/notifications'
 import type { NotificationStatus } from '@/types/notification-types'
 import { QueryKeys } from '@/types/query-keys'
 import { useErrorHandler } from '@/utils/use-error-handler'
@@ -19,12 +19,19 @@ export const useGetNotifications = ({ tripId, status, pageSize = 20 }: Params) =
     enabled: !!tripId,
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
-      getNotifications({
+      getNotificationsService({
         tripId,
         status,
         page: pageParam,
         pageSize,
       }),
+    select(data) {
+      return {
+        ...data,
+        notifications: data?.pages.flatMap(p => p.notifications) ?? [],
+        unreadCount: data?.pages[0]?.unreadCount ?? 0,
+      }
+    },
     getNextPageParam: (lastPage, pages) => {
       return lastPage.notifications?.length === pageSize ? pages.length + 1 : undefined
     },
@@ -37,13 +44,9 @@ export const useGetNotifications = ({ tripId, status, pageSize = 20 }: Params) =
     }
   }, [query.isError, query.error, errorHandler])
 
-  const notifications = useMemo(() => query.data?.pages.flatMap(p => p.notifications) ?? [], [query.data])
-
-  const unreadCount = query.data?.pages[0]?.unreadCount ?? 0
-
   return {
-    notifications,
-    unreadCount,
+    notifications: query.data?.notifications ?? [],
+    unreadCount: query.data?.unreadCount ?? 0,
     isLoading: query.isLoading,
     isFetchingNextPage: query.isFetchingNextPage,
     hasNextPage: query.hasNextPage,

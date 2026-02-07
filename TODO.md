@@ -12,3 +12,5 @@
 [] Criar uma tela de perfil de participante com um botão para remover ele
 [] Integração com o SignalR (WebSocket) para atualizações em tempo real
 [] Melhorar a segurança do frontend para mostrar apenas as telas/paginas que o usuário tem permissão para acessar
+
+Gerar toda um ferramental para validação de permissão no frontend (Construir com vibe coding para agilizar essa parte chata)

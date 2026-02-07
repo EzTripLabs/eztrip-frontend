@@ -1,3 +1,4 @@
+import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { BellIcon, EllipsisVerticalIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -7,12 +8,16 @@ import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTrigger } from 
 import { Separator } from '@/components/ui/separator'
 import { useGetNotifications } from '@/hooks/actions/use-get-notifications'
 import { cn } from '@/lib/utils'
+import { type GetNotificationsServiceResponse, markNotificationAsReadService } from '@/services/notifications'
 import { type Notification, NotificationStatus, NotificationType } from '@/types/notification-types'
+import { QueryKeys } from '@/types/query-keys'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
+import { useErrorHandler } from '@/utils/use-error-handler'
 import { useHasVerticalScrollbar } from '@/utils/use-has-vertical-scrollbar'
 import { InfiniteScroll } from '../infinite-scroll'
 import { Item, ItemContent, ItemTitle } from '../ui/item'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
+import { Skeleton } from '../ui/skeleton'
 
 type NotificationsDrawerProps = {
   tripId: string
@@ -28,6 +33,51 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
   const { notifications, unreadCount, fetchNextPage, hasNextPage, isLoading, isFetchingNextPage } = useGetNotifications(
     { tripId, status: filter, pageSize: 20 },
   )
+
+  const queryClient = useQueryClient()
+
+  const { errorHandler } = useErrorHandler()
+
+  const markNotificationAsReadMutation = useMutation({
+    mutationFn: markNotificationAsReadService,
+    onMutate: async ({ notificationId }) => {
+      const queryKey = [QueryKeys.GetNotifications, { tripId, status: filter }]
+      await queryClient.cancelQueries({ queryKey })
+
+      queryClient.setQueryData<InfiniteData<GetNotificationsServiceResponse, number> | undefined>(
+        queryKey,
+        (oldData): InfiniteData<GetNotificationsServiceResponse, number> | undefined => {
+          if (!oldData) {
+            return undefined
+          }
+
+          const updatedPages = oldData?.pages.map(page => {
+            return {
+              ...page,
+              notifications: page.notifications.map(notification => {
+                if (notification.id === notificationId) {
+                  return { ...notification, status: NotificationStatus.Read }
+                }
+
+                return notification
+              }),
+            }
+          })
+
+          return {
+            ...oldData,
+            pages: updatedPages,
+          }
+        },
+      )
+    },
+    onError: errorHandler,
+    onSettled() {
+      queryClient.invalidateQueries({
+        queryKey: [QueryKeys.GetNotifications],
+      })
+    },
+  })
 
   const handleMarkAllAsRead = () => {}
 
@@ -49,6 +99,8 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
     }
     // Navegar para o local devido
     // Marcar como lida
+
+    markNotificationAsReadMutation.mutate({ tripId, notificationId: notification.id })
   }
 
   return (
@@ -64,7 +116,7 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
         )}
       </DrawerTrigger>
 
-      <DrawerContent className="min-w-8/10 gap-4 py-6 px-4">
+      <DrawerContent className="w-8/10 max-w-[350px] gap-4 py-6 px-4">
         <DrawerHeader className="p-0 flex flex-row items-center justify-between gap-2">
           <h2>{t('Notifications')}</h2>
 
@@ -114,22 +166,40 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
           ))}
         </div>
 
-        <InfiniteScroll
-          ref={listRef}
-          hasMore={hasNextPage}
-          isLoading={isLoading}
-          isFetchingNextPage={isFetchingNextPage}
-          onLoadMore={fetchNextPage}
-          className={cn('overflow-y-auto', hasScrollbar && 'pr-2')}
-        >
-          {notifications?.map(notification => (
-            <NotificationItem
-              key={notification.id}
-              notification={notification}
-              onClick={() => handleClick(notification)}
-            />
-          ))}
-        </InfiniteScroll>
+        {isLoading && (
+          <div className="w-full flex flex-col overflow-hidden">
+            {Array.from({ length: 7 }, (_, i) => (
+              <NotificationItemSkeleton key={i.toString()} />
+            ))}
+          </div>
+        )}
+
+        {!isLoading && notifications.length === 0 && (
+          <div className="w-full flex-1 flex flex-col gap-2 items-center justify-center">
+            <BellIcon className="size-12 text-muted-foreground" />
+
+            <span className="text-muted-foreground">{t('No notifications')}</span>
+          </div>
+        )}
+
+        {!isLoading && notifications.length > 0 && (
+          <InfiniteScroll
+            ref={listRef}
+            hasMore={hasNextPage}
+            isLoading={isLoading}
+            isFetchingNextPage={isFetchingNextPage}
+            onLoadMore={fetchNextPage}
+            className={cn('overflow-y-auto', hasScrollbar && 'pr-2')}
+          >
+            {notifications?.map(notification => (
+              <NotificationItem
+                key={notification.id}
+                notification={notification}
+                onClick={() => handleClick(notification)}
+              />
+            ))}
+          </InfiniteScroll>
+        )}
       </DrawerContent>
     </Drawer>
   )
@@ -144,7 +214,13 @@ export const NotificationItem = ({ notification, onClick }: NotificationItemProp
   const { t } = useTranslation()
 
   return (
-    <div className="py-2 flex items-center gap-2 border-b last:border-0" onClick={onClick}>
+    <div
+      className={cn(
+        'py-2 flex items-center gap-2 border-b last:border-0',
+        notification.status === NotificationStatus.Read && 'opacity-30',
+      )}
+      onClick={onClick}
+    >
       <Avatar className="size-12 text-xs">
         <AvatarImage
           src={resolveMediaUrl(notification.visual?.actors?.[0]?.visual?.value)}
@@ -161,6 +237,20 @@ export const NotificationItem = ({ notification, onClick }: NotificationItemProp
         <p className="text-xs text-muted-foreground line-clamp-3">
           {t(notification.description, notification.parameters)}
         </p>
+      </div>
+    </div>
+  )
+}
+
+const NotificationItemSkeleton = () => {
+  return (
+    <div className="w-full py-2 flex items-center gap-2 border-b last:border-0">
+      <Skeleton className="size-12 rounded-full" />
+
+      <div className="flex-1 flex flex-col gap-2">
+        <Skeleton className="w-6/10 h-3" />
+
+        <Skeleton className="w-8/10 h-3" />
       </div>
     </div>
   )
