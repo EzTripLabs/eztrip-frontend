@@ -8,7 +8,11 @@ import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTrigger } from 
 import { Separator } from '@/components/ui/separator'
 import { useGetNotifications } from '@/hooks/actions/use-get-notifications'
 import { cn } from '@/lib/utils'
-import { type GetNotificationsServiceResponse, markNotificationAsReadService } from '@/services/notifications'
+import {
+  type GetNotificationsServiceResponse,
+  markAllNotificationsAsReadService,
+  markNotificationAsReadService,
+} from '@/services/notifications'
 import { type Notification, NotificationStatus, NotificationType } from '@/types/notification-types'
 import { QueryKeys } from '@/types/query-keys'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
@@ -31,7 +35,11 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
   const [filter, setFilter] = useState<NotificationStatus | undefined>(NotificationStatus.Unread)
 
   const { notifications, unreadCount, fetchNextPage, hasNextPage, isLoading, isFetchingNextPage } = useGetNotifications(
-    { tripId, status: filter, pageSize: 20 },
+    {
+      tripId,
+      status: filter,
+      pageSize: 20,
+    },
   )
 
   const queryClient = useQueryClient()
@@ -72,14 +80,43 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
       )
     },
     onError: errorHandler,
-    onSettled() {
-      queryClient.invalidateQueries({
-        queryKey: [QueryKeys.GetNotifications],
-      })
-    },
   })
 
-  const handleMarkAllAsRead = () => {}
+  const markAllNotificationsAsReadMutation = useMutation({
+    mutationFn: markAllNotificationsAsReadService,
+    onMutate: async () => {
+      const queryKey = [QueryKeys.GetNotifications, { tripId, status: filter }]
+      await queryClient.cancelQueries({ queryKey })
+
+      queryClient.setQueryData<InfiniteData<GetNotificationsServiceResponse, number> | undefined>(
+        queryKey,
+        (oldData): InfiniteData<GetNotificationsServiceResponse, number> | undefined => {
+          if (!oldData) {
+            return undefined
+          }
+
+          const updatedPages = oldData?.pages.map(page => {
+            return {
+              ...page,
+              notifications: page.notifications.map(notification => {
+                return { ...notification, status: NotificationStatus.Read }
+              }),
+            }
+          })
+
+          return {
+            ...oldData,
+            pages: updatedPages,
+          }
+        },
+      )
+    },
+    onError: errorHandler,
+  })
+
+  const handleMarkAllAsRead = () => {
+    markAllNotificationsAsReadMutation.mutateAsync({ tripId })
+  }
 
   const handleClick = (notification: Notification) => {
     switch (notification.type) {

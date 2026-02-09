@@ -20,3 +20,8 @@ export type MarkNotificationAsReadService = (params: { tripId: string; notificat
 
 export const markNotificationAsReadService: MarkNotificationAsReadService = ({ tripId, notificationId }) =>
   eztripApi.put(`/trips/${tripId}/notifications/${notificationId}/read`).then(r => r.data)
+
+export type MarkAllNotificationsAsReadService = (params: { tripId: string }) => Promise<void>
+
+export const markAllNotificationsAsReadService: MarkAllNotificationsAsReadService = ({ tripId }) =>
+  eztripApi.put(`/trips/${tripId}/notifications/read-all`).then(r => r.data)
