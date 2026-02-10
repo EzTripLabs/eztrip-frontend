@@ -109,4 +109,7 @@ export const translationEnUs: TranslationContract = {
     '{{requesterName}} wants to join this trip. Approve or reject the request.',
   'New participant joined the trip': 'New participant joined the trip',
   '{{participantName}} has joined the trip.': '{{participantName}} has joined the trip.',
+  'The invitation link has expired': 'The invitation link has expired',
+  'Redirecting in {{seconds}} seconds': 'Redirecting in {{seconds}} seconds',
+  'Invitation not found': 'Invitation not found',
 }

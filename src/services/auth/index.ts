@@ -1,3 +1,4 @@
+import { defaultQueryClient } from '@/lib/query-client'
 import type { UserSummary } from '@/types/user-types'
 import { eztripApi } from '../eztrip-api'
 
@@ -19,6 +20,8 @@ export const loginService: LoginService = async body => {
 
   localStorage.setItem('eztrip:logged-in', 'true')
 
+  defaultQueryClient.clear()
+
   return data
 }
 
@@ -34,6 +37,8 @@ export type LogoutService = () => Promise<void>
 
 export const logoutService: LogoutService = async () => {
   localStorage.removeItem('eztrip:logged-in')
+
+  defaultQueryClient.clear()
 
   await eztripApi.post<AuthResponse>('/auth/logout')
 }

@@ -9,6 +9,7 @@ type ValidateInvitationLinkResponse = {
     endAt: Date
   }
   participants: Avatar[]
+  isRequesterParticipant: boolean
 }
 
 export type ValidateInvitationLinkService = (

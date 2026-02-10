@@ -109,4 +109,7 @@ export const translationPtBr: TranslationContract = {
     '{{requesterName}} quer participar desta viagem. Aprove ou rejeite a solicitação.',
   'New participant joined the trip': 'Novo participante entrou na viagem',
   '{{participantName}} has joined the trip.': '{{participantName}} entrou na viagem.',
+  'The invitation link has expired': 'O link do convite expirou',
+  'Redirecting in {{seconds}} seconds': 'Redirecionando em {{seconds}} segundos',
+  'Invitation not found': 'Convite não encontrado',
 }

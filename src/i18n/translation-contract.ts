@@ -100,4 +100,7 @@ export type TranslationContract = {
   '{{requesterName}} wants to join this trip. Approve or reject the request.': string
   'New participant joined the trip': string
   '{{participantName}} has joined the trip.': string
+  'The invitation link has expired': string
+  'Redirecting in {{seconds}} seconds': string
+  'Invitation not found': string
 }
