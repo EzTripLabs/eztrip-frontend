@@ -5,6 +5,7 @@ import { AccessRequestsDrawer } from '@/components/access-requests-drawer'
 import { ShareInvitationLinkDrawer } from '@/components/share-invitation-link-drawer'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useParticipantsPageModel } from './page-model'
 
 export const ParticipantsPageView = ({
@@ -29,7 +30,7 @@ export const ParticipantsPageView = ({
             <ArrowLeftIcon className="size-6" />
           </button>
 
-          <h1 className="text-xl font-semibold">{t('Trips')}</h1>
+          <h1 className="text-xl font-semibold">{t('Trip')}</h1>
         </div>
       </header>
       <main className="w-full p-4 flex flex-col gap-4">
@@ -57,7 +58,7 @@ export const ParticipantsPageView = ({
           {participants.map(participant => (
             <div key={participant.userId} className="w-full p-2 flex gap-2 bg-card rounded-[12px]">
               <Avatar className="size-12 text-xs">
-                <AvatarImage src={participant?.avatar.url} alt={participant?.name} />
+                <AvatarImage src={resolveMediaUrl(participant?.avatar.url)} alt={participant?.name} />
 
                 <AvatarFallback style={{ backgroundColor: participant?.avatar.color }}>
                   {participant?.avatar.initials}

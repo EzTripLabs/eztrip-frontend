@@ -14,6 +14,7 @@ import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { NotificationsDrawer } from '@/components/notifications-drawer'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import { useFormatDate } from '@/utils/use-format-date'
 import type { useTripPageModel } from './page-model'
 
@@ -52,11 +53,11 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
             <ArrowLeftIcon className="size-6" />
           </button>
 
-          <h1 className="text-xl font-semibold">{t('My trips')}</h1>
+          <h1 className="text-xl font-semibold">{t('Trips')}</h1>
         </div>
 
         <Avatar className="size-12 text-xs">
-          <AvatarImage src={userSummary?.avatar.url} alt={userSummary?.name} />
+          <AvatarImage src={resolveMediaUrl(userSummary?.avatar.url)} alt={userSummary?.name} />
 
           <AvatarFallback style={{ backgroundColor: userSummary?.avatar.color }}>
             {userSummary?.avatar.initials}

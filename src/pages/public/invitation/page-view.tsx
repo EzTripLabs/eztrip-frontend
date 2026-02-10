@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import { useFormatDate } from '@/utils/use-format-date'
 import type { useInvitationPageModel } from './page-model'
 
@@ -60,7 +61,7 @@ export const InvitationPageView = ({
         <div className="flex items-center -space-x-2">
           {preview.participants.slice(0, MAX_AVATARS_TO_SHOW).map((avatar, index) => (
             <Avatar key={index.toString()} className="size-10 text-xs">
-              <AvatarImage src={avatar.url} alt={avatar.initials} />
+              <AvatarImage src={resolveMediaUrl(avatar.url)} alt={avatar.initials} />
 
               <AvatarFallback style={{ backgroundColor: avatar.color }}>{avatar.initials}</AvatarFallback>
             </Avatar>

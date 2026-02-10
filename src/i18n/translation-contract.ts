@@ -1,4 +1,5 @@
 export type TranslationContract = {
+  'Trip': string
   'Trips': string
   'Name': string
   'Email': string
@@ -67,4 +68,36 @@ export type TranslationContract = {
   'The requested resource was not found.': string
   'A server error occurred. Please try again later.': string
   'An unexpected error occurred. Please try again.': string
+  'Participants': string
+  'Invite people on the trip': string
+  'You': string
+  'Admin': string
+  'Member': string
+  'Share invitation link': string
+  'Through this link, participants can request access to the trip.': string
+  'Generating invitation...': string
+  'Share': string
+  'Invitation to {{tripName}}': string
+  'Enter using this link': string
+  'Copied': string
+  'It was not possible to copy': string
+  'Access requests': string
+  '{{count}} Pending access requests': string
+  'No access request found': string
+  'Requested at {{dateTime}}': string
+  'Access requested successfully! You will be notified when there are updates.': string
+  'Request access': string
+  "You're already part of this trip": string
+  "Don't have an account yet?": string
+  'Log in or create an account to participate in this trip': string
+  'Create an account': string
+  'Notifications': string
+  'No notifications': string
+  'Mark all as read': string
+  'Unread': string
+  'All': string
+  'New trip access request': string
+  '{{requesterName}} wants to join this trip. Approve or reject the request.': string
+  'New participant joined the trip': string
+  '{{participantName}} has joined the trip.': string
 }

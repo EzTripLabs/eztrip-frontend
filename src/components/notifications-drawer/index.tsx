@@ -254,7 +254,7 @@ export const NotificationItem = ({ notification, onClick }: NotificationItemProp
     <div
       className={cn(
         'py-2 flex items-center gap-2 border-b last:border-0',
-        notification.status === NotificationStatus.Read && 'opacity-30',
+        notification.status !== NotificationStatus.Unread && 'opacity-50',
       )}
       onClick={onClick}
     >
@@ -271,6 +271,7 @@ export const NotificationItem = ({ notification, onClick }: NotificationItemProp
 
       <div>
         <p className="text-sm font-medium">{t(notification.title, notification.parameters)}</p>
+
         <p className="text-xs text-muted-foreground line-clamp-3">
           {t(notification.description, notification.parameters)}
         </p>

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import type { GenerateInvitationLinkService } from '@/services/trip-invitations'
 import { QueryKeys } from '@/types/query-keys'
@@ -18,6 +19,7 @@ export const useParticipantsPageModel = ({
   generateInvitationLinkService,
 }: UseParticipantsPageModelProps) => {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { tripId } = useParams({ from: '/private/trips/$tripId/participants' })
   const { share } = useShare()
   const { copy } = useClipboard()
@@ -41,12 +43,17 @@ export const useParticipantsPageModel = ({
   const shareInvitationLink = () => {
     if (data?.invitationUrl) {
       share({
-        title: `Invitation to ${tripSummary?.name}`,
-        text: 'Enter using this link',
+        title: t('Invitation to {{tripName}}', { tripName: tripSummary?.name }),
+        text: t('Enter using this link'),
         url: data?.invitationUrl,
       })
     }
   }
+
+  const participants =
+    tripSummary?.participants.sort(
+      (a, b) => Number(b.userId === userSummary?.id) - Number(a.userId === userSummary?.id),
+    ) ?? []
 
   return {
     tripId,
@@ -57,6 +64,6 @@ export const useParticipantsPageModel = ({
     isInvitationLinkLoading: isLoading,
     copyInvitationLink,
     shareInvitationLink,
-    participants: tripSummary?.participants ?? [],
+    participants,
   }
 }

@@ -1,6 +1,7 @@
 import type { TranslationContract } from './translation-contract'
 
 export const translationPtBr: TranslationContract = {
+  'Trip': 'Viagem',
   'Trips': 'Viagens',
   'Name': 'Nome',
   'Email': 'E-mail',
@@ -72,4 +73,40 @@ export const translationPtBr: TranslationContract = {
   'The requested resource was not found.': 'O recurso solicitado não foi encontrado.',
   'A server error occurred. Please try again later.': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
   'An unexpected error occurred. Please try again.': 'Ocorreu um erro inesperado. Tente novamente.',
+  'Participants': 'Participantes',
+  'Invite people on the trip': 'Convidar pessoas para a viagem',
+  'You': 'Você',
+  'Admin': 'Administrador',
+  'Member': 'Membro',
+  'Share invitation link': 'Compartilhar link de convite',
+  'Through this link, participants can request access to the trip.':
+    'Por meio deste link, os participantes podem solicitar acesso à viagem.',
+  'Generating invitation...': 'Gerando convite...',
+  'Share': 'Compartilhar',
+  'Invitation to {{tripName}}': 'Convite para {{tripName}}',
+  'Enter using this link': 'Entre usando este link',
+  'Copied': 'Copiado',
+  'It was not possible to copy': 'Não foi possível copiar',
+  'Access requests': 'Solicitações de acesso',
+  '{{count}} Pending access requests': '{{count}} solicitações de acesso pendentes',
+  'No access request found': 'Nenhuma solicitação de acesso encontrada',
+  'Requested at {{dateTime}}': 'Solicitado em {{dateTime}}',
+  'Access requested successfully! You will be notified when there are updates.':
+    'Acesso solicitado com sucesso! Você será notificado quando houver atualizações.',
+  'Request access': 'Solicitar acesso',
+  "You're already part of this trip": 'Você já faz parte desta viagem',
+  "Don't have an account yet?": 'Ainda não tem uma conta?',
+  'Log in or create an account to participate in this trip':
+    'Faça login ou crie uma conta para participar desta viagem',
+  'Create an account': 'Criar uma conta',
+  'Notifications': 'Notificações',
+  'No notifications': 'Nenhuma notificação',
+  'Mark all as read': 'Marcar todas como lidas',
+  'Unread': 'Não lidas',
+  'All': 'Todas',
+  'New trip access request': 'Nova solicitação de acesso à viagem',
+  '{{requesterName}} wants to join this trip. Approve or reject the request.':
+    '{{requesterName}} quer participar desta viagem. Aprove ou rejeite a solicitação.',
+  'New participant joined the trip': 'Novo participante entrou na viagem',
+  '{{participantName}} has joined the trip.': '{{participantName}} entrou na viagem.',
 }

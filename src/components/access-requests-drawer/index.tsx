@@ -123,7 +123,7 @@ export function AccessRequestsDrawer({ tripId, defaultOpen }: AccessRequestsDraw
       )}
 
       <DrawerContent className="min-h-1/2 w-full px-4 pt-5 pb-6 flex flex-col items-center">
-        <DrawerHeader className="p-0 flex flex-row items-center justify-between gap-2">
+        <DrawerHeader className="p-0 pt-4 flex flex-row items-center justify-between gap-2">
           <DrawerTitle className="text-2xl font-normal">{t('Access requests')}</DrawerTitle>
         </DrawerHeader>
 
