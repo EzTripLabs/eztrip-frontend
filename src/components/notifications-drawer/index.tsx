@@ -119,14 +119,18 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
   }
 
   const handleClick = (notification: Notification) => {
+    const isUnread = notification.status === NotificationStatus.Unread
+
     switch (notification.type) {
       case NotificationType.TripAccessRequest:
-        navigate({
-          from: '/trips/$tripId',
-          to: '/trips/$tripId/participants',
-          params: ({ tripId }) => ({ tripId }),
-          search: { showAccessRequests: true },
-        })
+        if (isUnread) {
+          navigate({
+            from: '/trips/$tripId',
+            to: '/trips/$tripId/participants',
+            params: ({ tripId }) => ({ tripId }),
+            search: { showAccessRequests: true },
+          })
+        }
 
         // TODO: Marcar como lida
         break
@@ -137,7 +141,9 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
     // Navegar para o local devido
     // Marcar como lida
 
-    markNotificationAsReadMutation.mutate({ tripId, notificationId: notification.id })
+    if (isUnread) {
+      markNotificationAsReadMutation.mutate({ tripId, notificationId: notification.id })
+    }
   }
 
   return (
