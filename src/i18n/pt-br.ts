@@ -104,12 +104,22 @@ export const translationPtBr: TranslationContract = {
   'Mark all as read': 'Marcar todas como lidas',
   'Unread': 'Não lidas',
   'All': 'Todas',
-  'New trip access request': 'Nova solicitação de acesso à viagem',
-  '{{requesterName}} wants to join this trip. Approve or reject the request.':
-    '{{requesterName}} quer participar desta viagem. Aprove ou rejeite a solicitação.',
-  'New participant joined the trip': 'Novo participante entrou na viagem',
-  '{{participantName}} has joined the trip.': '{{participantName}} entrou na viagem.',
   'The invitation link has expired': 'O link do convite expirou',
   'Redirecting in {{seconds}} seconds': 'Redirecionando em {{seconds}} segundos',
   'Invitation not found': 'Convite não encontrado',
+  'Remove': 'Remover',
+  'participant has been removed from the trip': 'O participante foi removido da viagem.',
+
+  // #region Notifications translation keys
+  'New trip access request': 'Nova solicitação de acesso à viagem',
+  '{{requesterName}} wants to join this trip. Approve or reject the request.':
+    '{{requesterName}} quer participar desta viagem. Aprove ou rejeite a solicitação.',
+
+  'New participant joined the trip': 'Novo participante entrou na viagem',
+  '{{participantName}} has joined the trip.': '{{participantName}} entrou na viagem.',
+
+  'Participant removed from the trip': 'Participante removido da viagem',
+  '{{removedByName}} removed {{removedParticipantName}} from the trip.':
+    '{{removedByName}} removeu {{removedParticipantName}} da viagem.',
+  // #endregion
 }

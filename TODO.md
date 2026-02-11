@@ -9,7 +9,7 @@
   [] Plus:
     [] Notificações de que aceitarem ele na viagem
     [x] Notificações de novo participante na viagem
-[] Criar uma tela de perfil de participante com um botão para remover ele
+[x] Possibilitar a remoção de um participante
 [] Integração com o SignalR (WebSocket) para atualizações em tempo real
 [] Melhorar a segurança do frontend para mostrar apenas as telas/paginas que o usuário tem permissão para acessar
 

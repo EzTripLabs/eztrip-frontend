@@ -159,7 +159,7 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
         )}
       </DrawerTrigger>
 
-      <DrawerContent className="w-8/10 max-w-[350px] gap-4 py-6 px-4">
+      <DrawerContent className="w-9/10 max-w-[350px] gap-4 py-6 px-4">
         <DrawerHeader className="p-0 flex flex-row items-center justify-between gap-2">
           <h2>{t('Notifications')}</h2>
 
@@ -264,16 +264,15 @@ export const NotificationItem = ({ notification, onClick }: NotificationItemProp
       )}
       onClick={onClick}
     >
-      <Avatar className="size-12 text-xs">
-        <AvatarImage
-          src={resolveMediaUrl(notification.visual?.actors?.[0]?.visual?.value)}
-          alt={notification.visual?.actors?.[0]?.displayName}
-        />
+      <div className="flex items-center -space-x-4">
+        {notification.visual?.actors?.map((actor, i) => (
+          <Avatar key={i.toString()} className="size-10 text-xs">
+            <AvatarImage src={resolveMediaUrl(actor?.visual?.value)} alt={actor?.displayName} />
 
-        <AvatarFallback>
-          {notification.visual?.actors?.[0]?.displayName?.slice(0, 2).toLocaleUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+            <AvatarFallback>{actor?.displayName?.slice(0, 2).toLocaleUpperCase()}</AvatarFallback>
+          </Avatar>
+        ))}
+      </div>
 
       <div>
         <p className="text-sm font-medium">{t(notification.title, notification.parameters)}</p>

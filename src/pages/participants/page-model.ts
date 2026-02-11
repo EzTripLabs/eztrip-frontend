@@ -1,22 +1,28 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { useGetTrip } from '@/hooks/actions/use-get-trip'
+import type { RemoveParticipantService } from '@/services/participants'
 import type { GenerateInvitationLinkService } from '@/services/trip-invitations'
 import { QueryKeys } from '@/types/query-keys'
+import type { TripSummary } from '@/types/trip-types'
 import type { UserSummary } from '@/types/user-types'
 import { useClipboard } from '@/utils/use-clipboard'
+import { useErrorHandler } from '@/utils/use-error-handler'
 import { useShare } from '@/utils/use-share'
 
 type UseParticipantsPageModelProps = {
   userSummary: UserSummary | undefined
   generateInvitationLinkService: GenerateInvitationLinkService
+  removeParticipantService: RemoveParticipantService
 }
 
 export const useParticipantsPageModel = ({
   userSummary,
   generateInvitationLinkService,
+  removeParticipantService,
 }: UseParticipantsPageModelProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -55,6 +61,46 @@ export const useParticipantsPageModel = ({
       (a, b) => Number(b.userId === userSummary?.id) - Number(a.userId === userSummary?.id),
     ) ?? []
 
+  const { errorHandler } = useErrorHandler()
+
+  const { mutateAsync: removeParticipant } = useMutation({
+    mutationFn: removeParticipantService,
+    onMutate(variables, context) {
+      const queryKey = [QueryKeys.GetTripById, variables.tripId]
+
+      context.client.cancelQueries({ queryKey })
+
+      const previousData = context.client.getQueryData(queryKey)
+
+      context.client.setQueryData<TripSummary | undefined>(queryKey, oldData => {
+        if (!oldData) {
+          return undefined
+        }
+
+        const updatedParticipants = oldData?.participants.filter(p => p.userId !== variables.participantId)
+
+        return {
+          ...oldData,
+          participants: updatedParticipants,
+        }
+      })
+
+      return { queryKey, previousData }
+    },
+    onSuccess(_data, _variables, _onMutateResult, context) {
+      context.client.invalidateQueries({ queryKey: [QueryKeys.GetTrips] })
+
+      toast.success(t('participant has been removed from the trip'))
+    },
+    onError(error, _, onMutateResult, context) {
+      if (onMutateResult) {
+        context.client.setQueryData(onMutateResult.queryKey, onMutateResult.previousData)
+      }
+
+      errorHandler(error)
+    },
+  })
+
   return {
     tripId,
     userSummary,
@@ -65,5 +111,6 @@ export const useParticipantsPageModel = ({
     copyInvitationLink,
     shareInvitationLink,
     participants,
+    removeParticipant,
   }
 }

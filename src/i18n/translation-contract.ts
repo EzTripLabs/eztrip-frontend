@@ -96,11 +96,20 @@ export type TranslationContract = {
   'Mark all as read': string
   'Unread': string
   'All': string
-  'New trip access request': string
-  '{{requesterName}} wants to join this trip. Approve or reject the request.': string
-  'New participant joined the trip': string
-  '{{participantName}} has joined the trip.': string
   'The invitation link has expired': string
   'Redirecting in {{seconds}} seconds': string
   'Invitation not found': string
+  'Remove': string
+  'participant has been removed from the trip': string
+
+  // #region Notifications translation keys
+  'New trip access request': string
+  '{{requesterName}} wants to join this trip. Approve or reject the request.': string
+
+  'New participant joined the trip': string
+  '{{participantName}} has joined the trip.': string
+
+  'Participant removed from the trip': string
+  '{{removedByName}} removed {{removedParticipantName}} from the trip.': string
+  // #endregion
 }

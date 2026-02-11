@@ -104,12 +104,22 @@ export const translationEnUs: TranslationContract = {
   'Mark all as read': 'Mark all as read',
   'Unread': 'Unread',
   'All': 'All',
-  'New trip access request': 'New trip access request',
-  '{{requesterName}} wants to join this trip. Approve or reject the request.':
-    '{{requesterName}} wants to join this trip. Approve or reject the request.',
-  'New participant joined the trip': 'New participant joined the trip',
-  '{{participantName}} has joined the trip.': '{{participantName}} has joined the trip.',
   'The invitation link has expired': 'The invitation link has expired',
   'Redirecting in {{seconds}} seconds': 'Redirecting in {{seconds}} seconds',
   'Invitation not found': 'Invitation not found',
+  'Remove': 'Remove',
+  'participant has been removed from the trip': 'participant has been removed from the trip',
+
+  // #region Notifications translation keys
+  'New trip access request': 'New trip access request',
+  '{{requesterName}} wants to join this trip. Approve or reject the request.':
+    '{{requesterName}} wants to join this trip. Approve or reject the request.',
+
+  'New participant joined the trip': 'New participant joined the trip',
+  '{{participantName}} has joined the trip.': '{{participantName}} has joined the trip.',
+
+  'Participant removed from the trip': 'Participant removed from the trip',
+  '{{removedByName}} removed {{removedParticipantName}} from the trip.':
+    '{{removedByName}} removed {{removedParticipantName}} from the trip.',
+  // #endregion
 }
