@@ -1,4 +1,5 @@
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import z from 'zod'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
@@ -57,15 +58,15 @@ const indexRoute = createRoute({
   beforeLoad: () => redirect({ to: '/trips' }),
 })
 
+const registerRouteSearchSchema = z.object({
+  redirectTo: z.string().optional().catch(''),
+})
+
 const registerRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/register',
   component: () => <RegisterPage />,
-  validateSearch: (search: Record<string, string>): { redirectTo?: string } => {
-    return {
-      redirectTo: search?.redirectTo,
-    }
-  },
+  validateSearch: registerRouteSearchSchema,
 })
 
 const signUpRoute = createRoute({
@@ -74,15 +75,15 @@ const signUpRoute = createRoute({
   beforeLoad: () => redirect({ to: '/register' }),
 })
 
+const loginRouteSearchSchema = z.object({
+  redirectTo: z.string().optional().catch(''),
+})
+
 const loginRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/login',
   component: () => <LoginPage />,
-  validateSearch: (search: Record<string, string>): { redirectTo?: string } => {
-    return {
-      redirectTo: search?.redirectTo,
-    }
-  },
+  validateSearch: loginRouteSearchSchema,
 })
 
 const signInRoute = createRoute({
@@ -151,10 +152,15 @@ const tripRoute = createRoute({
   component: () => <TripPage />,
 })
 
+const participantsRouteSearchSchema = z.object({
+  showAccessRequests: z.boolean().optional().catch(false),
+})
+
 const participantsRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/participants',
   component: () => <ParticipantsPage />,
+  validateSearch: participantsRouteSearchSchema,
 })
 
 const routeTree = rootRoute.addChildren([

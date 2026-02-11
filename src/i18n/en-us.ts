@@ -1,6 +1,7 @@
 import type { TranslationContract } from './translation-contract'
 
 export const translationEnUs: TranslationContract = {
+  'Trip': 'Trip',
   'Trips': 'Trips',
   'Name': 'Name',
   'Email': 'Email',
@@ -63,4 +64,62 @@ export const translationEnUs: TranslationContract = {
   'End date must be after start date': 'End date must be after start date',
   'No trips found': 'No trips found',
   'Search trips...': 'Search trips...',
+  '{{name}} is now part of the trip!': '{{name}} is now part of the trip!',
+  'Unable to connect to the server. Please check your internet connection.':
+    'Unable to connect to the server. Please check your internet connection.',
+  'Something went wrong with your request. Please try again.':
+    'Something went wrong with your request. Please try again.',
+  'Your session has expired. Please log in again.': 'Your session has expired. Please log in again.',
+  'You do not have permission to perform this action.': 'You do not have permission to perform this action.',
+  'The requested resource was not found.': 'The requested resource was not found.',
+  'A server error occurred. Please try again later.': 'A server error occurred. Please try again later.',
+  'An unexpected error occurred. Please try again.': 'An unexpected error occurred. Please try again.',
+  'Participants': 'Participants',
+  'Invite people on the trip': 'Invite people on the trip',
+  'You': 'You',
+  'Admin': 'Admin',
+  'Member': 'Member',
+  'Share invitation link': 'Share invitation link',
+  'Through this link, participants can request access to the trip.':
+    'Through this link, participants can request access to the trip.',
+  'Generating invitation...': 'Generating invitation...',
+  'Share': 'Share',
+  'Invitation to {{tripName}}': 'Invitation to {{tripName}}',
+  'Enter using this link': 'Enter using this link',
+  'Copied': 'Copied',
+  'It was not possible to copy': 'It was not possible to copy',
+  'Access requests': 'Access requests',
+  '{{count}} Pending access requests': '{{count}} Pending access requests',
+  'No access request found': 'No access request found',
+  'Requested at {{dateTime}}': 'Requested at {{dateTime}}',
+  'Access requested successfully! You will be notified when there are updates.':
+    'Access requested successfully! You will be notified when there are updates.',
+  'Request access': 'Request access',
+  "You're already part of this trip": "You're already part of this trip",
+  "Don't have an account yet?": "Don't have an account yet?",
+  'Log in or create an account to participate in this trip': 'Log in or create an account to participate in this trip',
+  'Create an account': 'Create an account',
+  'Notifications': 'Notifications',
+  'No notifications': 'No notifications',
+  'Mark all as read': 'Mark all as read',
+  'Unread': 'Unread',
+  'All': 'All',
+  'The invitation link has expired': 'The invitation link has expired',
+  'Redirecting in {{seconds}} seconds': 'Redirecting in {{seconds}} seconds',
+  'Invitation not found': 'Invitation not found',
+  'Remove': 'Remove',
+  'participant has been removed from the trip': 'participant has been removed from the trip',
+
+  // #region Notifications translation keys
+  'New trip access request': 'New trip access request',
+  '{{requesterName}} wants to join this trip. Approve or reject the request.':
+    '{{requesterName}} wants to join this trip. Approve or reject the request.',
+
+  'New participant joined the trip': 'New participant joined the trip',
+  '{{participantName}} has joined the trip.': '{{participantName}} has joined the trip.',
+
+  'Participant removed from the trip': 'Participant removed from the trip',
+  '{{removedByName}} removed {{removedParticipantName}} from the trip.':
+    '{{removedByName}} removed {{removedParticipantName}} from the trip.',
+  // #endregion
 }

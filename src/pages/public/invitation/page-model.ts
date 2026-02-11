@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate, useParams } from '@tanstack/react-router'
+import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { RequestAccessService, ValidateInvitationLinkService } from '@/services/invitation-links'
@@ -25,10 +26,11 @@ export const useInvitationPageModel = ({
 
   const isUserLoggedIn = !!userSummary?.id
 
-  const { data, isLoading } = useQuery({
+  const { data, error, isLoading } = useQuery({
     queryKey: [QueryKeys.ValidateInvitationLink],
     queryFn: async ({ signal }) => validateInvitationLinkService({ token }, signal),
     enabled: !!token,
+    retry: 1,
   })
 
   const { mutateAsync } = useMutation({
@@ -41,9 +43,13 @@ export const useInvitationPageModel = ({
     onError: errorHandler,
   })
 
+  const isInvitationLinkExpired =
+    isAxiosError(error) && error?.response?.data?.errorMessages?.at(0)?.message === 'The invitation link has expired.'
+
   return {
     preview: data,
     isPreviewLoading: isLoading,
+    isInvitationLinkExpired,
     isUserLoggedIn,
     requestAccess: () => mutateAsync({ token }),
     navigateToLoginPage: () => navigate({ to: '/login', search: { redirectTo: pathname } }),
