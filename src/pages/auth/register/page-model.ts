@@ -31,7 +31,7 @@ type RegisterFormSchema = z.infer<typeof registerFormSchema>
 export const useRegisterPageModel = ({ registerService }: { registerService: RegisterService }) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { redirectTo } = useSearch({ from: '/public/register' })
+  const { redirectTo } = useSearch({ strict: false })
   const { errorHandler } = useErrorHandler()
 
   const {

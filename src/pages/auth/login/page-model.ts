@@ -16,7 +16,7 @@ type LoginFormSchema = z.infer<typeof loginFormSchema>
 
 export const useLoginPageModel = ({ loginService }: { loginService: LoginService }) => {
   const navigate = useNavigate()
-  const { redirectTo } = useSearch({ from: '/public/login' })
+  const { redirectTo } = useSearch({ strict: false })
   const { errorHandler } = useErrorHandler()
   const { authenticate } = useAuthStore()
 
