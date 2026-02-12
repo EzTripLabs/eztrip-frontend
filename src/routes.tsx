@@ -10,6 +10,7 @@ import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
 import type { AuthStoreState } from './stores/auth-store'
+import { browserStorage } from './stores/browser-storage'
 
 export type RouterContext = {
   authState: AuthStoreState
@@ -27,7 +28,7 @@ const publicRoute = createRoute({
   beforeLoad: async ({ context, location }) => {
     const mustIgnoreRedirect = location.pathname.startsWith('/invitation')
 
-    const itWasPreviouslyAuthenticated = localStorage.getItem('eztrip:logged-in') === 'true'
+    const itWasPreviouslyAuthenticated = browserStorage.get('logged-in') === 'true'
 
     if (itWasPreviouslyAuthenticated) {
       try {
@@ -106,7 +107,7 @@ const privateRoute = createRoute({
       return
     }
 
-    const itWasPreviouslyAuthenticated = localStorage.getItem('eztrip:logged-in') === 'true'
+    const itWasPreviouslyAuthenticated = browserStorage.get('logged-in') === 'true'
 
     if (itWasPreviouslyAuthenticated) {
       try {
