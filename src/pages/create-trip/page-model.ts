@@ -5,27 +5,16 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { CreateTripService } from '@/services/trips'
+import { DEFAULT_PERMISSIONS, type PermissionKey } from '@/types/permissions-types'
 import { QueryKeys } from '@/types/query-keys'
-
-type PermissionKey = keyof typeof DEFAULT_PERMISSIONS
-
-export const DEFAULT_PERMISSIONS = {
-  'Invites.InviteOtherParticipants': false,
-  'Invites.AcceptInvitations': false,
-  'Events.Add': true,
-  'Expenses.Add': true,
-  'Tasks.Add': true,
-  'Memories.Add': true,
-  'Polls.Add': true,
-} as const
 
 export const groupedPermissions: { groupLabel: string; permissions: { label: string; permission: PermissionKey }[] }[] =
   [
     {
-      groupLabel: 'Invites',
+      groupLabel: 'Invitations',
       permissions: [
-        { label: 'Invite other participants', permission: 'Invites.InviteOtherParticipants' },
-        { label: 'Accept invitations', permission: 'Invites.AcceptInvitations' },
+        { label: 'Invite other participants', permission: 'Invitations.InviteOtherParticipants' },
+        { label: 'Accept invitations', permission: 'Invitations.AcceptInvitations' },
       ],
     },
     {

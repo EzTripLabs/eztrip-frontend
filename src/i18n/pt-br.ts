@@ -45,7 +45,7 @@ export const translationPtBr: TranslationContract = {
   'Permissions can be changed individually later': 'As permissões podem ser alteradas individualmente depois',
   'Finish': 'Finalizar',
   'Next': 'Próximo',
-  'Invites': 'Convites',
+  'Invitations': 'Convites',
   'Events': 'Eventos',
   'Expenses': 'Gastos',
   'Tasks': 'Tarefas',

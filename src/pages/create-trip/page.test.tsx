@@ -2,8 +2,9 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CreateTripService } from '@/services/trips'
+import { DEFAULT_PERMISSIONS } from '@/types/permissions-types'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
-import { DEFAULT_PERMISSIONS, groupedPermissions, useCreateTripModel } from './page-model'
+import { groupedPermissions, useCreateTripModel } from './page-model'
 import { CreateTripPageView } from './page-view'
 
 describe('<CreateTripPage />', () => {
@@ -87,7 +88,7 @@ describe('<CreateTripPage />', () => {
       await setup()
       await goToStep2()
 
-      expect(screen.getByText('Invites')).toBeInTheDocument()
+      expect(screen.getByText('Invitations')).toBeInTheDocument()
 
       for (const groupPermission of groupedPermissions) {
         expect(screen.getByText(groupPermission.groupLabel)).toBeInTheDocument()

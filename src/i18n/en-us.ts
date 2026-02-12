@@ -45,7 +45,7 @@ export const translationEnUs: TranslationContract = {
   'Permissions can be changed individually later': 'Permissions can be changed individually later',
   'Finish': 'Finish',
   'Next': 'Next',
-  'Invites': 'Invites',
+  'Invitations': 'Invitations',
   'Events': 'Events',
   'Expenses': 'Expenses',
   'Tasks': 'Tasks',

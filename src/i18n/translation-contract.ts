@@ -41,7 +41,7 @@ export type TranslationContract = {
   'Permissions can be changed individually later': string
   'Finish': string
   'Next': string
-  'Invites': string
+  'Invitations': string
   'Events': string
   'Expenses': string
   'Tasks': string
