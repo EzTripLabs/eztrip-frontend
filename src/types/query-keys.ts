@@ -5,4 +5,5 @@ export const QueryKeys = {
   ValidateInvitationLink: 'ValidateInvitationLink',
   GetNotifications: 'GetNotifications',
   GetAccessRequests: 'GetAccessRequests',
+  GetParticipantPermissions: 'GetParticipantPermissions',
 } as const
