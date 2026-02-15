@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { UserSummary } from '@/types/user-types'
+import { browserStorage } from './browser-storage'
 
 export type AuthStoreState = {
   userSummary: UserSummary | undefined
@@ -15,7 +16,11 @@ export const useAuthStore = create<AuthStoreState>()(set => ({
   accessToken: '',
   isAuthenticated: false,
   authenticate: async (userSummary, accessToken) => set({ userSummary, accessToken, isAuthenticated: true }),
-  clearAuthState: () => set({ userSummary: undefined, accessToken: '', isAuthenticated: false }),
+  clearAuthState: () => {
+    set({ userSummary: undefined, accessToken: '', isAuthenticated: false })
+
+    browserStorage.set('logged-in', 'false')
+  },
   changeLanguageState: language =>
     set(state => {
       if (!state.userSummary) {

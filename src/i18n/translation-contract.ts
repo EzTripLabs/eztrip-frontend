@@ -1,9 +1,11 @@
 export type TranslationContract = {
+  'Trip': string
   'Trips': string
   'Name': string
   'Email': string
   'Password': string
   'Invalid email': string
+  'Password is required': string
   'Password must be at least 8 characters': string
   'Password must contain an uppercase letter, a lowercase letter, a number and a symbol': string
   'Login to your account': string
@@ -39,7 +41,7 @@ export type TranslationContract = {
   'Permissions can be changed individually later': string
   'Finish': string
   'Next': string
-  'Invites': string
+  'Invitations': string
   'Events': string
   'Expenses': string
   'Tasks': string
@@ -58,4 +60,56 @@ export type TranslationContract = {
   'End date must be after start date': string
   'No trips found': string
   'Search trips...': string
+  '{{name}} is now part of the trip!': string
+  'Unable to connect to the server. Please check your internet connection.': string
+  'Something went wrong with your request. Please try again.': string
+  'Your session has expired. Please log in again.': string
+  'You do not have permission to perform this action.': string
+  'The requested resource was not found.': string
+  'A server error occurred. Please try again later.': string
+  'An unexpected error occurred. Please try again.': string
+  'Participants': string
+  'Invite people on the trip': string
+  'You': string
+  'Admin': string
+  'Member': string
+  'Share invitation link': string
+  'Through this link, participants can request access to the trip.': string
+  'Generating invitation...': string
+  'Share': string
+  'Invitation to {{tripName}}': string
+  'Enter using this link': string
+  'Copied': string
+  'It was not possible to copy': string
+  'Access requests': string
+  '{{count}} Pending access requests': string
+  'No access request found': string
+  'Requested at {{dateTime}}': string
+  'Access requested successfully! You will be notified when there are updates.': string
+  'Request access': string
+  "You're already part of this trip": string
+  "Don't have an account yet?": string
+  'Log in or create an account to participate in this trip': string
+  'Create an account': string
+  'Notifications': string
+  'No notifications': string
+  'Mark all as read': string
+  'Unread': string
+  'All': string
+  'The invitation link has expired': string
+  'Redirecting in {{seconds}} seconds': string
+  'Invitation not found': string
+  'Remove': string
+  'participant has been removed from the trip': string
+
+  // #region Notifications translation keys
+  'New trip access request': string
+  '{{requesterName}} wants to join this trip. Approve or reject the request.': string
+
+  'New participant joined the trip': string
+  '{{participantName}} has joined the trip.': string
+
+  'Participant removed from the trip': string
+  '{{removedByName}} removed {{removedParticipantName}} from the trip.': string
+  // #endregion
 }

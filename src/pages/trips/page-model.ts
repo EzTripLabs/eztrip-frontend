@@ -34,8 +34,8 @@ export const useTripsPageModel = ({
   const { mutateAsync: logout } = useMutation({
     mutationFn: logoutService,
     onMutate: () => {
-      navigate({ to: '/login' })
       clearAuthState()
+      navigate({ to: '/login' })
     },
     onError: errorHandler,
   })

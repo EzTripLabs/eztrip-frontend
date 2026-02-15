@@ -25,10 +25,10 @@ i18n.use(initReactI18next).init({
   },
 })
 
-type Routes = RegisteredRouter['routesByPath']
+type Routes = RegisteredRouter['routesById']
 
 type MockedRouterProps<T extends keyof Routes = keyof Routes> = {
-  initialLocation?: string
+  initialLocation?: keyof Routes | string
   mockRoute?: MockRoute<T>
   children: React.ReactNode
 }

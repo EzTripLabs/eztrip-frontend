@@ -1,11 +1,13 @@
 import type { TranslationContract } from './translation-contract'
 
 export const translationPtBr: TranslationContract = {
+  'Trip': 'Viagem',
   'Trips': 'Viagens',
   'Name': 'Nome',
   'Email': 'E-mail',
   'Password': 'Senha',
   'Invalid email': 'E-mail inválido',
+  'Password is required': 'Senha é obrigatória',
   'Password must be at least 8 characters': 'Senha precisa ter ao menos 8 caracteres',
   'Password must contain an uppercase letter, a lowercase letter, a number and a symbol':
     'Senha deve conter letra maiúscula, minúscula, número e símbolo',
@@ -43,7 +45,7 @@ export const translationPtBr: TranslationContract = {
   'Permissions can be changed individually later': 'As permissões podem ser alteradas individualmente depois',
   'Finish': 'Finalizar',
   'Next': 'Próximo',
-  'Invites': 'Convites',
+  'Invitations': 'Convites',
   'Events': 'Eventos',
   'Expenses': 'Gastos',
   'Tasks': 'Tarefas',
@@ -62,4 +64,62 @@ export const translationPtBr: TranslationContract = {
   'End date must be after start date': 'A data de término deve ser posterior à data de início',
   'No trips found': 'Nenhuma viagem encontrada',
   'Search trips...': 'Buscar viagens...',
+  '{{name}} is now part of the trip!': '{{name}} agora faz parte da viagem!',
+  'Unable to connect to the server. Please check your internet connection.':
+    'Não foi possível conectar ao servidor. Verifique sua conexão com a internet.',
+  'Something went wrong with your request. Please try again.': 'Algo deu errado com a solicitação. Tente novamente.',
+  'Your session has expired. Please log in again.': 'Sua sessão expirou. Faça login novamente.',
+  'You do not have permission to perform this action.': 'Você não tem permissão para realizar esta ação.',
+  'The requested resource was not found.': 'O recurso solicitado não foi encontrado.',
+  'A server error occurred. Please try again later.': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
+  'An unexpected error occurred. Please try again.': 'Ocorreu um erro inesperado. Tente novamente.',
+  'Participants': 'Participantes',
+  'Invite people on the trip': 'Convidar pessoas para a viagem',
+  'You': 'Você',
+  'Admin': 'Administrador',
+  'Member': 'Membro',
+  'Share invitation link': 'Compartilhar link de convite',
+  'Through this link, participants can request access to the trip.':
+    'Por meio deste link, os participantes podem solicitar acesso à viagem.',
+  'Generating invitation...': 'Gerando convite...',
+  'Share': 'Compartilhar',
+  'Invitation to {{tripName}}': 'Convite para {{tripName}}',
+  'Enter using this link': 'Entre usando este link',
+  'Copied': 'Copiado',
+  'It was not possible to copy': 'Não foi possível copiar',
+  'Access requests': 'Solicitações de acesso',
+  '{{count}} Pending access requests': '{{count}} solicitações de acesso pendentes',
+  'No access request found': 'Nenhuma solicitação de acesso encontrada',
+  'Requested at {{dateTime}}': 'Solicitado em {{dateTime}}',
+  'Access requested successfully! You will be notified when there are updates.':
+    'Acesso solicitado com sucesso! Você será notificado quando houver atualizações.',
+  'Request access': 'Solicitar acesso',
+  "You're already part of this trip": 'Você já faz parte desta viagem',
+  "Don't have an account yet?": 'Ainda não tem uma conta?',
+  'Log in or create an account to participate in this trip':
+    'Faça login ou crie uma conta para participar desta viagem',
+  'Create an account': 'Criar uma conta',
+  'Notifications': 'Notificações',
+  'No notifications': 'Nenhuma notificação',
+  'Mark all as read': 'Marcar todas como lidas',
+  'Unread': 'Não lidas',
+  'All': 'Todas',
+  'The invitation link has expired': 'O link do convite expirou',
+  'Redirecting in {{seconds}} seconds': 'Redirecionando em {{seconds}} segundos',
+  'Invitation not found': 'Convite não encontrado',
+  'Remove': 'Remover',
+  'participant has been removed from the trip': 'O participante foi removido da viagem.',
+
+  // #region Notifications translation keys
+  'New trip access request': 'Nova solicitação de acesso à viagem',
+  '{{requesterName}} wants to join this trip. Approve or reject the request.':
+    '{{requesterName}} quer participar desta viagem. Aprove ou rejeite a solicitação.',
+
+  'New participant joined the trip': 'Novo participante entrou na viagem',
+  '{{participantName}} has joined the trip.': '{{participantName}} entrou na viagem.',
+
+  'Participant removed from the trip': 'Participante removido da viagem',
+  '{{removedByName}} removed {{removedParticipantName}} from the trip.':
+    '{{removedByName}} removeu {{removedParticipantName}} da viagem.',
+  // #endregion
 }

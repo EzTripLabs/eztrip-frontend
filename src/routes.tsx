@@ -1,50 +1,113 @@
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import z from 'zod'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
+import { ParticipantsPage } from './pages/participants/page'
+import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
 import type { AuthStoreState } from './stores/auth-store'
+import { browserStorage } from './stores/browser-storage'
 
 export type RouterContext = {
   authState: AuthStoreState
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
-  component: RootComponent,
+  component: () => <RootComponent />,
   errorComponent: () => <div>Erro inesperado!</div>,
   notFoundComponent: () => <div>Página não encontrada</div>,
 })
 
-const indexRoute = createRoute({
+const publicRoute = createRoute({
+  id: 'public',
   getParentRoute: () => rootRoute,
+  beforeLoad: async ({ context, location }) => {
+    const mustIgnoreRedirect = location.pathname.startsWith('/invitation')
+
+    const itWasPreviouslyAuthenticated = browserStorage.get('logged-in') === 'true'
+
+    if (itWasPreviouslyAuthenticated) {
+      try {
+        const response = await refreshService()
+
+        if (response.accessToken) {
+          await context.authState.authenticate(response.userSummary, response.accessToken)
+
+          context.authState.isAuthenticated = true
+
+          if (mustIgnoreRedirect) {
+            return
+          }
+
+          return redirect({ to: '/trips' })
+        }
+      } catch {
+        await logoutService()
+      }
+    }
+  },
+  component: () => <Outlet />,
+})
+
+const indexRoute = createRoute({
+  getParentRoute: () => publicRoute,
   path: '/',
   beforeLoad: () => redirect({ to: '/trips' }),
 })
 
+const registerRouteSearchSchema = z.object({
+  redirectTo: z.string().optional().catch(''),
+})
+
 const registerRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => publicRoute,
   path: '/register',
   component: () => <RegisterPage />,
+  validateSearch: registerRouteSearchSchema,
+})
+
+const signUpRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/sign-up',
+  beforeLoad: () => redirect({ to: '/register' }),
+})
+
+const loginRouteSearchSchema = z.object({
+  redirectTo: z.string().optional().catch(''),
 })
 
 const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => publicRoute,
   path: '/login',
   component: () => <LoginPage />,
+  validateSearch: loginRouteSearchSchema,
+})
+
+const signInRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/sign-in',
+  beforeLoad: () => redirect({ to: '/login' }),
+})
+
+const invitationRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/invitation/$token',
+  component: () => <InvitationPage />,
 })
 
 const privateRoute = createRoute({
-  getParentRoute: () => rootRoute,
   id: 'private',
+  getParentRoute: () => rootRoute,
   beforeLoad: async ({ context }) => {
     if (context.authState.isAuthenticated) {
       return
     }
 
-    const itWasPreviouslyAuthenticated = localStorage.getItem('eztrip:logged-in') === 'true'
+    const itWasPreviouslyAuthenticated = browserStorage.get('logged-in') === 'true'
 
     if (itWasPreviouslyAuthenticated) {
       try {
@@ -90,16 +153,19 @@ const tripRoute = createRoute({
   component: () => <TripPage />,
 })
 
+const participantsRouteSearchSchema = z.object({
+  showAccessRequests: z.boolean().optional().catch(false),
+})
+
 const participantsRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/participants',
-  component: () => <div>participants page</div>,
+  component: () => <ParticipantsPage />,
+  validateSearch: participantsRouteSearchSchema,
 })
 
 const routeTree = rootRoute.addChildren([
-  indexRoute,
-  registerRoute,
-  loginRoute,
+  publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
   privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute])]),
 ])
 

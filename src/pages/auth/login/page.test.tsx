@@ -54,7 +54,6 @@ describe('<LoginPage />', () => {
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('email-error')).toHaveTextContent('Invalid email')
-    expect(screen.getByTestId('password-error')).toHaveTextContent('Password must be at least 8 characters')
   })
 
   // Valida email inválido
@@ -67,19 +66,6 @@ describe('<LoginPage />', () => {
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('email-error')).toHaveTextContent('Invalid email')
-  })
-
-  // Valida senha fraca
-  it('should show error when password is weak', async () => {
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
-
-    await userEvent.type(screen.getByTestId('email-input'), 'valid@email.com')
-    await userEvent.type(screen.getByTestId('password-input'), 'weak')
-    await userEvent.click(screen.getByTestId('submit-button'))
-
-    expect(screen.getByTestId('password-error')).toBeInTheDocument()
   })
 
   // Testa submissão com dados válidos

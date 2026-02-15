@@ -1,24 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod/v4'
 import type { LoginService } from '@/services/auth'
 import { useAuthStore } from '@/stores/auth-store'
-import { passwordPattern } from '@/utils/password-regex'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 const loginFormSchema = z.object({
   email: z.email({ message: 'Invalid email' }),
-  password: z.string().min(8, { message: 'Password must be at least 8 characters' }).regex(passwordPattern, {
-    message: 'Password must contain an uppercase letter, a lowercase letter, a number and a symbol',
-  }),
+  password: z.string().min(1, { message: 'Password is required' }),
 })
 
 type LoginFormSchema = z.infer<typeof loginFormSchema>
 
 export const useLoginPageModel = ({ loginService }: { loginService: LoginService }) => {
   const navigate = useNavigate()
+  const { redirectTo } = useSearch({ strict: false })
   const { errorHandler } = useErrorHandler()
   const { authenticate } = useAuthStore()
 
@@ -35,7 +33,7 @@ export const useLoginPageModel = ({ loginService }: { loginService: LoginService
     onSuccess: async data => {
       await authenticate(data.userSummary, data.accessToken)
 
-      navigate({ to: '/trips' })
+      navigate({ to: redirectTo || '/trips' })
     },
     onError: errorHandler,
   })
