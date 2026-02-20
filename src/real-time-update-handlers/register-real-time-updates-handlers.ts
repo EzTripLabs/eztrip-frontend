@@ -1,6 +1,6 @@
 import { HubConnection } from '@microsoft/signalr'
 import type { QueryClient } from '@tanstack/react-query'
-import { notificationCreatedHandler } from './notifications/notification-created'
+import { notificationCreatedHandler } from './notifications/notification-created-handler'
 import { participantJoinedHandler } from './participants/participant-joined'
 import { participantRemovedHandler } from './participants/participant-removed'
 
