@@ -1,30 +1,34 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { getSignalRConnection } from '@/lib/signalr/connection'
-import { registerRealTimeUpdateHandlers } from '@/real-time-update-handlers/register-handlers'
+import { startHubConnection, stopHubConnection } from '@/lib/signalr/hub-connection'
+import { registerRealTimeUpdateHandlers } from '@/real-time-update-handlers/register-real-time-updates-handlers'
 import { useAuthStore } from '@/stores/auth-store'
+import { useErrorHandler } from '@/utils/use-error-handler'
 
 export const useRealTimeUpdates = () => {
   const accessToken = useAuthStore(s => s.accessToken)
 
   const queryClient = useQueryClient()
 
+  const { errorHandler } = useErrorHandler()
+
   useEffect(() => {
     if (!accessToken) {
       return
     }
 
-    const connection = getSignalRConnection(accessToken)
+    startHubConnection(accessToken)
+      .then(hubConnection => {
+        registerRealTimeUpdateHandlers(hubConnection, queryClient)
+      })
+      .catch(reason => {
+        queryClient.clear()
 
-    registerRealTimeUpdateHandlers(connection, queryClient)
-
-    connection
-      .start()
-      .then(() => console.log('SignalR connected'))
-      .catch(console.error)
+        errorHandler(reason)
+      })
 
     return () => {
-      connection.stop()
+      stopHubConnection()
     }
-  }, [accessToken, queryClient])
+  }, [accessToken, queryClient, errorHandler])
 }
