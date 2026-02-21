@@ -2,24 +2,27 @@ import type { InfiniteData, QueryClient } from '@tanstack/react-query'
 import type { GetNotificationsServiceResponse } from '@/services/notifications'
 import { type Notification, NotificationStatus } from '@/types/notification-types'
 import { QueryKeys } from '@/types/query-keys'
+import type { IRealTimeHandler } from '..'
 
 export type NotificationCreatedMessage = {
   tripId?: string
   notification: Notification
 }
 
-export const notificationCreatedHandler = async (payload: NotificationCreatedMessage, queryClient: QueryClient) => {
+export const notificationCreatedHandler: IRealTimeHandler<NotificationCreatedMessage> = async (
+  payload,
+  { queryClient },
+) => {
   updateForAllFilter(payload, queryClient)
 
   updateForUnreadFilter(payload, queryClient)
 }
 
 const updateForAllFilter = async (payload: NotificationCreatedMessage, queryClient: QueryClient) => {
-  const queryKey = [QueryKeys.GetNotifications, { tripId: payload.tripId, status: undefined }]
+  const queryKey = [QueryKeys.GetNotifications, { tripId: payload.tripId }]
 
-  queryClient.setQueryData<InfiniteData<GetNotificationsServiceResponse, number> | undefined>(
-    queryKey,
-    (oldData): InfiniteData<GetNotificationsServiceResponse, number> | undefined => {
+  try {
+    queryClient.setQueryData<InfiniteData<GetNotificationsServiceResponse, number> | undefined>(queryKey, oldData => {
       if (!oldData) {
         return undefined
       }
@@ -31,6 +34,7 @@ const updateForAllFilter = async (payload: NotificationCreatedMessage, queryClie
           return {
             ...page,
             notifications: [payload.notification, ...page.notifications],
+            unreadCount: page.unreadCount + 1,
           }
         }
 
@@ -50,16 +54,17 @@ const updateForAllFilter = async (payload: NotificationCreatedMessage, queryClie
         ...oldData,
         pages: updatedPages,
       }
-    },
-  )
+    })
+  } catch {
+    queryClient.invalidateQueries({ queryKey })
+  }
 }
 
 const updateForUnreadFilter = async (payload: NotificationCreatedMessage, queryClient: QueryClient) => {
   const queryKey = [QueryKeys.GetNotifications, { tripId: payload.tripId, status: NotificationStatus.Unread }]
 
-  queryClient.setQueryData<InfiniteData<GetNotificationsServiceResponse, number> | undefined>(
-    queryKey,
-    (oldData): InfiniteData<GetNotificationsServiceResponse, number> | undefined => {
+  try {
+    queryClient.setQueryData<InfiniteData<GetNotificationsServiceResponse, number> | undefined>(queryKey, oldData => {
       if (!oldData) {
         return undefined
       }
@@ -71,6 +76,7 @@ const updateForUnreadFilter = async (payload: NotificationCreatedMessage, queryC
           return {
             ...page,
             notifications: [payload.notification, ...page.notifications],
+            unreadCount: page.unreadCount + 1,
           }
         }
 
@@ -90,6 +96,8 @@ const updateForUnreadFilter = async (payload: NotificationCreatedMessage, queryC
         ...oldData,
         pages: updatedPages,
       }
-    },
-  )
+    })
+  } catch {
+    queryClient.invalidateQueries({ queryKey })
+  }
 }

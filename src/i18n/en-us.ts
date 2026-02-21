@@ -122,4 +122,8 @@ export const translationEnUs: TranslationContract = {
   '{{removedByName}} removed {{removedParticipantName}} from the trip.':
     '{{removedByName}} removed {{removedParticipantName}} from the trip.',
   // #endregion
+
+  'You are now part of the {{tripName}} trip': 'You are now part of the {{tripName}} trip',
+  '{{reviewerName}} accepted your request.': '{{reviewerName}} accepted your request.',
+  'See more': 'See more',
 }

@@ -69,6 +69,7 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
 
                 return notification
               }),
+              unreadCount: page.unreadCount - 1,
             }
           })
 
@@ -101,6 +102,7 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
               notifications: page.notifications.map(notification => {
                 return { ...notification, status: NotificationStatus.Read }
               }),
+              unreadCount: 0,
             }
           })
 
@@ -131,15 +133,11 @@ export function NotificationsDrawer({ tripId }: NotificationsDrawerProps) {
             search: { showAccessRequests: true },
           })
         }
-
-        // TODO: Marcar como lida
         break
 
       default:
         break
     }
-    // Navegar para o local devido
-    // Marcar como lida
 
     if (isUnread) {
       markNotificationAsReadMutation.mutate({ tripId, notificationId: notification.id })

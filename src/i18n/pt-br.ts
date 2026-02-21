@@ -122,4 +122,8 @@ export const translationPtBr: TranslationContract = {
   '{{removedByName}} removed {{removedParticipantName}} from the trip.':
     '{{removedByName}} removeu {{removedParticipantName}} da viagem.',
   // #endregion
+
+  'You are now part of the {{tripName}} trip': 'Você agora faz parte da viagem {{tripName}}',
+  '{{reviewerName}} accepted your request.': '{{reviewerName}} aceitou sua solicitação.',
+  'See more': 'Ver mais',
 }

@@ -1,25 +1,40 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { startHubConnection, stopHubConnection } from '@/lib/signalr/hub-connection'
-import { registerRealTimeUpdateHandlers } from '@/real-time-update-handlers/register-real-time-updates-handlers'
+import { registerRealTimeHandlers } from '@/real-time-handlers'
 import { useAuthStore } from '@/stores/auth-store'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
-export const useRealTimeUpdates = () => {
+export const useRealTime = () => {
+  const { t } = useTranslation()
+
+  const navigate = useNavigate()
+
+  const currentUser = useAuthStore(s => s.userSummary)
   const accessToken = useAuthStore(s => s.accessToken)
 
   const queryClient = useQueryClient()
 
   const { errorHandler } = useErrorHandler()
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Já possui todas as dependências que realmente importam
   useEffect(() => {
-    if (!accessToken) {
+    if (currentUser === undefined || !accessToken) {
       return
     }
 
     startHubConnection(accessToken)
       .then(hubConnection => {
-        registerRealTimeUpdateHandlers(hubConnection, queryClient)
+        registerRealTimeHandlers(hubConnection, {
+          currentUser,
+          queryClient,
+          toast,
+          t,
+          navigate,
+        })
       })
       .catch(reason => {
         queryClient.clear()

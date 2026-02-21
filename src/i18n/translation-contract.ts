@@ -112,4 +112,8 @@ export type TranslationContract = {
   'Participant removed from the trip': string
   '{{removedByName}} removed {{removedParticipantName}} from the trip.': string
   // #endregion
+
+  'You are now part of the {{tripName}} trip': string
+  '{{reviewerName}} accepted your request.': string
+  'See more': string
 }
