@@ -126,4 +126,7 @@ export const translationEnUs: TranslationContract = {
   'You are now part of the {{tripName}} trip': 'You are now part of the {{tripName}} trip',
   '{{reviewerName}} accepted your request.': '{{reviewerName}} accepted your request.',
   'See more': 'See more',
+  'Access request not approved': 'Access request not approved',
+  'Your request to access the trip {{tripName}} was not approved.':
+    'Your request to access the trip {{tripName}} was not approved.',
 }

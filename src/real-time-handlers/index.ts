@@ -9,6 +9,11 @@ import {
   accessRequestAcceptedHandler,
 } from './access-requests/access-request-accepted-handler'
 import {
+  type AccessRequestRejectedMessage,
+  accessRequestRejectedHandler,
+} from './access-requests/access-request-rejected-handler'
+import { type AccessRequestedMessage, accessRequestedHandler } from './access-requests/access-requested-handler'
+import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
 } from './notifications/notification-created-handler'
@@ -19,7 +24,9 @@ enum RealTimeMessageType {
   NotificationCreated = 'NotificationCreated',
   ParticipantJoined = 'ParticipantJoined',
   ParticipantRemoved = 'ParticipantRemoved',
+  AccessRequested = 'AccessRequested',
   AccessRequestAccepted = 'AccessRequestAccepted',
+  AccessRequestRejected = 'AccessRequestRejected',
 }
 
 export type RealTimeHandlerResources = {
@@ -36,7 +43,9 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.NotificationCreated]: NotificationCreatedMessage
   [RealTimeMessageType.ParticipantJoined]: ParticipantJoinedMessage
   [RealTimeMessageType.ParticipantRemoved]: ParticipantRemovedMessage
+  [RealTimeMessageType.AccessRequested]: AccessRequestedMessage
   [RealTimeMessageType.AccessRequestAccepted]: AccessRequestAcceptedMessage
+  [RealTimeMessageType.AccessRequestRejected]: AccessRequestRejectedMessage
 }
 
 type RealTimeHandlers = {
@@ -49,7 +58,9 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.NotificationCreated]: notificationCreatedHandler,
   [RealTimeMessageType.ParticipantJoined]: participantJoinedHandler,
   [RealTimeMessageType.ParticipantRemoved]: participantRemovedHandler,
+  [RealTimeMessageType.AccessRequested]: accessRequestedHandler,
   [RealTimeMessageType.AccessRequestAccepted]: accessRequestAcceptedHandler,
+  [RealTimeMessageType.AccessRequestRejected]: accessRequestRejectedHandler,
 }
 
 export const registerRealTimeHandlers = (connection: HubConnection, resources: RealTimeHandlerResources) => {
