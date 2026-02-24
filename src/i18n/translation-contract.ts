@@ -118,4 +118,5 @@ export type TranslationContract = {
   'See more': string
   'Access request not approved': string
   'Your request to access the trip {{tripName}} was not approved.': string
+  'You have been removed from the trip {{tripName}}.': string
 }

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { startHubConnection, stopHubConnection } from '@/lib/signalr/hub-connection'
@@ -12,6 +12,7 @@ export const useRealTime = () => {
   const { t } = useTranslation()
 
   const navigate = useNavigate()
+  const location = useLocation()
 
   const currentUser = useAuthStore(s => s.userSummary)
   const accessToken = useAuthStore(s => s.accessToken)
@@ -21,7 +22,7 @@ export const useRealTime = () => {
   const { errorHandler } = useErrorHandler()
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Já possui todas as dependências que realmente importam
-  useEffect(() => {
+  const handleHubConnection = useCallback(() => {
     if (currentUser === undefined || !accessToken) {
       return
     }
@@ -34,6 +35,7 @@ export const useRealTime = () => {
           toast,
           t,
           navigate,
+          location,
         })
 
         let reconnectingToastId: string | number | null = null
@@ -54,6 +56,7 @@ export const useRealTime = () => {
             id: 'hub-connection-status',
             duration: 3000,
           })
+
           reconnectingToastId = null
         })
 
@@ -79,9 +82,13 @@ export const useRealTime = () => {
 
         errorHandler(reason)
       })
+  }, [accessToken])
+
+  useEffect(() => {
+    handleHubConnection()
 
     return () => {
       stopHubConnection()
     }
-  }, [accessToken, queryClient, errorHandler])
+  }, [handleHubConnection])
 }

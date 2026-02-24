@@ -129,4 +129,5 @@ export const translationPtBr: TranslationContract = {
   'Access request not approved': 'Solicitação de acesso não aprovada',
   'Your request to access the trip {{tripName}} was not approved.':
     'Sua solicitação de acesso à viagem {{tripName}} não foi aprovada.',
+  'You have been removed from the trip {{tripName}}.': 'Você foi removido da viagem {{tripName}}.',
 }

@@ -1,6 +1,6 @@
 import { HubConnection } from '@microsoft/signalr'
 import type { QueryClient } from '@tanstack/react-query'
-import type { UseNavigateResult } from '@tanstack/react-router'
+import type { ParsedLocation, UseNavigateResult } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import type { toast } from 'sonner'
 import type { UserSummary } from '@/types/user-types'
@@ -35,6 +35,7 @@ export type RealTimeHandlerResources = {
   t: TFunction
   toast: typeof toast
   navigate: UseNavigateResult<string>
+  location: ParsedLocation
 }
 
 export type IRealTimeHandler<TPayload> = (payload: TPayload, resources: RealTimeHandlerResources) => void

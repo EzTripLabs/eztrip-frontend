@@ -129,4 +129,5 @@ export const translationEnUs: TranslationContract = {
   'Access request not approved': 'Access request not approved',
   'Your request to access the trip {{tripName}} was not approved.':
     'Your request to access the trip {{tripName}} was not approved.',
+  'You have been removed from the trip {{tripName}}.': 'You have been removed from the trip {{tripName}}.',
 }
