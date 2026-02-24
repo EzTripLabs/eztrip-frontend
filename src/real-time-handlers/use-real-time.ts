@@ -35,6 +35,44 @@ export const useRealTime = () => {
           t,
           navigate,
         })
+
+        let reconnectingToastId: string | number | null = null
+
+        hubConnection.onreconnecting(error => {
+          console.error(error)
+
+          if (!reconnectingToastId) {
+            reconnectingToastId = toast.loading(t('Reconectando...'), {
+              duration: Number.POSITIVE_INFINITY,
+              id: 'hub-connection-status',
+            })
+          }
+        })
+
+        hubConnection.onreconnected(() => {
+          toast.success(t('Conexão restabelecida'), {
+            id: 'hub-connection-status',
+            duration: 3000,
+          })
+          reconnectingToastId = null
+        })
+
+        hubConnection.onclose(error => {
+          console.error(error)
+
+          if (reconnectingToastId) {
+            toast.dismiss(reconnectingToastId)
+            reconnectingToastId = null
+          }
+
+          if (!error) {
+            return
+          }
+
+          toast.error(t('A conexão em tempo real foi encerrada.'), {
+            id: 'hub-connection-status',
+          })
+        })
       })
       .catch(reason => {
         queryClient.clear()

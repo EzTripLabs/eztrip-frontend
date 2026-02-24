@@ -7,7 +7,7 @@ const createHubConnection = (accessToken: string) => {
     .withUrl(`${import.meta.env.VITE_API_URL}/hubs/user`, {
       accessTokenFactory: () => accessToken,
     })
-    .withAutomaticReconnect()
+    .withAutomaticReconnect(Array.from({ length: 60 }, _ => 2000))
     .configureLogging(signalR.LogLevel.Information)
     .build()
 }
