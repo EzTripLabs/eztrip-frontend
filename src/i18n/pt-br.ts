@@ -130,4 +130,7 @@ export const translationPtBr: TranslationContract = {
   'Your request to access the trip {{tripName}} was not approved.':
     'Sua solicitação de acesso à viagem {{tripName}} não foi aprovada.',
   'You have been removed from the trip {{tripName}}.': 'Você foi removido da viagem {{tripName}}.',
+  'Reconnecting...': 'Reconectando...',
+  'Connection restored': 'Conexão restabelecida',
+  'The live connection has been terminated.': 'A conexão em tempo real foi encerrada.',
 }

@@ -130,4 +130,7 @@ export const translationEnUs: TranslationContract = {
   'Your request to access the trip {{tripName}} was not approved.':
     'Your request to access the trip {{tripName}} was not approved.',
   'You have been removed from the trip {{tripName}}.': 'You have been removed from the trip {{tripName}}.',
+  'Reconnecting...': 'Reconnecting...',
+  'Connection restored': 'Connection restored',
+  'The live connection has been terminated.': 'The live connection has been terminated.',
 }

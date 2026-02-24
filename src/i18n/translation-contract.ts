@@ -119,4 +119,7 @@ export type TranslationContract = {
   'Access request not approved': string
   'Your request to access the trip {{tripName}} was not approved.': string
   'You have been removed from the trip {{tripName}}.': string
+  'Reconnecting...': string
+  'Connection restored': string
+  'The live connection has been terminated.': string
 }

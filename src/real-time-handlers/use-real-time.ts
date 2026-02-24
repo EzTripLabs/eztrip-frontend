@@ -38,6 +38,7 @@ export const useRealTime = () => {
           location,
         })
 
+        const toastId = 'hub-connection-status'
         let reconnectingToastId: string | number | null = null
 
         hubConnection.onreconnecting(error => {
@@ -46,14 +47,14 @@ export const useRealTime = () => {
           if (!reconnectingToastId) {
             reconnectingToastId = toast.loading(t('Reconectando...'), {
               duration: Number.POSITIVE_INFINITY,
-              id: 'hub-connection-status',
+              id: toastId,
             })
           }
         })
 
         hubConnection.onreconnected(() => {
           toast.success(t('Conexão restabelecida'), {
-            id: 'hub-connection-status',
+            id: toastId,
             duration: 3000,
           })
 
@@ -73,7 +74,8 @@ export const useRealTime = () => {
           }
 
           toast.error(t('A conexão em tempo real foi encerrada.'), {
-            id: 'hub-connection-status',
+            id: toastId,
+            duration: Number.POSITIVE_INFINITY,
           })
         })
       })
