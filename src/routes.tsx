@@ -3,6 +3,8 @@ import z from 'zod'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
+import { RouteErrorPage } from './pages/error/page'
+import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
 import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
@@ -18,8 +20,8 @@ export type RouterContext = {
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: () => <RootComponent />,
-  errorComponent: () => <div>Erro inesperado!</div>,
-  notFoundComponent: () => <div>Página não encontrada</div>,
+  errorComponent: () => <RouteErrorPage />,
+  notFoundComponent: () => <RouteNotFoundPage />,
 })
 
 const publicRoute = createRoute({

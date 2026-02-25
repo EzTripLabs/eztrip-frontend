@@ -133,4 +133,12 @@ export const translationPtBr: TranslationContract = {
   'Reconnecting...': 'Reconectando...',
   'Connection restored': 'Conexão restabelecida',
   'The live connection has been terminated.': 'A conexão em tempo real foi encerrada.',
+  'Unexpected error': 'Erro inesperado',
+  'There was a problem loading this page. Please try again in a few moments.':
+    'Ocorreu um problema ao carregar esta página. Tente novamente em instantes.',
+  'Back to home': 'Voltar ao início',
+  'Page not found': 'Página não encontrada',
+  'The page you tried to access does not exist or has been moved.':
+    'A página que você tentou acessar não existe ou foi movida.',
+  'Go to home': 'Ir para o início',
 }

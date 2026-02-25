@@ -133,4 +133,12 @@ export const translationEnUs: TranslationContract = {
   'Reconnecting...': 'Reconnecting...',
   'Connection restored': 'Connection restored',
   'The live connection has been terminated.': 'The live connection has been terminated.',
+  'Unexpected error': 'Unexpected error',
+  'There was a problem loading this page. Please try again in a few moments.':
+    'There was a problem loading this page. Please try again in a few moments.',
+  'Back to home': 'Back to home',
+  'Page not found': 'Page not found',
+  'The page you tried to access does not exist or has been moved.':
+    'The page you tried to access does not exist or has been moved.',
+  'Go to home': 'Go to home',
 }

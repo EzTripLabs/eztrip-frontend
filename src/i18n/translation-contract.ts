@@ -122,4 +122,10 @@ export type TranslationContract = {
   'Reconnecting...': string
   'Connection restored': string
   'The live connection has been terminated.': string
+  'Unexpected error': string
+  'There was a problem loading this page. Please try again in a few moments.': string
+  'Back to home': string
+  'Page not found': string
+  'The page you tried to access does not exist or has been moved.': string
+  'Go to home': string
 }
