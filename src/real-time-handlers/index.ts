@@ -36,6 +36,7 @@ export type RealTimeHandlerResources = {
   toast: typeof toast
   navigate: UseNavigateResult<string>
   location: ParsedLocation
+  sendToServer: (methodName: string, ...args: unknown[]) => void
 }
 
 export type IRealTimeHandler<TPayload> = (payload: TPayload, resources: RealTimeHandlerResources) => void
@@ -64,15 +65,23 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.AccessRequestRejected]: accessRequestRejectedHandler,
 }
 
+const resourcesRef = {
+  current: {} as RealTimeHandlerResources,
+}
+
 export const registerRealTimeHandlers = (connection: HubConnection, resources: RealTimeHandlerResources) => {
+  resourcesRef.current = resources
+
   for (const [messageType, messageHandler] of Object.entries(handlers)) {
     if (registeredHandlers.has(messageType)) {
-      return
+      continue
     }
 
-    connection.on(messageType, payload => messageHandler(payload, resources))
+    const stableHandler = (payload: unknown) => {
+      messageHandler(payload as never, resourcesRef.current)
+    }
 
-    connection.off(messageType, payload => messageHandler(payload, resources))
+    connection.on(messageType, stableHandler)
 
     registeredHandlers.add(messageType)
   }
