@@ -112,4 +112,20 @@ export type TranslationContract = {
   'Participant removed from the trip': string
   '{{removedByName}} removed {{removedParticipantName}} from the trip.': string
   // #endregion
+
+  'You are now part of the {{tripName}} trip': string
+  '{{reviewerName}} accepted your request.': string
+  'See more': string
+  'Access request not approved': string
+  'Your request to access the trip {{tripName}} was not approved.': string
+  'You have been removed from the trip {{tripName}}.': string
+  'Reconnecting...': string
+  'Connection restored': string
+  'The live connection has been terminated.': string
+  'Unexpected error': string
+  'There was a problem loading this page. Please try again in a few moments.': string
+  'Back to home': string
+  'Page not found': string
+  'The page you tried to access does not exist or has been moved.': string
+  'Go to home': string
 }

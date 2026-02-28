@@ -29,7 +29,7 @@ export const useGetNotifications = ({ tripId, status, pageSize = 20 }: Params) =
       return {
         ...data,
         notifications: data?.pages.flatMap(p => p.notifications) ?? [],
-        unreadCount: data?.pages[0]?.unreadCount ?? 0,
+        unreadCount: data?.pages.at(-1)?.unreadCount ?? 0,
       }
     },
     getNextPageParam: (lastPage, pages) => {

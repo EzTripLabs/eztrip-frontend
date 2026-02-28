@@ -122,4 +122,23 @@ export const translationPtBr: TranslationContract = {
   '{{removedByName}} removed {{removedParticipantName}} from the trip.':
     '{{removedByName}} removeu {{removedParticipantName}} da viagem.',
   // #endregion
+
+  'You are now part of the {{tripName}} trip': 'Você agora faz parte da viagem {{tripName}}',
+  '{{reviewerName}} accepted your request.': '{{reviewerName}} aceitou sua solicitação.',
+  'See more': 'Ver mais',
+  'Access request not approved': 'Solicitação de acesso não aprovada',
+  'Your request to access the trip {{tripName}} was not approved.':
+    'Sua solicitação de acesso à viagem {{tripName}} não foi aprovada.',
+  'You have been removed from the trip {{tripName}}.': 'Você foi removido da viagem {{tripName}}.',
+  'Reconnecting...': 'Reconectando...',
+  'Connection restored': 'Conexão restabelecida',
+  'The live connection has been terminated.': 'A conexão em tempo real foi encerrada.',
+  'Unexpected error': 'Erro inesperado',
+  'There was a problem loading this page. Please try again in a few moments.':
+    'Ocorreu um problema ao carregar esta página. Tente novamente em instantes.',
+  'Back to home': 'Voltar ao início',
+  'Page not found': 'Página não encontrada',
+  'The page you tried to access does not exist or has been moved.':
+    'A página que você tentou acessar não existe ou foi movida.',
+  'Go to home': 'Ir para o início',
 }

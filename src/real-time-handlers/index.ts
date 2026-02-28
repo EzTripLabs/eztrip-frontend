@@ -1,0 +1,88 @@
+import { HubConnection } from '@microsoft/signalr'
+import type { QueryClient } from '@tanstack/react-query'
+import type { ParsedLocation, UseNavigateResult } from '@tanstack/react-router'
+import type { TFunction } from 'i18next'
+import type { toast } from 'sonner'
+import type { UserSummary } from '@/types/user-types'
+import {
+  type AccessRequestAcceptedMessage,
+  accessRequestAcceptedHandler,
+} from './access-requests/access-request-accepted-handler'
+import {
+  type AccessRequestRejectedMessage,
+  accessRequestRejectedHandler,
+} from './access-requests/access-request-rejected-handler'
+import { type AccessRequestedMessage, accessRequestedHandler } from './access-requests/access-requested-handler'
+import {
+  type NotificationCreatedMessage,
+  notificationCreatedHandler,
+} from './notifications/notification-created-handler'
+import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
+import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
+
+enum RealTimeMessageType {
+  NotificationCreated = 'NotificationCreated',
+  ParticipantJoined = 'ParticipantJoined',
+  ParticipantRemoved = 'ParticipantRemoved',
+  AccessRequested = 'AccessRequested',
+  AccessRequestAccepted = 'AccessRequestAccepted',
+  AccessRequestRejected = 'AccessRequestRejected',
+}
+
+export type RealTimeHandlerResources = {
+  currentUser: UserSummary
+  queryClient: QueryClient
+  t: TFunction
+  toast: typeof toast
+  navigate: UseNavigateResult<string>
+  location: ParsedLocation
+  sendToServer: (methodName: string, ...args: unknown[]) => void
+}
+
+export type IRealTimeHandler<TPayload> = (payload: TPayload, resources: RealTimeHandlerResources) => void
+
+type RealTimeMessagePayloadMap = {
+  [RealTimeMessageType.NotificationCreated]: NotificationCreatedMessage
+  [RealTimeMessageType.ParticipantJoined]: ParticipantJoinedMessage
+  [RealTimeMessageType.ParticipantRemoved]: ParticipantRemovedMessage
+  [RealTimeMessageType.AccessRequested]: AccessRequestedMessage
+  [RealTimeMessageType.AccessRequestAccepted]: AccessRequestAcceptedMessage
+  [RealTimeMessageType.AccessRequestRejected]: AccessRequestRejectedMessage
+}
+
+type RealTimeHandlers = {
+  [Key in RealTimeMessageType]: IRealTimeHandler<RealTimeMessagePayloadMap[Key]>
+}
+
+const registeredHandlers = new Set<string>()
+
+const handlers: RealTimeHandlers = {
+  [RealTimeMessageType.NotificationCreated]: notificationCreatedHandler,
+  [RealTimeMessageType.ParticipantJoined]: participantJoinedHandler,
+  [RealTimeMessageType.ParticipantRemoved]: participantRemovedHandler,
+  [RealTimeMessageType.AccessRequested]: accessRequestedHandler,
+  [RealTimeMessageType.AccessRequestAccepted]: accessRequestAcceptedHandler,
+  [RealTimeMessageType.AccessRequestRejected]: accessRequestRejectedHandler,
+}
+
+const resourcesRef = {
+  current: {} as RealTimeHandlerResources,
+}
+
+export const registerRealTimeHandlers = (connection: HubConnection, resources: RealTimeHandlerResources) => {
+  resourcesRef.current = resources
+
+  for (const [messageType, messageHandler] of Object.entries(handlers)) {
+    if (registeredHandlers.has(messageType)) {
+      continue
+    }
+
+    const stableHandler = (payload: unknown) => {
+      messageHandler(payload as never, resourcesRef.current)
+    }
+
+    connection.on(messageType, stableHandler)
+
+    registeredHandlers.add(messageType)
+  }
+}
