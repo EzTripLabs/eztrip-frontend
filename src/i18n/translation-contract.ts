@@ -1,4 +1,4 @@
-export type TranslationContract = {
+﻿export type TranslationContract = {
   'Trip': string
   'Trips': string
   'Name': string
@@ -127,5 +127,64 @@ export type TranslationContract = {
   'Back to home': string
   'Page not found': string
   'The page you tried to access does not exist or has been moved.': string
+  'Saving...': string
+  'Saved': string
+  'Connection issue - retrying': string
+  'Could not sync changes. They are queued.': string
+  'Retry now': string
+  'Packing list': string
+  'Ready to start': string
+  'Create categories and items to track your packing progress': string
+  'Create first category': string
+  'Use starter template': string
+  '{{checkedCount}}/{{totalCount}} items packed': string
+  'Add category': string
+  'Select or create a category': string
+  'Choose a category type': string
+  'All preset categories added': string
+  'Custom category': string
+  'Category name': string
+  'Create custom category': string
+  'Start your packing checklist': string
+  'Add your first category to organize what you need for the trip': string
+  'Remove category {{categoryName}}': string
+  'Add item...': string
+  '{{quantity}} items': string
+  'Remove item': string
+  'No date': string
+  '{{count}} {{unit}}': string
+  'days': string
+  'day': string
+  'hours': string
+  'hour': string
+  '{{time}} left': string
+  'In progress · {{time}} to end': string
+  'Trip ended': string
+  'Documents': string
+  'Clothing': string
+  'Toiletries': string
+  'Electronics': string
+  'Food & Snacks': string
+  'Health & Safety': string
+  'Others': string
+  'Passport': string
+  'ID card': string
+  'Tickets': string
+  'T-shirts': string
+  'Jeans': string
+  'Jacket': string
+  'Socks': string
+  'Toothbrush': string
+  'Soap': string
+  'Shampoo': string
+  'Phone': string
+  'Charger': string
+  'Headphones': string
+  'Water bottle': string
+  'Snacks': string
+  'First aid kit': string
+  'Masks': string
+  'Umbrella': string
+  'Travel pillow': string
   'Go to home': string
 }
