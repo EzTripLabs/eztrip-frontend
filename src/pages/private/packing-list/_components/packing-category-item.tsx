@@ -37,7 +37,7 @@ export function PackingCategoryItem({
 
   return (
     <section className="relative w-full flex flex-col bg-card rounded-2xl shadow-sm">
-      <div className="sticky -top-1 p-4 pb-3 flex items-center gap-2 bg-card">
+      <div className="sticky -top-1 w-full p-4 pb-3 flex items-center gap-2 bg-card rounded-2xl">
         <CategoryIcon className="size-5" />
 
         <h2 className="text-base font-medium truncate">{category.name}</h2>
