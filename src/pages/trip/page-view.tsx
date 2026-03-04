@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeftIcon,
+  BackpackIcon,
   BanknoteArrowDownIcon,
   CalendarDaysIcon,
   CalendarHeartIcon,
@@ -45,6 +46,11 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
     },
     { title: t('Events'), icon: CalendarHeartIcon, onClick: () => {} },
     { title: t('Expenses'), icon: BanknoteArrowDownIcon, onClick: () => {} },
+    {
+      title: t('Packing list'),
+      icon: BackpackIcon,
+      onClick: () => navigate({ to: '/trips/$tripId/packing-list', params: { tripId: tripSummary.id } }),
+    },
     { title: t('Tasks'), icon: ListTodoIcon, onClick: () => {} },
     { title: t('Memories'), icon: ImagesIcon, onClick: () => {} },
   ]
