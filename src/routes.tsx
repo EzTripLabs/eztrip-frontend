@@ -6,6 +6,7 @@ import { CreateTripPage } from './pages/create-trip/page'
 import { RouteErrorPage } from './pages/error/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
+import { RoadmapPage } from './pages/roadmap/page'
 import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
@@ -166,9 +167,15 @@ const participantsRoute = createRoute({
   validateSearch: participantsRouteSearchSchema,
 })
 
+const roadmapRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/roadmap',
+  component: () => <RoadmapPage />,
+})
+
 const routeTree = rootRoute.addChildren([
   publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
-  privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute])]),
+  privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute, roadmapRoute])]),
 ])
 
 export const router = createRouter({
