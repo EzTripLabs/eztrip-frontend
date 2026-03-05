@@ -23,7 +23,6 @@ const itemPayloadSchema = z.object({
   id: z.string().min(1),
   title: z.string().max(2000),
   checked: z.boolean(),
-  quantity: z.number().int().positive().optional(),
   sortOrder: z.number().int().nonnegative().optional(),
 })
 
@@ -58,7 +57,6 @@ const patchOperationSchema = z.discriminatedUnion('type', [
     itemId: z.string().min(1),
     title: z.string().max(2000).optional(),
     checked: z.boolean().optional(),
-    quantity: z.number().int().positive().optional(),
     sortOrder: z.number().int().nonnegative().optional(),
   }),
   z.object({
@@ -157,7 +155,6 @@ const toPublicPackingList = (persisted: PersistedPackingList): PackingList => {
     id: persisted.id,
     tripId: persisted.tripId,
     version: persisted.version,
-    tripName: 'Packing list',
     metadataJson: persisted.metadataJson,
     categories: sortByOrder(persisted.categories)
       .filter(category => !category.deletedAt)
@@ -173,7 +170,6 @@ const toPublicPackingList = (persisted: PersistedPackingList): PackingList => {
             id: item.id,
             title: item.title,
             checked: item.checked,
-            quantity: item.quantity,
             sortOrder: item.sortOrder,
           })),
       })),
@@ -191,7 +187,7 @@ const getOrCreatePersistedPackingListByTripId = (tripId: string) => {
   return created
 }
 
-const findPersistedPackingListById = (packingListId: string): PersistedPackingList | undefined => {
+const _findPersistedPackingListById = (packingListId: string): PersistedPackingList | undefined => {
   for (const list of packingStoreByTripId.values()) {
     if (list.id === packingListId) {
       return list
@@ -201,7 +197,7 @@ const findPersistedPackingListById = (packingListId: string): PersistedPackingLi
   return undefined
 }
 
-const applyOperation = (state: PersistedPackingList, operation: PackingPatchOperation) => {
+const _applyOperation = (state: PersistedPackingList, operation: PackingPatchOperation) => {
   if (operation.type === 'category.create') {
     const existing = state.categories.find(category => category.id === operation.category.id)
     if (existing) {
@@ -273,7 +269,6 @@ const applyOperation = (state: PersistedPackingList, operation: PackingPatchOper
         id: item.id,
         title: item.title,
         checked: item.checked,
-        quantity: item.quantity,
         sortOrder: item.sortOrder ?? itemIndex,
         deletedAt: null,
       })),
@@ -291,7 +286,6 @@ const applyOperation = (state: PersistedPackingList, operation: PackingPatchOper
     if (existingItem) {
       existingItem.title = operation.item.title
       existingItem.checked = operation.item.checked
-      existingItem.quantity = operation.item.quantity
       existingItem.sortOrder = operation.item.sortOrder
       existingItem.deletedAt = null
       return
@@ -301,21 +295,31 @@ const applyOperation = (state: PersistedPackingList, operation: PackingPatchOper
       id: operation.item.id,
       title: operation.item.title,
       checked: operation.item.checked,
-      quantity: operation.item.quantity,
       sortOrder: operation.item.sortOrder,
       deletedAt: null,
     })
     return
   }
 
+  if (operation.type === 'item.reorder') {
+    operation.itemOrder.forEach((itemId, index) => {
+      const itemToSort = category.items.find(current => current.id === itemId && !current.deletedAt)
+      if (itemToSort) {
+        itemToSort.sortOrder = index
+      }
+    })
+
+    return
+  }
+
   const item = category.items.find(entry => entry.id === operation.itemId)
+
   if (!item) {
     if (operation.type === 'item.update') {
       category.items.push({
         id: operation.itemId,
         title: operation.title ?? '',
         checked: operation.checked ?? false,
-        quantity: operation.quantity,
         sortOrder: operation.sortOrder ?? category.items.length,
         deletedAt: null,
       })
@@ -329,9 +333,6 @@ const applyOperation = (state: PersistedPackingList, operation: PackingPatchOper
     }
     if (operation.checked !== undefined) {
       item.checked = operation.checked
-    }
-    if (operation.quantity !== undefined) {
-      item.quantity = operation.quantity
     }
     if (operation.sortOrder !== undefined) {
       item.sortOrder = operation.sortOrder
@@ -350,15 +351,6 @@ const applyOperation = (state: PersistedPackingList, operation: PackingPatchOper
     item.deletedAt = new Date().toISOString()
     return
   }
-
-  if (operation.type === 'item.reorder') {
-    operation.itemOrder.forEach((itemId, index) => {
-      const itemToSort = category.items.find(current => current.id === itemId && !current.deletedAt)
-      if (itemToSort) {
-        itemToSort.sortOrder = index
-      }
-    })
-  }
 }
 
 export const getPackingListService = async (tripId: string, signal: AbortSignal): Promise<PackingList> => {
@@ -373,34 +365,35 @@ export const getPackingListService = async (tripId: string, signal: AbortSignal)
 }
 
 export const patchPackingListService = async (
+  tripId: string,
   packingListId: string,
   body: PatchPackingListServiceRequest,
 ): Promise<PatchPackingListServiceResponse> => {
   await applyMockLoadingDelay()
 
   const parsedRequest = patchRequestSchema.parse(body)
-  const persisted = findPersistedPackingListById(packingListId)
+  // const persisted = findPersistedPackingListById(packingListId)
 
-  if (!persisted) {
-    throw new Error('Packing list not found')
-  }
+  // if (!persisted) {
+  //   throw new Error('Packing list not found')
+  // }
 
-  const conflictHint = parsedRequest.baseVersion !== undefined && parsedRequest.baseVersion < persisted.version
+  // const conflictHint = parsedRequest.baseVersion !== undefined && parsedRequest.baseVersion < persisted.version
 
-  for (const operation of parsedRequest.operations) {
-    applyOperation(persisted, operation)
-  }
+  // for (const operation of parsedRequest.operations) {
+  //   applyOperation(persisted, operation)
+  // }
 
-  persisted.version += 1
-  persisted.updatedAt = new Date().toISOString()
+  // persisted.version += 1
+  // persisted.updatedAt = new Date().toISOString()
 
   return patchResponseSchema.parse({
-    appliedVersion: persisted.version,
-    conflictHint,
+    appliedVersion: (parsedRequest?.baseVersion || 0) + 1,
+    conflictHint: false,
     serverState: {
-      packingListId: persisted.id,
-      tripId: persisted.tripId,
-      version: persisted.version,
+      packingListId: packingListId,
+      tripId: tripId,
+      version: (parsedRequest?.baseVersion || 0) + 1,
     },
   })
 }

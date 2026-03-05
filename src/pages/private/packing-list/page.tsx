@@ -46,12 +46,14 @@ export function PackingPage() {
     retrySync,
   } = usePackingViewModel({
     tripId,
-    tripName: tripSummary?.name,
     startAt: tripSummary?.startAt,
     endAt: tripSummary?.endAt,
   })
 
-  const addedCategoryIds = useMemo(() => new Set(packing.categories.map(category => category.id)), [packing.categories])
+  const addedCategoryIds = useMemo(
+    () => new Set(packing?.categories.map(category => category.id)),
+    [packing?.categories],
+  )
 
   const handleAddPredefinedCategory = (templateId: string) => {
     const categoryId = addPredefinedCategory(templateId)
@@ -82,8 +84,12 @@ export function PackingPage() {
     }
   }
 
-  if (isTripLoading || isPackingLoading) {
+  if ((!tripSummary && isTripLoading) || isPackingLoading) {
     return <PackingPageLoading />
+  }
+
+  if (!tripSummary) {
+    return 'Not found'
   }
 
   return (
@@ -100,7 +106,7 @@ export function PackingPage() {
         <SyncStatusToast syncState={syncState} onRetry={retrySync} />
 
         <PackingProgressCard
-          tripName={packing.tripName}
+          tripName={tripSummary.name}
           remainingTimeLabel={remainingTimeLabel}
           checkedCount={checkedCount}
           totalCount={totalCount}
@@ -116,7 +122,7 @@ export function PackingPage() {
 
         {hasAnyCategory && (
           <div className="h-full flex flex-col gap-4 overflow-y-auto pb-2">
-            {packing.categories.map(category => (
+            {packing?.categories.map(category => (
               <PackingCategoryItem
                 key={category.id}
                 category={category}

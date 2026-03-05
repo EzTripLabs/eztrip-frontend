@@ -18,7 +18,6 @@ export type PackingList = {
   id: string
   tripId?: string
   version: number
-  tripName: string
   daysLeft?: number
   metadataJson?: Record<string, unknown> | null
   categories: PackingCategory[]
