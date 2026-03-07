@@ -4,6 +4,7 @@ import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
 import { RouteErrorPage } from './pages/error/page'
+import { ExpensesPage } from './pages/expenses/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
 import { InvitationPage } from './pages/public/invitation/page'
@@ -166,9 +167,17 @@ const participantsRoute = createRoute({
   validateSearch: participantsRouteSearchSchema,
 })
 
+const expensesRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/expenses',
+  component: () => <ExpensesPage />,
+})
+
 const routeTree = rootRoute.addChildren([
   publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
-  privateRoute.addChildren([tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute])]),
+  privateRoute.addChildren([
+    tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute, expensesRoute]),
+  ]),
 ])
 
 export const router = createRouter({

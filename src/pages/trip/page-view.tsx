@@ -41,10 +41,22 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
     {
       title: t('Participants'),
       icon: UsersIcon,
-      onClick: () => navigate({ to: '/trips/$tripId/participants', params: { tripId: tripSummary.id } }),
+      onClick: () =>
+        navigate({
+          to: '/trips/$tripId/participants',
+          params: { tripId: tripSummary.id },
+        }),
     },
     { title: t('Events'), icon: CalendarHeartIcon, onClick: () => {} },
-    { title: t('Expenses'), icon: BanknoteArrowDownIcon, onClick: () => {} },
+    {
+      title: t('Expenses'),
+      icon: BanknoteArrowDownIcon,
+      onClick: () =>
+        navigate({
+          to: '/trips/$tripId/expenses',
+          params: { tripId: tripSummary.id },
+        }),
+    },
     { title: t('Tasks'), icon: ListTodoIcon, onClick: () => {} },
     { title: t('Memories'), icon: ImagesIcon, onClick: () => {} },
   ]
@@ -204,7 +216,9 @@ const TripPageNotFound = () => {
       {secondsRemaining <= 5 && (
         <div className="flex items-center gap-1">
           <p className="text-center text-xs text-muted-foreground">
-            {t('Redirecting in {{seconds}} seconds', { seconds: Math.ceil(secondsRemaining) })}
+            {t('Redirecting in {{seconds}} seconds', {
+              seconds: Math.ceil(secondsRemaining),
+            })}
           </p>
 
           <Spinner className="size-4" />

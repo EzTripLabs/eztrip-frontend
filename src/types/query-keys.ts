@@ -6,4 +6,5 @@ export const QueryKeys = {
   GetNotifications: 'GetNotifications',
   GetAccessRequests: 'GetAccessRequests',
   GetParticipantPermissions: 'GetParticipantPermissions',
+  GetExpenses: 'GetExpenses',
 } as const
