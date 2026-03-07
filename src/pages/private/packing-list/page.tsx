@@ -1,6 +1,6 @@
-import { useNavigate, useParams } from '@tanstack/react-router'
+﻿import { useNavigate, useParams } from '@tanstack/react-router'
 import { ArrowLeftIcon, BoxIcon } from 'lucide-react'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useGetTrip } from '@/hooks/actions/use-get-trip'
@@ -54,6 +54,47 @@ export function PackingPage() {
     () => new Set(packing?.categories.map(category => category.id)),
     [packing?.categories],
   )
+
+  const handleToggle = useCallback(
+    (categoryId: string, itemId: string) => {
+      toggleItem(categoryId, itemId)
+    },
+    [toggleItem],
+  )
+
+  const handleItemTitleChange = useCallback(
+    (categoryId: string, itemId: string, title: string) => {
+      updateItemTitle(categoryId, itemId, title)
+    },
+    [updateItemTitle],
+  )
+
+  const handleItemBlur = useCallback(
+    (categoryId: string, itemId: string) => {
+      flushItemTitle(categoryId, itemId)
+    },
+    [flushItemTitle],
+  )
+
+  const handleRemoveItem = useCallback(
+    (categoryId: string, itemId: string) => {
+      removeItem(categoryId, itemId)
+    },
+    [removeItem],
+  )
+
+  const handleRemoveCategory = useCallback(
+    (categoryId: string) => {
+      removeCategory(categoryId)
+    },
+    [removeCategory],
+  )
+
+  const handleFirstEmptyFocused = useCallback((categoryId: string) => {
+    setFocusCategoryId(prev => (prev === categoryId ? null : prev))
+  }, [])
+
+  const handleOpenCategoryDrawer = useCallback(() => setIsCategoryDrawerOpen(true), [])
 
   const handleAddPredefinedCategory = (templateId: string) => {
     const categoryId = addPredefinedCategory(templateId)
@@ -110,12 +151,12 @@ export function PackingPage() {
           remainingTimeLabel={remainingTimeLabel}
           checkedCount={checkedCount}
           totalCount={totalCount}
-          onAddCategoryClick={() => setIsCategoryDrawerOpen(true)}
+          onAddCategoryClick={handleOpenCategoryDrawer}
         />
 
         {!hasAnyCategory && (
           <PackingEmptyState
-            onCreateFirstCategoryClick={() => setIsCategoryDrawerOpen(true)}
+            onCreateFirstCategoryClick={handleOpenCategoryDrawer}
             onApplyTemplateClick={handleApplyStarterTemplate}
           />
         )}
@@ -125,15 +166,16 @@ export function PackingPage() {
             {packing?.categories.map(category => (
               <PackingCategoryItem
                 key={category.id}
+                categoryId={category.id}
                 category={category}
                 CategoryIcon={resolveCategoryIcon(category.id)}
-                onToggle={itemId => toggleItem(category.id, itemId)}
-                onItemTitleChange={(itemId, title) => updateItemTitle(category.id, itemId, title)}
-                onItemBlur={itemId => flushItemTitle(category.id, itemId)}
-                onRemoveItem={itemId => removeItem(category.id, itemId)}
-                onRemoveCategory={() => removeCategory(category.id)}
+                onToggle={handleToggle}
+                onItemTitleChange={handleItemTitleChange}
+                onItemBlur={handleItemBlur}
+                onRemoveItem={handleRemoveItem}
+                onRemoveCategory={handleRemoveCategory}
                 shouldAutoFocusFirstEmpty={focusCategoryId === category.id}
-                onFirstEmptyFocused={() => setFocusCategoryId(prev => (prev === category.id ? null : prev))}
+                onFirstEmptyFocused={handleFirstEmptyFocused}
               />
             ))}
           </div>

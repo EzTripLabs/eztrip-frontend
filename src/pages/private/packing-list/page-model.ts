@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+﻿import { useQueryClient } from '@tanstack/react-query'
 import {
   BoxIcon,
   CoffeeIcon,
@@ -9,7 +9,7 @@ import {
   ShirtIcon,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGetPackingList } from '@/hooks/actions/use-get-packing-list'
 import { usePatchPackingList } from '@/hooks/actions/use-patch-packing-list'
@@ -105,11 +105,14 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
   const debouncedOperationsRef = useRef<Map<string, DebouncedOperationEntry>>(new Map())
   const flushAllDebouncedOperationsRef = useRef<() => void>(() => {})
 
-  const setPacking = (updater: (packingList: PackingList) => PackingList) => {
-    queryClient.setQueryData([QueryKeys.GetPackingList, tripId], updater)
-  }
+  const setPacking = useCallback(
+    (updater: (packingList: PackingList) => PackingList) => {
+      queryClient.setQueryData([QueryKeys.GetPackingList, tripId], updater)
+    },
+    [queryClient, tripId],
+  )
 
-  const setSyncedState = () => {
+  const setSyncedState = useCallback(() => {
     if (syncedStateTimeoutRef.current) {
       clearTimeout(syncedStateTimeoutRef.current)
     }
@@ -120,9 +123,9 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       setSyncState(current => (current === 'synced' ? 'idle' : current))
       syncedStateTimeoutRef.current = null
     }, 1200)
-  }
+  }, [])
 
-  const triggerQueueProcessing = async () => {
+  const triggerQueueProcessing = useCallback(async () => {
     if (queueRef.current.length === 0) {
       return
     }
@@ -176,47 +179,56 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     }
 
     isProcessingQueueRef.current = false
-  }
+  }, [tripId, packingList?.id, patchMutation.mutateAsync, queryClient.invalidateQueries, setSyncedState])
 
-  const enqueueImmediateOperation = (operation: PackingPatchOperation) => {
-    queueRef.current.push(operation)
-
-    triggerQueueProcessing()
-  }
-
-  const scheduleDebouncedOperation = (debounceKey: string, operation: PackingPatchOperation) => {
-    const existing = debouncedOperationsRef.current.get(debounceKey)
-
-    if (existing) {
-      clearTimeout(existing.timeoutId)
-    }
-
-    const timeoutId = setTimeout(() => {
-      debouncedOperationsRef.current.delete(debounceKey)
-
+  const enqueueImmediateOperation = useCallback(
+    (operation: PackingPatchOperation) => {
       queueRef.current.push(operation)
 
       triggerQueueProcessing()
-    }, AUTOSAVE_DEBOUNCE_MS)
+    },
+    [triggerQueueProcessing],
+  )
 
-    debouncedOperationsRef.current.set(debounceKey, { operation, timeoutId })
-  }
+  const scheduleDebouncedOperation = useCallback(
+    (debounceKey: string, operation: PackingPatchOperation) => {
+      const existing = debouncedOperationsRef.current.get(debounceKey)
 
-  const flushDebouncedOperationByKey = (debounceKey: string) => {
-    const entry = debouncedOperationsRef.current.get(debounceKey)
+      if (existing) {
+        clearTimeout(existing.timeoutId)
+      }
 
-    if (!entry) {
-      return
-    }
+      const timeoutId = setTimeout(() => {
+        debouncedOperationsRef.current.delete(debounceKey)
 
-    clearTimeout(entry.timeoutId)
+        queueRef.current.push(operation)
 
-    debouncedOperationsRef.current.delete(debounceKey)
+        triggerQueueProcessing()
+      }, AUTOSAVE_DEBOUNCE_MS)
 
-    queueRef.current.push(entry.operation)
+      debouncedOperationsRef.current.set(debounceKey, { operation, timeoutId })
+    },
+    [triggerQueueProcessing],
+  )
 
-    triggerQueueProcessing()
-  }
+  const flushDebouncedOperationByKey = useCallback(
+    (debounceKey: string) => {
+      const entry = debouncedOperationsRef.current.get(debounceKey)
+
+      if (!entry) {
+        return
+      }
+
+      clearTimeout(entry.timeoutId)
+
+      debouncedOperationsRef.current.delete(debounceKey)
+
+      queueRef.current.push(entry.operation)
+
+      triggerQueueProcessing()
+    },
+    [triggerQueueProcessing],
+  )
 
   const flushAllDebouncedOperations = () => {
     for (const entry of debouncedOperationsRef.current.values()) {
@@ -270,145 +282,160 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     }
   }, [])
 
-  const toggleItem = (categoryId: string, itemId: string) => {
-    let nextCheckedValue: boolean | null = null
+  const toggleItem = useCallback(
+    (categoryId: string, itemId: string) => {
+      let nextCheckedValue: boolean | null = null
 
-    setPacking(prev => ({
-      ...prev,
-      categories: prev.categories.map(category => {
-        if (category.id !== categoryId) {
-          return category
-        }
+      setPacking(prev => ({
+        ...prev,
+        categories: prev.categories.map(category => {
+          if (category.id !== categoryId) {
+            return category
+          }
 
-        return {
-          ...category,
-          items: category.items.map(item => {
+          return {
+            ...category,
+            items: category.items.map(item => {
+              if (item.id !== itemId) {
+                return item
+              }
+
+              nextCheckedValue = !item.checked
+
+              return {
+                ...item,
+                checked: nextCheckedValue,
+              }
+            }),
+          }
+        }),
+      }))
+
+      if (nextCheckedValue === null) {
+        return
+      }
+
+      enqueueImmediateOperation({
+        type: 'item.toggle',
+        categoryId,
+        itemId,
+        checked: nextCheckedValue,
+      })
+    },
+    [enqueueImmediateOperation, setPacking],
+  )
+
+  const updateItemTitle = useCallback(
+    (categoryId: string, itemId: string, title: string) => {
+      // const _operation: PackingPatchOperation | null = null
+      // const _debounceKey: string | null = null
+
+      setPacking(prev => ({
+        ...prev,
+        categories: prev.categories.map(category => {
+          if (category.id !== categoryId) {
+            return category
+          }
+
+          let previousTitle = ''
+
+          const itemsWithUpdatedTitle = category.items.map(item => {
             if (item.id !== itemId) {
               return item
             }
 
-            nextCheckedValue = !item.checked
+            previousTitle = item.title
 
             return {
               ...item,
-              checked: nextCheckedValue,
+              title,
             }
-          }),
-        }
-      }),
-    }))
+          })
 
-    if (nextCheckedValue === null) {
-      return
-    }
+          const previousTrimmedTitle = previousTitle.trim()
+          const nextTrimmedTitle = title.trim()
 
-    enqueueImmediateOperation({
-      type: 'item.toggle',
-      categoryId,
-      itemId,
-      checked: nextCheckedValue,
-    })
-  }
-
-  const updateItemTitle = (categoryId: string, itemId: string, title: string) => {
-    const _operation: PackingPatchOperation | null = null
-    const _debounceKey: string | null = null
-
-    setPacking(prev => ({
-      ...prev,
-      categories: prev.categories.map(category => {
-        if (category.id !== categoryId) {
-          return category
-        }
-
-        let previousTitle = ''
-
-        const itemsWithUpdatedTitle = category.items.map(item => {
-          if (item.id !== itemId) {
-            return item
+          if (previousTrimmedTitle && !nextTrimmedTitle) {
+            enqueueImmediateOperation({
+              type: 'item.delete',
+              categoryId,
+              itemId,
+            })
+          } else if (nextTrimmedTitle && previousTrimmedTitle !== nextTrimmedTitle) {
+            scheduleDebouncedOperation(getItemTitleDebounceKey(categoryId, itemId), {
+              type: 'item.update',
+              categoryId,
+              itemId,
+              title: nextTrimmedTitle,
+            })
           }
-
-          previousTitle = item.title
 
           return {
-            ...item,
-            title,
+            ...category,
+            items: ensureTrailingEmptyItem(itemsWithUpdatedTitle),
           }
-        })
+        }),
+      }))
+    },
+    [enqueueImmediateOperation, scheduleDebouncedOperation, setPacking],
+  )
 
-        const previousTrimmedTitle = previousTitle.trim()
-        const nextTrimmedTitle = title.trim()
+  const flushItemTitle = useCallback(
+    (categoryId: string, itemId: string) => {
+      flushDebouncedOperationByKey(getItemTitleDebounceKey(categoryId, itemId))
+    },
+    [flushDebouncedOperationByKey],
+  )
 
-        if (previousTrimmedTitle && !nextTrimmedTitle) {
-          enqueueImmediateOperation({
-            type: 'item.delete',
-            categoryId,
-            itemId,
-          })
-        } else if (nextTrimmedTitle && previousTrimmedTitle !== nextTrimmedTitle) {
-          scheduleDebouncedOperation(getItemTitleDebounceKey(categoryId, itemId), {
-            type: 'item.update',
-            categoryId,
-            itemId,
-            title: nextTrimmedTitle,
-          })
-        }
+  const removeItem = useCallback(
+    (categoryId: string, itemId: string) => {
+      let removedNonEmptyItem = false
 
-        return {
-          ...category,
-          items: normalizeItems(itemsWithUpdatedTitle),
-        }
-      }),
-    }))
-  }
+      setPacking(prev => ({
+        ...prev,
+        categories: prev.categories.map(category => {
+          if (category.id !== categoryId) {
+            return category
+          }
 
-  const flushItemTitle = (categoryId: string, itemId: string) => {
-    flushDebouncedOperationByKey(getItemTitleDebounceKey(categoryId, itemId))
-  }
+          const removedItem = category.items.find(item => item.id === itemId)
 
-  const removeItem = (categoryId: string, itemId: string) => {
-    let removedNonEmptyItem = false
+          removedNonEmptyItem = Boolean(removedItem?.title.trim())
 
-    setPacking(prev => ({
-      ...prev,
-      categories: prev.categories.map(category => {
-        if (category.id !== categoryId) {
-          return category
-        }
+          return {
+            ...category,
+            items: ensureTrailingEmptyItem(category.items.filter(item => item.id !== itemId)),
+          }
+        }),
+      }))
 
-        const removedItem = category.items.find(item => item.id === itemId)
+      if (!removedNonEmptyItem) {
+        return
+      }
 
-        removedNonEmptyItem = Boolean(removedItem?.title.trim())
+      enqueueImmediateOperation({
+        type: 'item.delete',
+        categoryId,
+        itemId,
+      })
+    },
+    [enqueueImmediateOperation, setPacking],
+  )
 
-        return {
-          ...category,
-          items: normalizeItems(category.items.filter(item => item.id !== itemId)),
-        }
-      }),
-    }))
+  const removeCategory = useCallback(
+    (categoryId: string) => {
+      setPacking(prev => ({
+        ...prev,
+        categories: prev.categories.filter(category => category.id !== categoryId),
+      }))
 
-    if (!removedNonEmptyItem) {
-      return
-    }
-
-    enqueueImmediateOperation({
-      type: 'item.delete',
-      categoryId,
-      itemId,
-    })
-  }
-
-  const removeCategory = (categoryId: string) => {
-    setPacking(prev => ({
-      ...prev,
-      categories: prev.categories.filter(category => category.id !== categoryId),
-    }))
-
-    enqueueImmediateOperation({
-      type: 'category.delete',
-      categoryId,
-    })
-  }
+      enqueueImmediateOperation({
+        type: 'category.delete',
+        categoryId,
+      })
+    },
+    [enqueueImmediateOperation, setPacking],
+  )
 
   const addPredefinedCategory = (templateId: string) => {
     const selectedTemplate = categoryTemplates.find(template => template.id === templateId)
@@ -619,10 +646,4 @@ function ensureTrailingEmptyItem(items: PackingItem[]): PackingItem[] {
   }
 
   return items
-}
-
-function normalizeItems(items: PackingItem[]): PackingItem[] {
-  const nonEmptyItems = items.filter(item => item.title.trim().length > 0)
-
-  return ensureTrailingEmptyItem(nonEmptyItems)
 }
