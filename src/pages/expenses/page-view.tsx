@@ -555,7 +555,9 @@ const ExpenseDetailDialog = ({
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
 
-  if (!expense) return null
+  if (!expense) {
+    return null
+  }
 
   const Icon = categoryIcons[expense.category] ?? CircleDollarSignIcon
   const payer = participants.find(p => p.userId === expense.paidByUserId)

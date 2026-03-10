@@ -10,7 +10,9 @@ export const eztripApi = axios.create({
 eztripApi.interceptors.request.use(cfg => {
   const token = useAuthStore.getState().accessToken
 
-  if (token) cfg.headers.Authorization = `Bearer ${token}`
+  if (token) {
+    cfg.headers.Authorization = `Bearer ${token}`
+  }
 
   return cfg
 })

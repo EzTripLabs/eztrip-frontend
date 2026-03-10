@@ -26,7 +26,9 @@ export const browserStorage: BrowserStorage = {
   get<T>(key: string): T | null {
     try {
       const item = localStorage.getItem(buildKey(key))
-      if (!item) return null
+      if (!item) {
+        return null
+      }
 
       return JSON.parse(item) as T
     } catch (error) {

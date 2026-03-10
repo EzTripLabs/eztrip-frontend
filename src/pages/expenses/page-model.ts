@@ -27,13 +27,13 @@ type UseExpensesPageModelProps = {
 
 const expenseFormSchema = z.object({
   title: z.string().min(1, { message: 'Title is required' }).max(255),
-  description: z.string().max(500).default(''),
+  description: z.string().max(500),
   category: z.string().min(1, { message: 'Category is required' }),
   totalAmount: z
     .string()
     .min(1, { message: 'Amount must be greater than 0' })
     .refine(val => Number(val.replace(',', '.')) > 0, { message: 'Amount must be greater than 0' }),
-  currency: z.string().min(1).default('BRL'),
+  currency: z.string().min(1),
   participantIds: z.array(z.string()).min(1, { message: 'Select at least one participant' }),
 })
 
@@ -112,7 +112,10 @@ export const useExpensesPageModel = ({
   })
 
   const handleDeleteExpense = useCallback(async () => {
-    if (!expenseToDelete) return
+    if (!expenseToDelete) {
+      return
+    }
+
     await deleteExpense({ tripId, expenseId: expenseToDelete })
   }, [deleteExpense, tripId, expenseToDelete])
 
@@ -158,7 +161,9 @@ export const useExpensesPageModel = ({
   const openEditExpense = useCallback(
     (expenseId: string) => {
       const expense = expenses.find(e => e.id === expenseId)
-      if (!expense) return
+      if (!expense) {
+        return
+      }
       form.reset({
         title: expense.title,
         description: expense.description ?? '',
