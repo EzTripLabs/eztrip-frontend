@@ -29,7 +29,7 @@ export function PackingPage() {
   const [focusCategoryId, setFocusCategoryId] = useState<string | null>(null)
 
   const {
-    packing,
+    packingList,
     checkedCount,
     totalCount,
     hasAnyCategory,
@@ -52,8 +52,8 @@ export function PackingPage() {
   })
 
   const addedCategoryTemplateKeys = useMemo(
-    () => new Set(packing?.categories.map(category => category.templateKey ?? '')),
-    [packing?.categories],
+    () => new Set(packingList?.categories.map(category => category.templateKey ?? '')),
+    [packingList?.categories],
   )
 
   const handleFirstEmptyFocused = useCallback((categoryId: string) => {
@@ -91,12 +91,13 @@ export function PackingPage() {
     }
   }
 
-  if ((!tripSummary && isTripLoading) || isPackingLoading) {
+  if (isTripLoading || isPackingLoading) {
     return <PackingPageLoading />
   }
 
   if (!tripSummary) {
-    return 'Not found'
+    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId' })
+    return
   }
 
   return (
@@ -129,7 +130,7 @@ export function PackingPage() {
 
         {hasAnyCategory && (
           <div className="h-full flex flex-col gap-4 overflow-y-auto pb-2">
-            {packing?.categories.map(category => (
+            {packingList?.categories.map(category => (
               <PackingCategoryItem
                 key={category.id}
                 categoryId={category.id}

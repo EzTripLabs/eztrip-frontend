@@ -7,6 +7,7 @@ import { RouteErrorPage } from './pages/error/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
 import { PackingPage } from './pages/private/packing-list/page'
+import { TripNotFoundPage } from './pages/private/trip-not-found'
 import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
@@ -156,6 +157,12 @@ const tripRoute = createRoute({
   component: () => <TripPage />,
 })
 
+const tripNotFoundRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/not-found',
+  component: () => <TripNotFoundPage />,
+})
+
 const participantsRouteSearchSchema = z.object({
   showAccessRequests: z.boolean().optional().catch(false),
 })
@@ -176,7 +183,14 @@ const packingListRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
   privateRoute.addChildren([
-    tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute, packingListRoute]),
+    tripsRoute.addChildren([
+      tripsIndexRoute,
+      createTripRoute,
+      tripRoute,
+      tripNotFoundRoute,
+      participantsRoute,
+      packingListRoute,
+    ]),
   ]),
 ])
 

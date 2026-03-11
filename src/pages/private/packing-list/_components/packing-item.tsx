@@ -50,6 +50,7 @@ export const PackingItem = memo(
 
         <Checkbox
           aria-hidden={isEmptyItem}
+          disabled={isEmptyItem}
           className="size-5 mt-1 aria-hidden:invisible"
           checked={checked}
           onCheckedChange={() => onToggle(itemId)}

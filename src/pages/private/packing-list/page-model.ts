@@ -469,7 +469,7 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
         ...prev.categories,
         {
           id: categoryId,
-          name: t(selectedTemplate.nameKey),
+          name: selectedTemplate.nameKey,
           templateKey: selectedTemplate.id,
           sortOrder: nextSortOrder,
           items: [{ id: uuidv7(), title: '', checked: false, sortOrder: 1 }],
@@ -618,7 +618,7 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
   }, [startAt, endAt, t])
 
   return {
-    packing: packingList,
+    packingList,
     checkedCount,
     totalCount,
     hasAnyCategory,
