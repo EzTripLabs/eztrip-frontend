@@ -1,4 +1,5 @@
 ﻿import { useQueryClient } from '@tanstack/react-query'
+import { useParams } from '@tanstack/react-router'
 import {
   BoxIcon,
   CoffeeIcon,
@@ -9,10 +10,11 @@ import {
   ShirtIcon,
 } from 'lucide-react'
 import type React from 'react'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { v7 as uuidv7 } from 'uuid'
 import { useGetPackingList } from '@/hooks/actions/use-get-packing-list'
+import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import { usePatchPackingList } from '@/hooks/actions/use-patch-packing-list'
 import type { PackingPatchOperation } from '@/services/packing-lists'
 import type { PackingCategory, PackingItem, PackingList } from '@/types/packing.types'
@@ -82,15 +84,12 @@ type DebouncedOperationEntry = {
   timeoutId: ReturnType<typeof setTimeout>
 }
 
-type UsePackingViewModelParams = {
-  tripId: string
-  tripName?: string
-  startAt?: Date
-  endAt?: Date
-}
-
-export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewModelParams) {
+export function usePackingViewModel() {
   const { t } = useTranslation()
+
+  const { tripId } = useParams({ from: '/private/trips/$tripId/packing-list' })
+
+  const { tripSummary, isTripLoading } = useGetTrip({ tripId })
 
   const queryClient = useQueryClient()
 
@@ -111,6 +110,9 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
 
   const { enqueueImmediateOperation, scheduleDebouncedOperation, flushDebouncedOperationByKey } =
     usePatchOperationsManager({ tripId, packingList })
+
+  const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(false)
+  const [focusCategoryId, setFocusCategoryId] = useState<string | null>(null)
 
   const updatePackingList = useCallback(
     (updater: (packingList: PackingList) => PackingList) => {
@@ -307,13 +309,18 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       },
     })
 
+    if (categoryId) {
+      setIsCategoryDrawerOpen(false)
+      setFocusCategoryId(categoryId)
+    }
+
     return categoryId
   }
 
   const addCustomCategory = (name: string) => {
     const trimmedName = name.trim()
     if (!trimmedName) {
-      return null
+      return false
     }
 
     const categoryId = uuidv7()
@@ -341,7 +348,13 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       },
     })
 
-    return categoryId
+    if (categoryId) {
+      setIsCategoryDrawerOpen(false)
+      setFocusCategoryId(categoryId)
+      return true
+    }
+
+    return false
   }
 
   const applyStarterTemplate = () => {
@@ -382,7 +395,11 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       categories: [...prev.categories, ...templateLocalCategories],
     }))
 
-    return templateLocalCategories.at(0)?.id ?? null
+    const firstCategoryId = templateLocalCategories.at(0)?.id
+
+    if (firstCategoryId) {
+      setFocusCategoryId(firstCategoryId)
+    }
   }
 
   const hasAnyCategory = packingList && packingList?.categories.length > 0
@@ -399,13 +416,13 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
   }, [packingList?.categories])
 
   const remainingTimeLabel = useMemo(() => {
-    if (!startAt || !endAt) {
+    if (!tripSummary?.startAt || !tripSummary?.endAt) {
       return t('No date')
     }
 
     const now = new Date()
-    const startDate = new Date(startAt)
-    const endDate = new Date(endAt)
+    const startDate = new Date(tripSummary?.startAt)
+    const endDate = new Date(tripSummary?.endAt)
 
     const HOUR_IN_MS = 1000 * 60 * 60
     const DAY_IN_MS = HOUR_IN_MS * 24
@@ -435,15 +452,28 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     }
 
     return t('Trip ended')
-  }, [startAt, endAt, t])
+  }, [tripSummary?.startAt, tripSummary?.endAt, t])
+
+  const addedCategoryTemplateKeys = useMemo(
+    () => new Set(packingList?.categories.map(category => category.templateKey ?? '')),
+    [packingList?.categories],
+  )
+
+  const handleFirstEmptyFocused = useCallback((categoryId: string) => {
+    setFocusCategoryId(prev => (prev === categoryId ? null : prev))
+  }, [])
+
+  const openCategoryDrawer = useCallback(() => setIsCategoryDrawerOpen(true), [])
 
   return {
+    tripSummary,
+    isTripLoading,
     packingList,
+    isPackingListLoading,
     checkedCount,
     totalCount,
     hasAnyCategory,
     remainingTimeLabel,
-    isPackingListLoading,
     toggleItem,
     updateItemTitle,
     flushItemTitle,
@@ -452,6 +482,12 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     addPredefinedCategory,
     addCustomCategory,
     applyStarterTemplate,
+    focusCategoryId,
+    handleFirstEmptyFocused,
+    addedCategoryTemplateKeys,
+    isCategoryDrawerOpen,
+    setIsCategoryDrawerOpen,
+    openCategoryDrawer,
   }
 }
 
