@@ -1,20 +1,17 @@
 ﻿import { useNavigate, useParams } from '@tanstack/react-router'
 import { ArrowLeftIcon, BoxIcon } from 'lucide-react'
-import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import { PackingCategoryItem } from './_components/packing-category-item'
-import { categoryTemplates, PackingCategoryPickerDrawer } from './_components/packing-category-picker-drawer'
+import { PackingCategoryPickerDrawer } from './_components/packing-category-picker-drawer'
 import { PackingEmptyState } from './_components/packing-empty-state'
 import { PackingPageLoading } from './_components/packing-page-loading'
 import { PackingProgressCard } from './_components/packing-progress-card'
-import { usePackingViewModel } from './page-model'
-
-type SyncState = 'idle' | 'saving' | 'synced' | 'retrying' | 'error'
+import { categoryTemplates, usePackingViewModel } from './page-model'
 
 function resolveCategoryIcon(templateKey: string | undefined) {
-  const template = categoryTemplates.find(item => item.id === templateKey)
+  const template = categoryTemplates.find(item => item.templateKey === templateKey)
 
   return template?.icon ?? BoxIcon
 }
@@ -34,8 +31,7 @@ export function PackingPage() {
     totalCount,
     hasAnyCategory,
     remainingTimeLabel,
-    syncState,
-    isPackingLoading,
+    isPackingListLoading,
     toggleItem,
     updateItemTitle,
     flushItemTitle,
@@ -44,7 +40,6 @@ export function PackingPage() {
     addPredefinedCategory,
     addCustomCategory,
     applyStarterTemplate,
-    retrySync,
   } = usePackingViewModel({
     tripId,
     startAt: tripSummary?.startAt,
@@ -91,7 +86,7 @@ export function PackingPage() {
     }
   }
 
-  if (isTripLoading || isPackingLoading) {
+  if (isTripLoading || isPackingListLoading) {
     return <PackingPageLoading />
   }
 
@@ -111,8 +106,6 @@ export function PackingPage() {
       </header>
 
       <main className="w-full p-4 flex flex-col gap-4 overflow-y-hidden">
-        <SyncStatusToast syncState={syncState} onRetry={retrySync} />
-
         <PackingProgressCard
           tripName={tripSummary.name}
           remainingTimeLabel={remainingTimeLabel}
@@ -158,55 +151,4 @@ export function PackingPage() {
       />
     </div>
   )
-}
-
-type SyncStatusToastProps = {
-  syncState: SyncState
-  onRetry: () => void
-}
-
-export function SyncStatusToast({ syncState, onRetry }: SyncStatusToastProps) {
-  const { t } = useTranslation()
-  const toastId = useId()
-
-  useEffect(() => {
-    if (syncState === 'idle') return
-
-    // Evita múltiplos toasts
-    if (toastId) {
-      toast.dismiss(toastId)
-    }
-
-    switch (syncState) {
-      case 'saving':
-        toast.loading(t('Saving...'), { id: toastId })
-        break
-
-      case 'synced':
-        toast.success(t('Saved'), {
-          id: toastId,
-          duration: 2000,
-        })
-        break
-
-      case 'retrying':
-        toast.loading(t('Connection issue - retrying'), {
-          id: toastId,
-          description: '',
-        })
-        break
-
-      case 'error':
-        toast.error(t('Could not sync changes. They are queued.'), {
-          id: toastId,
-          action: {
-            label: t('Retry now'),
-            onClick: onRetry,
-          },
-        })
-        break
-    }
-  }, [toastId, syncState, onRetry, t])
-
-  return null
 }

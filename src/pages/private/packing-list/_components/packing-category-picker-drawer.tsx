@@ -1,13 +1,4 @@
-import {
-  BoxIcon,
-  CoffeeIcon,
-  HeartHandshakeIcon,
-  HeartPlusIcon,
-  IdCardIcon,
-  MonitorSmartphoneIcon,
-  ShirtIcon,
-} from 'lucide-react'
-import type React from 'react'
+import { BoxIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -15,58 +6,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { Input } from '@/components/ui/input'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Separator } from '@/components/ui/separator'
-
-type CategoryTemplate = {
-  id: string
-  nameKey: string
-  defaultItemKeys: string[]
-  icon: React.ElementType
-}
-
-export const categoryTemplates: CategoryTemplate[] = [
-  {
-    id: 'docs',
-    nameKey: 'Documents',
-    defaultItemKeys: ['Passport', 'ID card', 'Tickets'],
-    icon: IdCardIcon,
-  },
-  {
-    id: 'clothing',
-    nameKey: 'Clothing',
-    defaultItemKeys: ['T-shirts', 'Jeans', 'Jacket', 'Socks'],
-    icon: ShirtIcon,
-  },
-  {
-    id: 'toiletries',
-    nameKey: 'Toiletries',
-    defaultItemKeys: ['Toothbrush', 'Soap', 'Shampoo'],
-    icon: HeartHandshakeIcon,
-  },
-  {
-    id: 'electronics',
-    nameKey: 'Electronics',
-    defaultItemKeys: ['Phone', 'Charger', 'Headphones'],
-    icon: MonitorSmartphoneIcon,
-  },
-  {
-    id: 'food',
-    nameKey: 'Food & Snacks',
-    defaultItemKeys: ['Water bottle', 'Snacks'],
-    icon: CoffeeIcon,
-  },
-  {
-    id: 'health',
-    nameKey: 'Health & Safety',
-    defaultItemKeys: ['First aid kit', 'Masks'],
-    icon: HeartPlusIcon,
-  },
-  {
-    id: 'others',
-    nameKey: 'Others',
-    defaultItemKeys: ['Umbrella', 'Travel pillow'],
-    icon: BoxIcon,
-  },
-]
+import { categoryTemplates } from '../page-model'
 
 type PackingCategoryPickerDrawerProps = {
   open: boolean
@@ -87,7 +27,7 @@ export function PackingCategoryPickerDrawer({
 
   const [customCategoryName, setCustomCategoryName] = useState('')
 
-  const availableTemplates = categoryTemplates.filter(template => !addedCategoryIds.has(template.id))
+  const availableTemplates = categoryTemplates.filter(template => !addedCategoryIds.has(template.templateKey))
 
   const handleCreateCustomCategory = () => {
     const hasBeenCreated = onAddCustom(customCategoryName)
@@ -114,17 +54,17 @@ export function PackingCategoryPickerDrawer({
             <div className="w-full grid grid-cols-1 gap-2">
               {availableTemplates.map(template => (
                 <Item
-                  key={template.id}
+                  key={template.templateKey}
                   variant="outline"
                   className="w-full grid grid-cols-[20px_1fr] gap-2 overflow-hidden"
-                  onClick={() => onAddPredefined(template.id)}
+                  onClick={() => onAddPredefined(template.templateKey)}
                 >
                   <ItemMedia>
                     <template.icon className="size-5 shrink-0" />
                   </ItemMedia>
 
                   <ItemContent>
-                    <ItemTitle>{t(template.nameKey)}</ItemTitle>
+                    <ItemTitle>{t(template.name)}</ItemTitle>
                   </ItemContent>
                 </Item>
               ))}

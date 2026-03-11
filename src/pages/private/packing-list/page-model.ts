@@ -9,7 +9,7 @@ import {
   ShirtIcon,
 } from 'lucide-react'
 import type React from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { v7 as uuidv7 } from 'uuid'
 import { useGetPackingList } from '@/hooks/actions/use-get-packing-list'
@@ -18,58 +18,56 @@ import type { PackingPatchOperation } from '@/services/packing-lists'
 import type { PackingCategory, PackingItem, PackingList } from '@/types/packing.types'
 import { QueryKeys } from '@/types/query-keys'
 
-type SyncState = 'idle' | 'saving' | 'synced' | 'retrying' | 'error'
-
 type CategoryTemplate = {
-  id: string
-  nameKey: string
+  templateKey: string
+  name: string
   defaultItemKeys: string[]
   icon: React.ElementType
 }
 
-const AUTOSAVE_DEBOUNCE_MS = 600
+const AUTOSAVE_DEBOUNCE_MS = 750
 const MAX_AUTOSAVE_RETRY_ATTEMPTS = 3
 
-const categoryTemplates: CategoryTemplate[] = [
+export const categoryTemplates: CategoryTemplate[] = [
   {
-    id: 'docs',
-    nameKey: 'Documents',
+    templateKey: 'docs',
+    name: 'Documents',
     defaultItemKeys: ['Passport', 'ID card', 'Tickets'],
     icon: IdCardIcon,
   },
   {
-    id: 'clothing',
-    nameKey: 'Clothing',
+    templateKey: 'clothing',
+    name: 'Clothing',
     defaultItemKeys: ['T-shirts', 'Jeans', 'Jacket', 'Socks'],
     icon: ShirtIcon,
   },
   {
-    id: 'toiletries',
-    nameKey: 'Toiletries',
+    templateKey: 'toiletries',
+    name: 'Toiletries',
     defaultItemKeys: ['Toothbrush', 'Soap', 'Shampoo'],
     icon: HeartHandshakeIcon,
   },
   {
-    id: 'electronics',
-    nameKey: 'Electronics',
+    templateKey: 'electronics',
+    name: 'Electronics',
     defaultItemKeys: ['Phone', 'Charger', 'Headphones'],
     icon: MonitorSmartphoneIcon,
   },
   {
-    id: 'food',
-    nameKey: 'Food & Snacks',
+    templateKey: 'food',
+    name: 'Food & Snacks',
     defaultItemKeys: ['Water bottle', 'Snacks'],
     icon: CoffeeIcon,
   },
   {
-    id: 'health',
-    nameKey: 'Health & Safety',
+    templateKey: 'health',
+    name: 'Health & Safety',
     defaultItemKeys: ['First aid kit', 'Masks'],
     icon: HeartPlusIcon,
   },
   {
-    id: 'others',
-    nameKey: 'Others',
+    templateKey: 'others',
+    name: 'Others',
     defaultItemKeys: ['Umbrella', 'Travel pillow'],
     icon: BoxIcon,
   },
@@ -93,7 +91,9 @@ type UsePackingViewModelParams = {
 
 export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewModelParams) {
   const { t } = useTranslation()
+
   const queryClient = useQueryClient()
+
   const { packingList, isPackingListLoading } = useGetPackingList({
     tripId,
     select: packingList => {
@@ -108,22 +108,9 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       }
     },
   })
-  const patchMutation = usePatchPackingList()
 
-  const [syncState, setSyncState] = useState<SyncState>('idle')
-
-  const versionRef = useRef<number>(0)
-  const queueRef = useRef<PackingPatchOperation[]>([])
-  const isProcessingQueueRef = useRef(false)
-  const syncedStateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const debouncedOperationsRef = useRef<Map<string, DebouncedOperationEntry>>(new Map())
-  const flushAllDebouncedOperationsRef = useRef<() => void>(() => {})
-
-  useEffect(() => {
-    if (packingList?.version) {
-      versionRef.current = packingList.version
-    }
-  }, [packingList?.version])
+  const { enqueueImmediateOperation, scheduleDebouncedOperation, flushDebouncedOperationByKey } =
+    usePatchOperationsManager({ tripId, packingList })
 
   const updatePackingList = useCallback(
     (updater: (packingList: PackingList) => PackingList) => {
@@ -131,175 +118,6 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     },
     [queryClient, tripId],
   )
-
-  const setSyncedState = useCallback(() => {
-    if (syncedStateTimeoutRef.current) {
-      clearTimeout(syncedStateTimeoutRef.current)
-    }
-
-    setSyncState('synced')
-
-    syncedStateTimeoutRef.current = setTimeout(() => {
-      setSyncState(current => (current === 'synced' ? 'idle' : current))
-      syncedStateTimeoutRef.current = null
-    }, 1200)
-  }, [])
-
-  const triggerQueueProcessing = useCallback(async () => {
-    if (queueRef.current.length === 0) {
-      return
-    }
-
-    if (isProcessingQueueRef.current) {
-      return
-    }
-
-    isProcessingQueueRef.current = true
-
-    while (queueRef.current.length > 0) {
-      const batch = queueRef.current.splice(0)
-      let saveCompleted = false
-
-      for (let attempt = 1; attempt <= MAX_AUTOSAVE_RETRY_ATTEMPTS; attempt++) {
-        try {
-          setSyncState(attempt === 1 ? 'saving' : 'retrying')
-
-          const response = await patchMutation.mutateAsync({
-            tripId,
-            body: {
-              baseVersion: versionRef.current,
-              operations: batch,
-            },
-          })
-
-          versionRef.current = response.appliedVersion
-          saveCompleted = true
-
-          if (response.conflictHint) {
-            queryClient.invalidateQueries({ queryKey: [QueryKeys.GetPackingList, tripId] })
-          }
-
-          setSyncedState()
-          break
-        } catch (error) {
-          console.error(error)
-          if (attempt === MAX_AUTOSAVE_RETRY_ATTEMPTS) {
-            queueRef.current = [...batch, ...queueRef.current]
-            setSyncState('error')
-          } else {
-            await sleep(500 * 2 ** (attempt - 1))
-          }
-        }
-      }
-
-      if (!saveCompleted) {
-        break
-      }
-    }
-
-    isProcessingQueueRef.current = false
-  }, [tripId, packingList?.id, patchMutation.mutateAsync, queryClient.invalidateQueries, setSyncedState])
-
-  const enqueueImmediateOperation = useCallback(
-    (operation: PackingPatchOperation) => {
-      queueRef.current.push(operation)
-
-      triggerQueueProcessing()
-    },
-    [triggerQueueProcessing],
-  )
-
-  const scheduleDebouncedOperation = useCallback(
-    (debounceKey: string, operation: PackingPatchOperation) => {
-      const existing = debouncedOperationsRef.current.get(debounceKey)
-
-      if (existing) {
-        clearTimeout(existing.timeoutId)
-      }
-
-      const timeoutId = setTimeout(() => {
-        debouncedOperationsRef.current.delete(debounceKey)
-
-        queueRef.current.push(operation)
-
-        triggerQueueProcessing()
-      }, AUTOSAVE_DEBOUNCE_MS)
-
-      debouncedOperationsRef.current.set(debounceKey, { operation, timeoutId })
-    },
-    [triggerQueueProcessing],
-  )
-
-  const flushDebouncedOperationByKey = useCallback(
-    (debounceKey: string) => {
-      const entry = debouncedOperationsRef.current.get(debounceKey)
-
-      if (!entry) {
-        return
-      }
-
-      clearTimeout(entry.timeoutId)
-
-      debouncedOperationsRef.current.delete(debounceKey)
-
-      queueRef.current.push(entry.operation)
-
-      triggerQueueProcessing()
-    },
-    [triggerQueueProcessing],
-  )
-
-  const flushAllDebouncedOperations = () => {
-    for (const entry of debouncedOperationsRef.current.values()) {
-      clearTimeout(entry.timeoutId)
-
-      queueRef.current.push(entry.operation)
-    }
-
-    debouncedOperationsRef.current.clear()
-
-    triggerQueueProcessing()
-  }
-
-  flushAllDebouncedOperationsRef.current = flushAllDebouncedOperations
-
-  const retrySync = () => {
-    flushAllDebouncedOperations()
-
-    triggerQueueProcessing()
-  }
-
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        flushAllDebouncedOperationsRef.current()
-      }
-    }
-
-    const handleBeforeUnload = () => {
-      flushAllDebouncedOperationsRef.current()
-    }
-
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    window.addEventListener('beforeunload', handleBeforeUnload)
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-      window.removeEventListener('beforeunload', handleBeforeUnload)
-
-      flushAllDebouncedOperationsRef.current()
-
-      if (syncedStateTimeoutRef.current) {
-        clearTimeout(syncedStateTimeoutRef.current)
-      }
-
-      for (const entry of debouncedOperationsRef.current.values()) {
-        clearTimeout(entry.timeoutId)
-      }
-
-      debouncedOperationsRef.current.clear()
-    }
-  }, [])
 
   const toggleItem = useCallback(
     (categoryId: string, itemId: string) => {
@@ -447,13 +265,15 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
   )
 
   const addPredefinedCategory = (templateId: string) => {
-    const selectedTemplate = categoryTemplates.find(template => template.id === templateId)
+    const selectedTemplate = categoryTemplates.find(template => template.templateKey === templateId)
 
     if (!selectedTemplate) {
       return null
     }
 
-    const alreadyInTheList = packingList?.categories.some(category => category.templateKey === selectedTemplate.id)
+    const alreadyInTheList = packingList?.categories.some(
+      category => category.templateKey === selectedTemplate.templateKey,
+    )
 
     if (alreadyInTheList) {
       return null
@@ -469,8 +289,8 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
         ...prev.categories,
         {
           id: categoryId,
-          name: selectedTemplate.nameKey,
-          templateKey: selectedTemplate.id,
+          name: selectedTemplate.name,
+          templateKey: selectedTemplate.templateKey,
           sortOrder: nextSortOrder,
           items: [{ id: uuidv7(), title: '', checked: false, sortOrder: 1 }],
         },
@@ -481,8 +301,8 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       type: 'category.create',
       category: {
         id: categoryId,
-        name: selectedTemplate.nameKey,
-        templateKey: selectedTemplate.id,
+        name: selectedTemplate.name,
+        templateKey: selectedTemplate.templateKey,
         sortOrder: nextSortOrder,
       },
     })
@@ -530,9 +350,9 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     }
 
     const templatePayloadCategories = categoryTemplates.map((template, categoryIndex) => ({
-      id: template.id,
-      name: t(template.nameKey),
-      templateKey: template.id,
+      id: template.templateKey,
+      name: t(template.name),
+      templateKey: template.templateKey,
       isCustom: false,
       sortOrder: categoryIndex,
       items: template.defaultItemKeys.map((itemKey, itemIndex) => ({
@@ -623,8 +443,7 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     totalCount,
     hasAnyCategory,
     remainingTimeLabel,
-    syncState,
-    isPackingLoading: isPackingListLoading,
+    isPackingListLoading,
     toggleItem,
     updateItemTitle,
     flushItemTitle,
@@ -633,7 +452,6 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     addPredefinedCategory,
     addCustomCategory,
     applyStarterTemplate,
-    retrySync,
   }
 }
 
@@ -653,4 +471,175 @@ function ensureTrailingEmptyItem(items: PackingItem[]): PackingItem[] {
   }
 
   return items
+}
+
+const usePatchOperationsManager = ({
+  tripId,
+  packingList,
+}: {
+  tripId: string
+  packingList: PackingList | undefined
+}) => {
+  const queryClient = useQueryClient()
+  const patchMutation = usePatchPackingList()
+
+  const versionRef = useRef<number>(0)
+  const queueRef = useRef<PackingPatchOperation[]>([])
+  const isProcessingQueueRef = useRef(false)
+  const debouncedOperationsRef = useRef<Map<string, DebouncedOperationEntry>>(new Map())
+  const flushAllDebouncedOperationsRef = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    if (packingList?.version) {
+      versionRef.current = packingList.version
+    }
+  }, [packingList?.version])
+
+  const triggerQueueProcessing = useCallback(async () => {
+    if (queueRef.current.length === 0) {
+      return
+    }
+
+    if (isProcessingQueueRef.current) {
+      return
+    }
+
+    isProcessingQueueRef.current = true
+
+    while (queueRef.current.length > 0) {
+      const batch = queueRef.current.splice(0)
+      let saveCompleted = false
+
+      for (let attempt = 1; attempt <= MAX_AUTOSAVE_RETRY_ATTEMPTS; attempt++) {
+        try {
+          const response = await patchMutation.mutateAsync({
+            tripId,
+            body: {
+              baseVersion: versionRef.current,
+              operations: batch,
+            },
+          })
+
+          versionRef.current = response.appliedVersion
+          saveCompleted = true
+
+          if (response.conflictHint) {
+            queryClient.invalidateQueries({ queryKey: [QueryKeys.GetPackingList, tripId] })
+          }
+          break
+        } catch (error) {
+          console.error(error)
+          if (attempt === MAX_AUTOSAVE_RETRY_ATTEMPTS) {
+            queueRef.current = [...batch, ...queueRef.current]
+          } else {
+            await sleep(500 * 2 ** (attempt - 1))
+          }
+        }
+      }
+
+      if (!saveCompleted) {
+        break
+      }
+    }
+
+    isProcessingQueueRef.current = false
+  }, [tripId, patchMutation.mutateAsync, queryClient.invalidateQueries])
+
+  const enqueueImmediateOperation = useCallback(
+    (operation: PackingPatchOperation) => {
+      queueRef.current.push(operation)
+
+      triggerQueueProcessing()
+    },
+    [triggerQueueProcessing],
+  )
+
+  const scheduleDebouncedOperation = useCallback(
+    (debounceKey: string, operation: PackingPatchOperation) => {
+      const existing = debouncedOperationsRef.current.get(debounceKey)
+
+      if (existing) {
+        clearTimeout(existing.timeoutId)
+      }
+
+      const timeoutId = setTimeout(() => {
+        debouncedOperationsRef.current.delete(debounceKey)
+
+        queueRef.current.push(operation)
+
+        triggerQueueProcessing()
+      }, AUTOSAVE_DEBOUNCE_MS)
+
+      debouncedOperationsRef.current.set(debounceKey, { operation, timeoutId })
+    },
+    [triggerQueueProcessing],
+  )
+
+  const flushDebouncedOperationByKey = useCallback(
+    (debounceKey: string) => {
+      const entry = debouncedOperationsRef.current.get(debounceKey)
+
+      if (!entry) {
+        return
+      }
+
+      clearTimeout(entry.timeoutId)
+
+      debouncedOperationsRef.current.delete(debounceKey)
+
+      queueRef.current.push(entry.operation)
+
+      triggerQueueProcessing()
+    },
+    [triggerQueueProcessing],
+  )
+
+  const flushAllDebouncedOperations = () => {
+    for (const entry of debouncedOperationsRef.current.values()) {
+      clearTimeout(entry.timeoutId)
+
+      queueRef.current.push(entry.operation)
+    }
+
+    debouncedOperationsRef.current.clear()
+
+    triggerQueueProcessing()
+  }
+
+  flushAllDebouncedOperationsRef.current = flushAllDebouncedOperations
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushAllDebouncedOperationsRef.current()
+      }
+    }
+
+    const handleBeforeUnload = () => {
+      flushAllDebouncedOperationsRef.current()
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('beforeunload', handleBeforeUnload)
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+
+      flushAllDebouncedOperationsRef.current()
+
+      for (const entry of debouncedOperationsRef.current.values()) {
+        clearTimeout(entry.timeoutId)
+      }
+
+      debouncedOperationsRef.current.clear()
+    }
+  }, [])
+
+  return {
+    enqueueImmediateOperation,
+    scheduleDebouncedOperation,
+    flushDebouncedOperationByKey,
+    flushAllDebouncedOperations,
+  }
 }
