@@ -1,19 +1,33 @@
-export type RoadmapPlace = {
-  title: string
-  description: string
-  avg_cost: 'low' | 'medium' | 'high'
-}
+export type AvgCost = 'low' | 'medium' | 'high'
 
-export type RoadmapDay = {
+export type RoadmapItem = {
+  id: string
   date: string
-  places: RoadmapPlace[]
+  name: string
+  expectedTime: string
+  address?: string
+  description?: string
+  avgCost?: AvgCost
 }
 
 export type Roadmap = {
   id: string
   tripId: string
-  content: {
-    data: RoadmapDay[]
-  }
-  generatedAt: string
+  createdAt: string
+  updatedAt: string
+  items: RoadmapItem[]
+}
+
+export type RoadmapDayGroup = {
+  date: string
+  items: RoadmapItem[]
+}
+
+export type AddRoadmapItemRequest = {
+  date: string
+  name: string
+  expectedTime: string
+  address?: string
+  description?: string
+  avgCost?: AvgCost
 }

@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { Roadmap } from '@/types/roadmap-types'
+import type { AddRoadmapItemRequest, Roadmap } from '@/types/roadmap-types'
 import { eztripApi } from '../eztrip-api'
 
 export type GetRoadmapService = (tripId: string, signal: AbortSignal) => Promise<Roadmap | null>
@@ -24,4 +24,22 @@ export const generateRoadmapService: GenerateRoadmapService = async tripId => {
   const { data } = await eztripApi.post(`/trips/${tripId}/roadmap`)
 
   return data
+}
+
+export type AddRoadmapItemService = (tripId: string, body: AddRoadmapItemRequest) => Promise<void>
+
+export const addRoadmapItemService: AddRoadmapItemService = async (tripId, body) => {
+  await eztripApi.post(`/trips/${tripId}/roadmap/items`, body)
+}
+
+export type UpdateRoadmapItemService = (tripId: string, itemId: string, body: AddRoadmapItemRequest) => Promise<void>
+
+export const updateRoadmapItemService: UpdateRoadmapItemService = async (tripId, itemId, body) => {
+  await eztripApi.put(`/trips/${tripId}/roadmap/items/${itemId}`, body)
+}
+
+export type DeleteRoadmapItemService = (tripId: string, itemId: string) => Promise<void>
+
+export const deleteRoadmapItemService: DeleteRoadmapItemService = async (tripId, itemId) => {
+  await eztripApi.delete(`/trips/${tripId}/roadmap/items/${itemId}`)
 }
