@@ -8,17 +8,13 @@ export type PackingItem = {
 export type PackingCategory = {
   id: string
   name: string
-  iconKey?: string
-  isCustom?: boolean
+  templateKey?: string
   sortOrder?: number
   items: PackingItem[]
 }
 
 export type PackingList = {
   id: string
-  tripId?: string
   version: number
-  daysLeft?: number
-  metadataJson?: Record<string, unknown> | null
   categories: PackingCategory[]
 }

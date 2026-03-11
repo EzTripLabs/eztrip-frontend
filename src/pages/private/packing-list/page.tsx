@@ -13,8 +13,9 @@ import { usePackingViewModel } from './page-model'
 
 type SyncState = 'idle' | 'saving' | 'synced' | 'retrying' | 'error'
 
-function resolveCategoryIcon(categoryId: string) {
-  const template = categoryTemplates.find(item => item.id === categoryId)
+function resolveCategoryIcon(templateKey: string | undefined) {
+  const template = categoryTemplates.find(item => item.id === templateKey)
+
   return template?.icon ?? BoxIcon
 }
 
@@ -50,44 +51,9 @@ export function PackingPage() {
     endAt: tripSummary?.endAt,
   })
 
-  const addedCategoryIds = useMemo(
-    () => new Set(packing?.categories.map(category => category.id)),
+  const addedCategoryTemplateKeys = useMemo(
+    () => new Set(packing?.categories.map(category => category.templateKey ?? '')),
     [packing?.categories],
-  )
-
-  const handleToggle = useCallback(
-    (categoryId: string, itemId: string) => {
-      toggleItem(categoryId, itemId)
-    },
-    [toggleItem],
-  )
-
-  const handleItemTitleChange = useCallback(
-    (categoryId: string, itemId: string, title: string) => {
-      updateItemTitle(categoryId, itemId, title)
-    },
-    [updateItemTitle],
-  )
-
-  const handleItemBlur = useCallback(
-    (categoryId: string, itemId: string) => {
-      flushItemTitle(categoryId, itemId)
-    },
-    [flushItemTitle],
-  )
-
-  const handleRemoveItem = useCallback(
-    (categoryId: string, itemId: string) => {
-      removeItem(categoryId, itemId)
-    },
-    [removeItem],
-  )
-
-  const handleRemoveCategory = useCallback(
-    (categoryId: string) => {
-      removeCategory(categoryId)
-    },
-    [removeCategory],
   )
 
   const handleFirstEmptyFocused = useCallback((categoryId: string) => {
@@ -168,12 +134,12 @@ export function PackingPage() {
                 key={category.id}
                 categoryId={category.id}
                 category={category}
-                CategoryIcon={resolveCategoryIcon(category.id)}
-                onToggle={handleToggle}
-                onItemTitleChange={handleItemTitleChange}
-                onItemBlur={handleItemBlur}
-                onRemoveItem={handleRemoveItem}
-                onRemoveCategory={handleRemoveCategory}
+                CategoryIcon={resolveCategoryIcon(category.templateKey)}
+                onToggle={toggleItem}
+                onItemTitleChange={updateItemTitle}
+                onItemBlur={flushItemTitle}
+                onRemoveItem={removeItem}
+                onRemoveCategory={removeCategory}
                 shouldAutoFocusFirstEmpty={focusCategoryId === category.id}
                 onFirstEmptyFocused={handleFirstEmptyFocused}
               />
@@ -185,7 +151,7 @@ export function PackingPage() {
       <PackingCategoryPickerDrawer
         open={isCategoryDrawerOpen}
         onOpenChange={setIsCategoryDrawerOpen}
-        addedCategoryIds={addedCategoryIds}
+        addedCategoryIds={addedCategoryTemplateKeys}
         onAddPredefined={handleAddPredefinedCategory}
         onAddCustom={handleAddCustomCategory}
       />

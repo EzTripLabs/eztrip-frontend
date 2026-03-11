@@ -11,6 +11,7 @@ import {
 import type React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { v7 as uuidv7 } from 'uuid'
 import { useGetPackingList } from '@/hooks/actions/use-get-packing-list'
 import { usePatchPackingList } from '@/hooks/actions/use-patch-packing-list'
 import type { PackingPatchOperation } from '@/services/packing-lists'
@@ -93,7 +94,20 @@ type UsePackingViewModelParams = {
 export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewModelParams) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const { packingList, isPackingListLoading } = useGetPackingList({ tripId })
+  const { packingList, isPackingListLoading } = useGetPackingList({
+    tripId,
+    select: packingList => {
+      return {
+        ...packingList,
+        categories: sortByOrder(
+          packingList.categories.map(category => ({
+            ...category,
+            items: ensureTrailingEmptyItem(sortByOrder(category.items)),
+          })),
+        ),
+      }
+    },
+  })
   const patchMutation = usePatchPackingList()
 
   const [syncState, setSyncState] = useState<SyncState>('idle')
@@ -105,7 +119,13 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
   const debouncedOperationsRef = useRef<Map<string, DebouncedOperationEntry>>(new Map())
   const flushAllDebouncedOperationsRef = useRef<() => void>(() => {})
 
-  const setPacking = useCallback(
+  useEffect(() => {
+    if (packingList?.version) {
+      versionRef.current = packingList.version
+    }
+  }, [packingList?.version])
+
+  const updatePackingList = useCallback(
     (updater: (packingList: PackingList) => PackingList) => {
       queryClient.setQueryData([QueryKeys.GetPackingList, tripId], updater)
     },
@@ -146,7 +166,6 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
 
           const response = await patchMutation.mutateAsync({
             tripId,
-            packingListId: packingList?.id ?? '',
             body: {
               baseVersion: versionRef.current,
               operations: batch,
@@ -284,9 +303,7 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
 
   const toggleItem = useCallback(
     (categoryId: string, itemId: string) => {
-      let nextCheckedValue: boolean | null = null
-
-      setPacking(prev => ({
+      updatePackingList(prev => ({
         ...prev,
         categories: prev.categories.map(category => {
           if (category.id !== categoryId) {
@@ -299,8 +316,16 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
               if (item.id !== itemId) {
                 return item
               }
+              const nextCheckedValue = !item.checked
 
-              nextCheckedValue = !item.checked
+              enqueueImmediateOperation({
+                type: 'item.upsert',
+                categoryId,
+                item: {
+                  ...item,
+                  checked: nextCheckedValue,
+                },
+              })
 
               return {
                 ...item,
@@ -310,74 +335,68 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
           }
         }),
       }))
-
-      if (nextCheckedValue === null) {
-        return
-      }
-
-      enqueueImmediateOperation({
-        type: 'item.toggle',
-        categoryId,
-        itemId,
-        checked: nextCheckedValue,
-      })
     },
-    [enqueueImmediateOperation, setPacking],
+    [enqueueImmediateOperation, updatePackingList],
   )
 
   const updateItemTitle = useCallback(
     (categoryId: string, itemId: string, title: string) => {
-      // const _operation: PackingPatchOperation | null = null
-      // const _debounceKey: string | null = null
-
-      setPacking(prev => ({
+      updatePackingList(prev => ({
         ...prev,
         categories: prev.categories.map(category => {
           if (category.id !== categoryId) {
             return category
           }
 
-          let previousTitle = ''
+          const item = category.items.find(i => i.id === itemId)
 
-          const itemsWithUpdatedTitle = category.items.map(item => {
+          const nextSortOrder = (category.items.at(-1)?.sortOrder ?? 0) + 1
+
+          if (item === undefined) {
+            const newItem = { id: itemId, title: title, checked: false, sortOrder: nextSortOrder }
+
+            const updatedItems = [...category.items, newItem]
+
+            scheduleDebouncedOperation(getItemTitleDebounceKey(categoryId, itemId), {
+              type: 'item.upsert',
+              categoryId,
+              item: newItem,
+            })
+
+            return {
+              ...category,
+              items: ensureTrailingEmptyItem(updatedItems),
+            }
+          }
+
+          const updateItem: PackingItem = {
+            ...item,
+            title: title,
+            checked: title.length === 0 ? false : item.checked,
+          }
+
+          const updatedItems = category.items.map(item => {
             if (item.id !== itemId) {
               return item
             }
 
-            previousTitle = item.title
-
-            return {
-              ...item,
-              title,
-            }
+            return updateItem
           })
 
-          const previousTrimmedTitle = previousTitle.trim()
-          const nextTrimmedTitle = title.trim()
-
-          if (previousTrimmedTitle && !nextTrimmedTitle) {
-            enqueueImmediateOperation({
-              type: 'item.delete',
-              categoryId,
-              itemId,
-            })
-          } else if (nextTrimmedTitle && previousTrimmedTitle !== nextTrimmedTitle) {
-            scheduleDebouncedOperation(getItemTitleDebounceKey(categoryId, itemId), {
-              type: 'item.update',
-              categoryId,
-              itemId,
-              title: nextTrimmedTitle,
-            })
-          }
+          scheduleDebouncedOperation(getItemTitleDebounceKey(categoryId, itemId), {
+            type: 'item.upsert',
+            categoryId,
+            item: updateItem,
+          })
 
           return {
             ...category,
-            items: ensureTrailingEmptyItem(itemsWithUpdatedTitle),
+            items: ensureTrailingEmptyItem(updatedItems),
           }
         }),
       }))
     },
-    [enqueueImmediateOperation, scheduleDebouncedOperation, setPacking],
+    [scheduleDebouncedOperation, updatePackingList],
   )
 
   const flushItemTitle = useCallback(
@@ -389,18 +408,12 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
 
   const removeItem = useCallback(
     (categoryId: string, itemId: string) => {
-      let removedNonEmptyItem = false
-
-      setPacking(prev => ({
+      updatePackingList(prev => ({
         ...prev,
         categories: prev.categories.map(category => {
           if (category.id !== categoryId) {
             return category
           }
-
-          const removedItem = category.items.find(item => item.id === itemId)
-
-          removedNonEmptyItem = Boolean(removedItem?.title.trim())
 
           return {
             ...category,
@@ -409,22 +422,18 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
         }),
       }))
 
-      if (!removedNonEmptyItem) {
-        return
-      }
-
       enqueueImmediateOperation({
         type: 'item.delete',
         categoryId,
         itemId,
       })
     },
-    [enqueueImmediateOperation, setPacking],
+    [enqueueImmediateOperation, updatePackingList],
   )
 
   const removeCategory = useCallback(
     (categoryId: string) => {
-      setPacking(prev => ({
+      updatePackingList(prev => ({
         ...prev,
         categories: prev.categories.filter(category => category.id !== categoryId),
       }))
@@ -434,7 +443,7 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
         categoryId,
       })
     },
-    [enqueueImmediateOperation, setPacking],
+    [enqueueImmediateOperation, updatePackingList],
   )
 
   const addPredefinedCategory = (templateId: string) => {
@@ -444,27 +453,26 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       return null
     }
 
-    const alreadyInTheList = packingList?.categories.some(category => category.id === selectedTemplate.id)
+    const alreadyInTheList = packingList?.categories.some(category => category.templateKey === selectedTemplate.id)
 
     if (alreadyInTheList) {
       return null
     }
 
-    const categoryId = selectedTemplate.id
+    const categoryId = uuidv7()
 
-    const nextSortOrder = packingList?.categories.length
+    const nextSortOrder = (packingList?.categories.at(-1)?.sortOrder ?? 0) + 1
 
-    setPacking(prev => ({
+    updatePackingList(prev => ({
       ...prev,
       categories: [
         ...prev.categories,
         {
           id: categoryId,
           name: t(selectedTemplate.nameKey),
-          iconKey: selectedTemplate.id,
-          isCustom: false,
+          templateKey: selectedTemplate.id,
           sortOrder: nextSortOrder,
-          items: [{ id: crypto.randomUUID(), title: '', checked: false, sortOrder: 0 }],
+          items: [{ id: uuidv7(), title: '', checked: false, sortOrder: 1 }],
         },
       ],
     }))
@@ -473,9 +481,8 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       type: 'category.create',
       category: {
         id: categoryId,
-        name: t(selectedTemplate.nameKey),
-        iconKey: selectedTemplate.id,
-        isCustom: false,
+        name: selectedTemplate.nameKey,
+        templateKey: selectedTemplate.id,
         sortOrder: nextSortOrder,
       },
     })
@@ -489,20 +496,18 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       return null
     }
 
-    const categoryId = `custom-${crypto.randomUUID()}`
-    const nextSortOrder = packingList?.categories.length
+    const categoryId = uuidv7()
+    const nextSortOrder = (packingList?.categories.at(-1)?.sortOrder ?? 0) + 1
 
-    setPacking(prev => ({
+    updatePackingList(prev => ({
       ...prev,
       categories: [
         ...prev.categories,
         {
           id: categoryId,
           name: trimmedName,
-          iconKey: 'custom',
-          isCustom: true,
           sortOrder: nextSortOrder,
-          items: [{ id: crypto.randomUUID(), title: '', checked: false, sortOrder: 0 }],
+          items: [{ id: uuidv7(), title: '', checked: false, sortOrder: 1 }],
         },
       ],
     }))
@@ -512,8 +517,6 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
       category: {
         id: categoryId,
         name: trimmedName,
-        iconKey: 'custom',
-        isCustom: true,
         sortOrder: nextSortOrder,
       },
     })
@@ -529,11 +532,11 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     const templatePayloadCategories = categoryTemplates.map((template, categoryIndex) => ({
       id: template.id,
       name: t(template.nameKey),
-      iconKey: template.id,
+      templateKey: template.id,
       isCustom: false,
       sortOrder: categoryIndex,
       items: template.defaultItemKeys.map((itemKey, itemIndex) => ({
-        id: crypto.randomUUID(),
+        id: uuidv7(),
         title: t(itemKey),
         checked: false,
         sortOrder: itemIndex,
@@ -548,13 +551,13 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
     const templateLocalCategories: PackingCategory[] = templatePayloadCategories.map(category => ({
       id: category.id,
       name: category.name,
-      iconKey: category.iconKey,
+      templateKey: category.templateKey,
       isCustom: false,
       sortOrder: category.sortOrder,
       items: ensureTrailingEmptyItem(category.items),
     }))
 
-    setPacking(prev => ({
+    updatePackingList(prev => ({
       ...prev,
       categories: [...prev.categories, ...templateLocalCategories],
     }))
@@ -634,15 +637,19 @@ export function usePackingViewModel({ tripId, startAt, endAt }: UsePackingViewMo
   }
 }
 
+const sortByOrder = <T extends { sortOrder?: number }>(items: T[]) => {
+  return [...items].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+}
+
 function ensureTrailingEmptyItem(items: PackingItem[]): PackingItem[] {
   if (items.length === 0) {
-    return [{ id: crypto.randomUUID(), title: '', checked: false }]
+    return [{ id: uuidv7(), title: '', checked: false, sortOrder: 1 }]
   }
 
   const lastItem = items[items.length - 1]
 
   if (lastItem?.title.trim().length > 0) {
-    return [...items, { id: crypto.randomUUID(), title: '', checked: false }]
+    return [...items, { id: uuidv7(), title: '', checked: false, sortOrder: (items.at(-1)?.sortOrder ?? 0) + 1 }]
   }
 
   return items
