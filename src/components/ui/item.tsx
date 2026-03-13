@@ -98,7 +98,11 @@ function ItemContent({ className, ...props }: React.ComponentProps<'div'>) {
 
 function ItemTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="item-title" className={cn('text-sm leading-snug font-medium truncate', className)} {...props} />
+    <div
+      data-slot="item-title"
+      className={cn('text-start text-sm leading-snug font-medium truncate', className)}
+      {...props}
+    />
   )
 }
 

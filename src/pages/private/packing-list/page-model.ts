@@ -363,10 +363,9 @@ export function usePackingViewModel() {
     }
 
     const templatePayloadCategories = categoryTemplates.map((template, categoryIndex) => ({
-      id: template.templateKey,
-      name: t(template.name),
+      id: uuidv7(),
+      name: template.name,
       templateKey: template.templateKey,
-      isCustom: false,
       sortOrder: categoryIndex,
       items: template.defaultItemKeys.map((itemKey, itemIndex) => ({
         id: uuidv7(),
@@ -385,7 +384,6 @@ export function usePackingViewModel() {
       id: category.id,
       name: category.name,
       templateKey: category.templateKey,
-      isCustom: false,
       sortOrder: category.sortOrder,
       items: ensureTrailingEmptyItem(category.items),
     }))
