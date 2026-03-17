@@ -179,6 +179,7 @@ export const translationEnUs: TranslationContract = {
   'Title is required': 'Title is required',
   'Category is required': 'Category is required',
   'Amount must be greater than 0': 'Amount must be greater than 0',
+  'Amount must be at most 1,000,000': 'Amount must be at most 1,000,000',
   'Select at least one participant': 'Select at least one participant',
   'e.g. Uber ride': 'e.g. Uber ride',
   'e.g. Airport to hotel': 'e.g. Airport to hotel',

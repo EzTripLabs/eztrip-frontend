@@ -1,36 +1,25 @@
 import {
   ArrowLeftIcon,
+  BanknoteArrowDownIcon,
   BusIcon,
-  CheckIcon,
   CircleDollarSignIcon,
   HomeIcon,
   PencilIcon,
   PlusIcon,
-  ReceiptTextIcon,
   ShoppingBagIcon,
+  TicketIcon,
   Trash2Icon,
   UsersIcon,
   UtensilsIcon,
 } from 'lucide-react'
 import type React from 'react'
-import { useId, useMemo } from 'react'
-import { Controller, useWatch } from 'react-hook-form'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Label, Pie, PieChart } from 'recharts'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ExpenseSummary } from '@/types/expense-types'
@@ -39,67 +28,41 @@ import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import { useFormatDate } from '@/utils/use-format-date'
 import type { useExpensesPageModel } from './page-model'
 
-const categoryIcons: Record<string, React.ElementType> = {
-  Transport: BusIcon,
-  Food: UtensilsIcon,
-  Accommodation: HomeIcon,
-  Shopping: ShoppingBagIcon,
-}
-
-const categoryLabels: Record<string, string> = {
-  Transport: 'Transport',
-  Food: 'Food',
-  Accommodation: 'Accommodation',
-  Shopping: 'Shopping',
+const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {
+  Transport: { icon: BusIcon, label: 'Transport' },
+  Food: { icon: UtensilsIcon, label: 'Food' },
+  Accommodation: { icon: HomeIcon, label: 'Accommodation' },
+  Shopping: { icon: ShoppingBagIcon, label: 'Shopping' },
+  Entertainment: { icon: TicketIcon, label: 'Entertainment' },
+  Other: { icon: CircleDollarSignIcon, label: 'Other' },
 }
 
 const categoryColors: Record<string, string> = {
-  Transport: 'var(--chart-1)',
-  Food: 'var(--chart-2)',
-  Accommodation: 'var(--chart-3)',
-  Shopping: 'var(--chart-4)',
+  Food: 'oklch(0.60 0.20 295)',
+  Transport: 'oklch(0.62 0.18 275)',
+  Accommodation: 'oklch(0.64 0.16 255)',
+  Shopping: 'oklch(0.66 0.14 235)',
+  Entertainment: 'oklch(0.68 0.12 215)',
+  Other: 'oklch(0.65 0.14 195)',
 }
 
-const fallbackColor = 'var(--chart-5)'
+const fallbackColor = 'oklch(0.65 0.14 195)'
 
-const EXPENSE_CATEGORIES = [
-  { value: 'Food', label: 'Food' },
-  { value: 'Transport', label: 'Transport' },
-  { value: 'Accommodation', label: 'Accommodation' },
-  { value: 'Shopping', label: 'Shopping' },
-  { value: 'Entertainment', label: 'Entertainment' },
-  { value: 'Other', label: 'Other' },
-]
-
-const categoryPlaceholders: Record<string, { title: string; description: string }> = {
-  Food: { title: 'e.g. Grocery store', description: 'e.g. Chocolate, fruits, water' },
-  Transport: { title: 'e.g. Uber ride', description: 'e.g. Airport to hotel' },
-  Accommodation: { title: 'e.g. Hotel booking', description: 'e.g. 3 nights at downtown hotel' },
-  Shopping: { title: 'e.g. Souvenir shop', description: 'e.g. T-shirts, magnets' },
-  Entertainment: { title: 'e.g. Museum tickets', description: 'e.g. Entry for 4 people' },
-  Other: { title: 'e.g. Travel insurance', description: 'e.g. Coverage for the trip' },
+const CURRENCY_LOCALE_MAP: Record<string, string> = {
+  BRL: 'pt-BR',
+  USD: 'en-US',
+  EUR: 'en-US',
 }
-
-const defaultPlaceholder = { title: 'e.g. Grocery store', description: 'e.g. Chocolate, fruits, water' }
-
-const CURRENCIES = [
-  { value: 'BRL', label: 'BRL' },
-  { value: 'USD', label: 'USD' },
-  { value: 'EUR', label: 'EUR' },
-]
 
 const formatCurrency = (amount: number, currency: string) => {
-  return new Intl.NumberFormat(undefined, {
+  const locale = CURRENCY_LOCALE_MAP[currency] ?? 'en-US'
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
   }).format(amount)
 }
 
 export const ExpensesPageView = (props: ReturnType<typeof useExpensesPageModel>) => {
-  if (props.isAddingExpense) {
-    return <ExpenseFormView {...props} />
-  }
-
   return <ExpensesListView {...props} />
 }
 
@@ -143,7 +106,7 @@ const ExpensesListView = ({
       {expenses.length === 0 && filter === 'all' ? (
         <main className="flex-1 w-full p-4 flex flex-col items-center justify-center gap-5">
           <div className="size-[220px] flex items-center justify-center bg-muted rounded-full">
-            <ReceiptTextIcon className="size-[110px] text-muted-foreground stroke-1 shrink-0" />
+            <BanknoteArrowDownIcon className="size-27.5 text-muted-foreground stroke-1 shrink-0" />
           </div>
 
           <p className="text-base text-muted-foreground text-center">{t('No expenses registered yet')}</p>
@@ -155,11 +118,11 @@ const ExpensesListView = ({
         </main>
       ) : (
         <main className="flex-1 w-full flex flex-col overflow-y-hidden">
-          <section className="w-full p-4 flex flex-col gap-4">
-            <ExpensesDonutChart categoryTotals={categoryTotals} totalAmount={totalAmount} currency={currency} />
-          </section>
-
           <section className="flex-1 w-full px-4 flex flex-col gap-3 overflow-y-auto">
+            <div className="pt-4">
+              <ExpensesDonutChart categoryTotals={categoryTotals} totalAmount={totalAmount} currency={currency} />
+            </div>
+
             <div className="flex items-center gap-2">
               <Button
                 variant={filter === 'all' ? 'default' : 'outline'}
@@ -218,212 +181,46 @@ const ExpensesListView = ({
         }}
       />
 
-      <Dialog open={expenseToDelete !== null} onOpenChange={open => !open && setExpenseToDelete(null)}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>{t('Delete expense')}</DialogTitle>
-            <DialogDescription>
-              {t('Are you sure you want to delete this expense? This action cannot be undone.')}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setExpenseToDelete(null)} disabled={isDeletingExpense}>
-              {t('Cancel')}
-            </Button>
-            <Button variant="destructive" onClick={handleDeleteExpense} disabled={isDeletingExpense}>
-              {t('Delete')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DeleteExpenseDialog
+        open={expenseToDelete !== null}
+        onClose={() => setExpenseToDelete(null)}
+        onConfirm={handleDeleteExpense}
+        isDeleting={isDeletingExpense}
+      />
     </div>
   )
 }
 
-const ExpenseFormView = ({
-  closeAddExpense,
-  register,
-  control,
-  errors,
-  handleSubmitExpense,
-  isCreatingExpense,
-  isUpdatingExpense,
-  editingExpenseId,
-  participants,
-  selectedParticipantIds,
-  toggleParticipant,
-}: ReturnType<typeof useExpensesPageModel>) => {
+const DeleteExpenseDialog = ({
+  open,
+  onClose,
+  onConfirm,
+  isDeleting,
+}: {
+  open: boolean
+  onClose: () => void
+  onConfirm: () => void
+  isDeleting: boolean
+}) => {
   const { t } = useTranslation()
 
-  const titleId = useId()
-  const descriptionId = useId()
-  const amountId = useId()
-
-  const selectedCategory = useWatch({ control, name: 'category' })
-  const placeholders = categoryPlaceholders[selectedCategory] ?? defaultPlaceholder
-
   return (
-    <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center border-b border-border">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={closeAddExpense}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t(editingExpenseId ? 'Edit Expense' : 'Add Expense')}</h1>
-        </div>
-      </header>
-
-      <form className="flex-1 w-full flex flex-col overflow-y-hidden" onSubmit={handleSubmitExpense}>
-        <main className="flex-1 w-full p-4 flex flex-col gap-1 overflow-y-auto">
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor={titleId}>{t('Title')}</FieldLabel>
-              <Input id={titleId} placeholder={t(placeholders.title)} {...register('title')} />
-              <FieldError>{t(errors.title?.message ?? '')}</FieldError>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor={descriptionId}>{t('Description')}</FieldLabel>
-              <Input id={descriptionId} placeholder={t(placeholders.description)} {...register('description')} />
-              <FieldError>{t(errors.description?.message ?? '')}</FieldError>
-            </Field>
-
-            <Field>
-              <FieldLabel>{t('Category')}</FieldLabel>
-              <Controller
-                control={control}
-                name="category"
-                render={({ field: { onChange, value } }) => (
-                  <Select value={value} onValueChange={onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder={t('Select a category')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EXPENSE_CATEGORIES.map(cat => (
-                        <SelectItem key={cat.value} value={cat.value}>
-                          {t(cat.label)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              <FieldError>{t(errors.category?.message ?? '')}</FieldError>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor={amountId}>{t('Amount')}</FieldLabel>
-              <Controller
-                control={control}
-                name="totalAmount"
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <Input
-                    id={amountId}
-                    ref={ref}
-                    inputMode="decimal"
-                    placeholder="150,00"
-                    value={value ?? ''}
-                    onChange={e => {
-                      const raw = e.target.value.replace(/[^0-9.,]/g, '').replace(/^0+(?=\d)/, '')
-                      onChange(raw)
-                    }}
-                    onBlur={() => {
-                      onBlur()
-                      const num = Number(String(value).replace(',', '.'))
-                      if (!Number.isNaN(num) && num > 0) {
-                        onChange(num.toFixed(2).replace('.', ','))
-                      }
-                    }}
-                  />
-                )}
-              />
-              <FieldError>{t(errors.totalAmount?.message ?? '')}</FieldError>
-            </Field>
-
-            <Field>
-              <FieldLabel>{t('Currency')}</FieldLabel>
-              <Controller
-                control={control}
-                name="currency"
-                render={({ field: { onChange, value } }) => (
-                  <Select value={value} onValueChange={onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CURRENCIES.map(cur => (
-                        <SelectItem key={cur.value} value={cur.value}>
-                          {cur.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel>{t('Participants')}</FieldLabel>
-
-              <div className="flex flex-col gap-1">
-                {participants.map(participant => (
-                  <ParticipantToggle
-                    key={participant.userId}
-                    participant={participant}
-                    isSelected={selectedParticipantIds.includes(participant.userId)}
-                    onToggle={() => toggleParticipant(participant.userId)}
-                  />
-                ))}
-              </div>
-
-              <FieldError>{t(errors.participantIds?.message ?? '')}</FieldError>
-            </Field>
-          </FieldGroup>
-        </main>
-
-        <section className="w-full p-4">
-          <Button type="submit" className="w-full" disabled={isCreatingExpense || isUpdatingExpense}>
-            {t(editingExpenseId ? 'Save' : 'Add')}
+    <Dialog open={open} onOpenChange={open => !open && onClose()}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{t('Delete expense')}</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm">{t('Are you sure you want to delete this expense? This action cannot be undone.')}</p>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
+            {t('Cancel')}
           </Button>
-        </section>
-      </form>
-    </div>
-  )
-}
-
-const ParticipantToggle = ({
-  participant,
-  isSelected,
-  onToggle,
-}: {
-  participant: ParticipantSummary
-  isSelected: boolean
-  onToggle: () => void
-}) => {
-  return (
-    <button
-      type="button"
-      className="w-full p-2 flex items-center gap-3 rounded-lg hover:bg-secondary/50 transition-colors"
-      onClick={onToggle}
-    >
-      <div
-        className={`size-5 rounded-sm border-2 flex items-center justify-center shrink-0 transition-colors ${
-          isSelected ? 'bg-primary border-primary' : 'border-muted-foreground'
-        }`}
-      >
-        {isSelected && <CheckIcon className="size-3.5 text-primary-foreground" />}
-      </div>
-
-      <Avatar className="size-8 text-xs">
-        <AvatarImage src={resolveMediaUrl(participant.avatar.url)} alt={participant.name} />
-        <AvatarFallback style={{ backgroundColor: participant.avatar.color }}>
-          {participant.avatar.initials}
-        </AvatarFallback>
-      </Avatar>
-
-      <span className="text-sm">{participant.name}</span>
-    </button>
+          <Button variant="destructive" onClick={onConfirm} disabled={isDeleting}>
+            {t('Delete')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -440,17 +237,16 @@ const ExpensesDonutChart = ({
 
   const { chartData, chartConfig } = useMemo(() => {
     const entries = Object.entries(categoryTotals)
-    let colorIndex = 0
 
     const data = entries.map(([category, amount]) => ({
       category,
       amount,
-      fill: categoryColors[category] ?? `var(--chart-${(colorIndex++ % 5) + 1})`,
+      fill: categoryColors[category] ?? fallbackColor,
     }))
 
     const config: ChartConfig = entries.reduce<ChartConfig>((acc, [category]) => {
       acc[category] = {
-        label: categoryLabels[category] ?? category,
+        label: CATEGORY_ICONS[category]?.label ?? category,
         color: categoryColors[category] ?? fallbackColor,
       }
       return acc
@@ -463,24 +259,32 @@ const ExpensesDonutChart = ({
     <div className="w-full bg-card rounded-lg p-4">
       <span className="text-sm text-muted-foreground">{t('Total trip expense')}</span>
 
-      <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-50">
+      <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-50 w-full">
         <PieChart>
           <Pie
             data={chartData}
             dataKey="amount"
             nameKey="category"
-            innerRadius={60}
+            innerRadius={70}
             outerRadius={80}
             strokeWidth={2}
             stroke="var(--background)"
+            cornerRadius={8}
           >
             <Label
               content={({ viewBox }) => {
                 if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                  const formatted = formatCurrency(totalAmount, currency)
+                  const fontSize = Math.min(18, Math.floor(182 / formatted.length))
                   return (
                     <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                      <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) - 8} className="fill-foreground text-lg font-bold">
-                        {formatCurrency(totalAmount, currency)}
+                      <tspan
+                        x={viewBox.cx}
+                        y={(viewBox.cy ?? 0) - 8}
+                        className="fill-foreground font-bold"
+                        fontSize={fontSize}
+                      >
+                        {formatted}
                       </tspan>
                       <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-muted-foreground text-xs">
                         {t('Total')}
@@ -501,7 +305,7 @@ const ExpensesDonutChart = ({
               className="size-2.5 rounded-full"
               style={{ backgroundColor: categoryColors[category] ?? fallbackColor }}
             />
-            <span className="text-xs text-muted-foreground">{t(categoryLabels[category] ?? category)}</span>
+            <span className="text-xs text-muted-foreground">{t(CATEGORY_ICONS[category]?.label ?? category)}</span>
           </div>
         ))}
       </div>
@@ -510,7 +314,7 @@ const ExpensesDonutChart = ({
 }
 
 const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: () => void }) => {
-  const Icon = categoryIcons[expense.category] ?? CircleDollarSignIcon
+  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
   const { formatDate } = useFormatDate()
 
   return (
@@ -559,22 +363,22 @@ const ExpenseDetailDialog = ({
     return null
   }
 
-  const Icon = categoryIcons[expense.category] ?? CircleDollarSignIcon
+  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
   const payer = participants.find(p => p.userId === expense.paidByUserId)
 
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <div className="flex flex-col items-center gap-4">
-            <DialogTitle>{expense.title}</DialogTitle>
+      <DialogContent className="overflow-hidden">
+        <DialogHeader className="overflow-hidden">
+          <div className="flex flex-col items-center gap-4 w-full overflow-hidden">
+            <DialogTitle className="truncate max-w-full text-center px-6">{expense.title}</DialogTitle>
             <div className="p-2.5 bg-secondary rounded-full shrink-0">
               <Icon className="size-5 text-primary" />
             </div>
-            <DialogDescription>
-              {t(categoryLabels[expense.category] ?? expense.category)} &middot;{' '}
+            <p className="text-sm text-muted-foreground">
+              {t(CATEGORY_ICONS[expense.category]?.label ?? expense.category)} &middot;{' '}
               {formatDate(new Date(expense.createdAt), 'dd/MM/yyyy, HH:mm')}
-            </DialogDescription>
+            </p>
           </div>
         </DialogHeader>
 
@@ -587,24 +391,26 @@ const ExpenseDetailDialog = ({
           </div>
 
           {expense.description && (
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">{t('Description')}</span>
-              <span className="text-sm">{expense.description}</span>
+            <div className="flex items-start gap-4">
+              <span className="text-sm text-muted-foreground shrink-0">{t('Description')}</span>
+              <div className="flex-1 min-w-0 overflow-hidden text-right">
+                <p className="text-sm break-all line-clamp-3">{expense.description}</p>
+              </div>
             </div>
           )}
 
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">{t('Paid by')}</span>
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm text-muted-foreground shrink-0">{t('Paid by')}</span>
+            <div className="flex items-center gap-2 min-w-0">
               {payer && (
-                <Avatar className="size-5 text-[10px]">
+                <Avatar className="size-5 text-[10px] shrink-0">
                   <AvatarImage src={resolveMediaUrl(payer.avatar.url)} alt={payer.name} />
                   <AvatarFallback style={{ backgroundColor: payer.avatar.color }}>
                     {payer.avatar.initials}
                   </AvatarFallback>
                 </Avatar>
               )}
-              <span className="text-sm">{payer?.name ?? '-'}</span>
+              <span className="text-sm truncate">{payer?.name ?? '-'}</span>
             </div>
           </div>
         </div>
@@ -616,17 +422,17 @@ const ExpenseDetailDialog = ({
           {expense.assignments.map(assignment => {
             const participant = participants.find(p => p.userId === assignment.userId)
             return (
-              <div key={assignment.userId} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+              <div key={assignment.userId} className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2 min-w-0">
                   {participant && (
-                    <Avatar className="size-6 text-[10px]">
+                    <Avatar className="size-6 text-[10px] shrink-0">
                       <AvatarImage src={resolveMediaUrl(participant.avatar.url)} alt={participant.name} />
                       <AvatarFallback style={{ backgroundColor: participant.avatar.color }}>
                         {participant.avatar.initials}
                       </AvatarFallback>
                     </Avatar>
                   )}
-                  <span className="text-sm">{participant?.name ?? '-'}</span>
+                  <span className="text-sm truncate">{participant?.name ?? '-'}</span>
                 </div>
                 <span className="text-sm text-muted-foreground">
                   {formatCurrency(assignment.owedAmount, expense.currency)}

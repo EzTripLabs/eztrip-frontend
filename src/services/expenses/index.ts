@@ -9,7 +9,7 @@ export const getExpensesService: GetExpensesService = async ({ tripId }, signal)
   return data
 }
 
-type CreateExpenseRequest = {
+type AddExpenseRequest = {
   tripId: string
   title: string
   description: string
@@ -19,9 +19,9 @@ type CreateExpenseRequest = {
   participantIds: string[]
 }
 
-export type CreateExpenseService = (body: CreateExpenseRequest) => Promise<void>
+export type AddExpenseService = (body: AddExpenseRequest) => Promise<void>
 
-export const createExpenseService: CreateExpenseService = async ({ tripId, ...body }) => {
+export const addExpenseService: AddExpenseService = async ({ tripId, ...body }) => {
   await eztripApi.post(`/trips/${tripId}/expenses`, body)
 }
 

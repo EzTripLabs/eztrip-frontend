@@ -179,6 +179,7 @@ export const translationPtBr: TranslationContract = {
   'Title is required': 'Título é obrigatório',
   'Category is required': 'Categoria é obrigatória',
   'Amount must be greater than 0': 'O valor deve ser maior que 0',
+  'Amount must be at most 1,000,000': 'O valor deve ser no máximo 1.000.000',
   'Select at least one participant': 'Selecione pelo menos um participante',
   'e.g. Uber ride': 'ex: Corrida de Uber',
   'e.g. Airport to hotel': 'ex: Aeroporto até o hotel',

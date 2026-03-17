@@ -4,6 +4,7 @@ import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
 import { CreateTripPage } from './pages/create-trip/page'
 import { RouteErrorPage } from './pages/error/page'
+import { ExpenseFormPage } from './pages/expenses/expense-form/page'
 import { ExpensesPage } from './pages/expenses/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
@@ -173,10 +174,30 @@ const expensesRoute = createRoute({
   component: () => <ExpensesPage />,
 })
 
+const addExpenseRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/expenses/add',
+  component: () => <ExpenseFormPage />,
+})
+
+const editExpenseRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/expenses/$expenseId/edit',
+  component: () => <ExpenseFormPage />,
+})
+
 const routeTree = rootRoute.addChildren([
   publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
   privateRoute.addChildren([
-    tripsRoute.addChildren([tripsIndexRoute, createTripRoute, tripRoute, participantsRoute, expensesRoute]),
+    tripsRoute.addChildren([
+      tripsIndexRoute,
+      createTripRoute,
+      tripRoute,
+      participantsRoute,
+      expensesRoute,
+      addExpenseRoute,
+      editExpenseRoute,
+    ]),
   ]),
 ])
 
