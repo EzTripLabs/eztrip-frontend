@@ -3,6 +3,7 @@ import {
   BusIcon,
   CheckIcon,
   CircleDollarSignIcon,
+  CirclePlusIcon,
   HomeIcon,
   ShoppingBagIcon,
   TicketIcon,
@@ -20,7 +21,11 @@ import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useExpenseFormPageModel } from './page-model'
 
-const EXPENSE_CATEGORIES: { value: string; label: string; icon: React.ElementType }[] = [
+const EXPENSE_CATEGORIES: {
+  value: string
+  label: string
+  icon: React.ElementType
+}[] = [
   { value: 'Food', label: 'Food', icon: UtensilsIcon },
   { value: 'Transport', label: 'Transport', icon: BusIcon },
   { value: 'Accommodation', label: 'Accommodation', icon: HomeIcon },
@@ -30,15 +35,33 @@ const EXPENSE_CATEGORIES: { value: string; label: string; icon: React.ElementTyp
 ]
 
 const categoryPlaceholders: Record<string, { title: string; description: string }> = {
-  Food: { title: 'e.g. Grocery store', description: 'e.g. Chocolate, fruits, water' },
+  Food: {
+    title: 'e.g. Grocery store',
+    description: 'e.g. Chocolate, fruits, water',
+  },
   Transport: { title: 'e.g. Uber ride', description: 'e.g. Airport to hotel' },
-  Accommodation: { title: 'e.g. Hotel booking', description: 'e.g. 3 nights at downtown hotel' },
-  Shopping: { title: 'e.g. Souvenir shop', description: 'e.g. T-shirts, magnets' },
-  Entertainment: { title: 'e.g. Museum tickets', description: 'e.g. Entry for 4 people' },
-  Other: { title: 'e.g. Travel insurance', description: 'e.g. Coverage for the trip' },
+  Accommodation: {
+    title: 'e.g. Hotel booking',
+    description: 'e.g. 3 nights at downtown hotel',
+  },
+  Shopping: {
+    title: 'e.g. Souvenir shop',
+    description: 'e.g. T-shirts, magnets',
+  },
+  Entertainment: {
+    title: 'e.g. Museum tickets',
+    description: 'e.g. Entry for 4 people',
+  },
+  Other: {
+    title: 'e.g. Travel insurance',
+    description: 'e.g. Coverage for the trip',
+  },
 }
 
-const defaultPlaceholder = { title: 'e.g. Grocery store', description: 'e.g. Chocolate, fruits, water' }
+const defaultPlaceholder = {
+  title: 'e.g. Grocery store',
+  description: 'e.g. Chocolate, fruits, water',
+}
 
 const CURRENCIES = [
   { value: 'BRL', label: 'BRL' },
@@ -327,7 +350,8 @@ export const ExpenseFormPageView = ({
 
         <section className="w-full p-4">
           <Button type="submit" className="w-full" disabled={isAddingExpense || isUpdatingExpense}>
-            {t(isEditMode ? 'Save' : 'Add')}
+            {!isEditMode && <CirclePlusIcon className="size-4" />}
+            {t(isEditMode ? 'Save' : 'Add expense')}
           </Button>
         </section>
       </form>

@@ -3,9 +3,9 @@ import {
   BanknoteArrowDownIcon,
   BusIcon,
   CircleDollarSignIcon,
+  CirclePlusIcon,
   HomeIcon,
   PencilIcon,
-  PlusIcon,
   ShoppingBagIcon,
   TicketIcon,
   Trash2Icon,
@@ -105,14 +105,14 @@ const ExpensesListView = ({
 
       {expenses.length === 0 && filter === 'all' ? (
         <main className="flex-1 w-full p-4 flex flex-col items-center justify-center gap-5">
-          <div className="size-[220px] flex items-center justify-center bg-muted rounded-full">
+          <div className="size-55 flex items-center justify-center bg-muted rounded-full">
             <BanknoteArrowDownIcon className="size-27.5 text-muted-foreground stroke-1 shrink-0" />
           </div>
 
           <p className="text-base text-muted-foreground text-center">{t('No expenses registered yet')}</p>
 
           <Button type="button" className="w-75" onClick={openAddExpense}>
-            <PlusIcon className="size-5" />
+            <CirclePlusIcon className="size-4" />
             {t('Add expense')}
           </Button>
         </main>
@@ -156,7 +156,7 @@ const ExpensesListView = ({
 
           <section className="w-full p-4">
             <Button type="button" className="w-full" onClick={openAddExpense}>
-              <PlusIcon className="size-5" />
+              <CirclePlusIcon className="size-4" />
               {t('Add expense')}
             </Button>
           </section>
@@ -257,59 +257,62 @@ const ExpensesDonutChart = ({
 
   return (
     <div className="w-full bg-card rounded-lg p-4">
-      <span className="text-sm text-muted-foreground">{t('Total trip expense')}</span>
+      <span className="block text-sm text-muted-foreground text-center">{t('Total trip expense')}</span>
+      <div className="border-b border-border mt-3" />
 
-      <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-50 w-full">
-        <PieChart>
-          <Pie
-            data={chartData}
-            dataKey="amount"
-            nameKey="category"
-            innerRadius={70}
-            outerRadius={80}
-            strokeWidth={2}
-            stroke="var(--background)"
-            cornerRadius={8}
-          >
-            <Label
-              content={({ viewBox }) => {
-                if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-                  const formatted = formatCurrency(totalAmount, currency)
-                  const fontSize = Math.min(18, Math.floor(182 / formatted.length))
-                  return (
-                    <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                      <tspan
-                        x={viewBox.cx}
-                        y={(viewBox.cy ?? 0) - 8}
-                        className="fill-foreground font-bold"
-                        fontSize={fontSize}
-                      >
-                        {formatted}
-                      </tspan>
-                      <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-muted-foreground text-xs">
-                        {t('Total')}
-                      </tspan>
-                    </text>
-                  )
-                }
-              }}
-            />
-          </Pie>
-        </PieChart>
-      </ChartContainer>
+      <div className="flex items-center">
+        <div className="flex flex-col items-center flex-1">
+          <ChartContainer config={chartConfig} className="aspect-square max-h-50 w-full">
+            <PieChart>
+              <Pie
+                data={chartData}
+                dataKey="amount"
+                nameKey="category"
+                innerRadius={70}
+                outerRadius={80}
+                strokeWidth={2}
+                stroke="var(--background)"
+                cornerRadius={8}
+              >
+                <Label
+                  content={({ viewBox }) => {
+                    if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                      const formatted = formatCurrency(totalAmount, currency)
+                      const fontSize = Math.min(18, Math.floor(182 / formatted.length))
+                      return (
+                        <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                          <tspan
+                            x={viewBox.cx}
+                            y={(viewBox.cy ?? 0) - 8}
+                            className="fill-foreground font-bold"
+                            fontSize={fontSize}
+                          >
+                            {formatted}
+                          </tspan>
+                          <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-muted-foreground text-xs">
+                            {t('Total')}
+                          </tspan>
+                        </text>
+                      )
+                    }
+                  }}
+                />
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+        </div>
 
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-        {Object.entries(categoryTotals).map(([category]) => (
-          <div key={category} className="flex items-center gap-1.5">
-            <div
-              className="size-2.5 rounded-full"
-              style={{
-                backgroundColor: categoryColors[category] ?? fallbackColor,
-              }}
-            />
-            <span className="text-xs text-muted-foreground">{t(CATEGORY_ICONS[category]?.label ?? category)}</span>
-          </div>
-        ))}
+        <div className="flex flex-col gap-2">
+          {Object.entries(categoryTotals).map(([category]) => (
+            <div key={category} className="flex items-center gap-1.5">
+              <div
+                className="size-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: categoryColors[category] ?? fallbackColor }}
+              />
+              <span className="text-xs text-muted-foreground">{t(CATEGORY_ICONS[category]?.label ?? category)}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
