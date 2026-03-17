@@ -8,8 +8,7 @@ import {
   TicketIcon,
   UtensilsIcon,
 } from 'lucide-react'
-import type React from 'react'
-import { useId } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -51,6 +50,119 @@ const CURRENCY_CONFIG: Record<string, { symbol: string; decimal: ',' | '.' }> = 
   BRL: { symbol: 'R$', decimal: ',' },
   USD: { symbol: 'US$', decimal: '.' },
   EUR: { symbol: '€', decimal: '.' },
+}
+
+const CENTS_PER_UNIT = 100
+const MAX_AMOUNT_IN_CENTS = 100_000_000 // R$ 1.000.000,00
+
+const decimalStringToCents = (decimalString: string | undefined): string => {
+  if (!decimalString) {
+    return ''
+  }
+  const amount = Number.parseFloat(decimalString)
+  if (Number.isNaN(amount) || amount === 0) {
+    return ''
+  }
+  return Math.round(amount * CENTS_PER_UNIT).toString()
+}
+
+const centsToDecimalString = (centsDigits: string): string =>
+  (Number.parseInt(centsDigits, 10) / CENTS_PER_UNIT).toFixed(2)
+
+const formatCentsAsDisplay = (centsDigits: string, symbol: string, decimal: string): string => {
+  if (!centsDigits) {
+    return ''
+  }
+  const paddedDigits = centsDigits.padStart(3, '0')
+  const wholePart = Number.parseInt(paddedDigits.slice(0, -2), 10)
+  const fractionalPart = paddedDigits.slice(-2)
+  const locale = decimal === ',' ? 'pt-BR' : 'en-US'
+  const formattedWhole = wholePart.toLocaleString(locale)
+  return `${symbol} ${formattedWhole}${decimal}${fractionalPart}`
+}
+
+const CurrencyInput = ({
+  id,
+  inputRef,
+  value,
+  symbol,
+  decimal,
+  onChange,
+  onBlur,
+}: {
+  id: string
+  inputRef: React.Ref<HTMLInputElement>
+  value: string | undefined
+  symbol: string
+  decimal: string
+  onChange: (val: string) => void
+  onBlur: () => void
+}) => {
+  const [centsDigits, setCentsDigits] = useState(() => decimalStringToCents(value))
+  const skipExternalSyncRef = useRef(false)
+
+  useEffect(() => {
+    if (skipExternalSyncRef.current) {
+      skipExternalSyncRef.current = false
+      return
+    }
+    setCentsDigits(decimalStringToCents(value))
+  }, [value])
+
+  const displayValue = formatCentsAsDisplay(centsDigits, symbol, decimal)
+
+  const appendDigit = (digit: string) => {
+    const updatedDigits = (centsDigits + digit).replace(/^0+/, '') || digit
+    const exceedsLimit = Number.parseInt(updatedDigits, 10) > MAX_AMOUNT_IN_CENTS
+    if (exceedsLimit) {
+      return
+    }
+    skipExternalSyncRef.current = true
+    setCentsDigits(updatedDigits)
+    onChange(centsToDecimalString(updatedDigits))
+  }
+
+  const removeLastDigit = () => {
+    const updatedDigits = centsDigits.slice(0, -1)
+    skipExternalSyncRef.current = true
+    setCentsDigits(updatedDigits)
+    onChange(updatedDigits ? centsToDecimalString(updatedDigits) : '')
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const isDigit = e.key >= '0' && e.key <= '9'
+    const isBackspace = e.key === 'Backspace'
+    if (isDigit) {
+      e.preventDefault()
+      appendDigit(e.key)
+    } else if (isBackspace) {
+      e.preventDefault()
+      removeLastDigit()
+    }
+  }
+
+  const handleBeforeInput = (e: React.FormEvent<HTMLInputElement>) => {
+    const char = (e.nativeEvent as InputEvent).data
+    const isDigit = char && /^[0-9]$/.test(char)
+    if (isDigit) {
+      e.preventDefault()
+      appendDigit(char)
+    }
+  }
+
+  return (
+    <Input
+      id={id}
+      ref={inputRef}
+      inputMode="numeric"
+      placeholder={`${symbol} 0${decimal}00`}
+      value={displayValue}
+      onChange={() => {}}
+      onKeyDown={handleKeyDown}
+      onBeforeInput={handleBeforeInput}
+      onBlur={onBlur}
+    />
+  )
 }
 
 export const ExpenseFormPageView = ({
@@ -150,77 +262,49 @@ export const ExpenseFormPageView = ({
               <FieldError>{t(errors.category?.message ?? '')}</FieldError>
             </Field>
 
-            <Field>
-              <FieldLabel htmlFor={amountId}>{t('Amount')}</FieldLabel>
-              <Controller
-                control={control}
-                name="totalAmount"
-                render={({ field: { onChange, onBlur, value, ref } }) => {
-                  const displayValue = value ? `${symbol} ${String(value).replace('.', decimal)}` : ''
+            <div className="flex gap-3">
+              <Field className="w-1/3">
+                <FieldLabel>{t('Currency')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="currency"
+                  render={({ field: { onChange, value } }) => (
+                    <Select value={value} onValueChange={onChange}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CURRENCIES.map(cur => (
+                          <SelectItem key={cur.value} value={cur.value}>
+                            {cur.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
 
-                  return (
-                    <Input
+              <Field className="w-2/3">
+                <FieldLabel htmlFor={amountId}>{t('Amount')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="totalAmount"
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <CurrencyInput
                       id={amountId}
-                      ref={ref}
-                      inputMode="decimal"
-                      placeholder={`${symbol} 150${decimal}00`}
-                      value={displayValue}
-                      onChange={e => {
-                        let raw = e.target.value.replace(symbol, '').trim()
-                        if (decimal === ',') {
-                          raw = raw.replace(/[^0-9,]/g, '')
-                          const parts = raw.split(',')
-                          if (parts.length > 2) {
-                            raw = `${parts[0]},${parts[1]}`
-                          }
-                          raw = raw.replace(',', '.')
-                        } else {
-                          raw = raw.replace(/[^0-9.]/g, '')
-                          const parts = raw.split('.')
-                          if (parts.length > 2) {
-                            raw = `${parts[0]}.${parts[1]}`
-                          }
-                        }
-                        raw = raw.replace(/^0+(?=\d)/, '')
-                        if (Number(raw) <= 1000000) {
-                          onChange(raw)
-                        }
-                      }}
-                      onBlur={() => {
-                        onBlur()
-                        const num = Number(String(value ?? '').replace(',', '.'))
-                        if (!Number.isNaN(num) && num > 0) {
-                          onChange(num.toFixed(2))
-                        }
-                      }}
+                      inputRef={ref}
+                      value={value}
+                      symbol={symbol}
+                      decimal={decimal}
+                      onChange={onChange}
+                      onBlur={onBlur}
                     />
-                  )
-                }}
-              />
-              <FieldError>{t(errors.totalAmount?.message ?? '')}</FieldError>
-            </Field>
-
-            <Field>
-              <FieldLabel>{t('Currency')}</FieldLabel>
-              <Controller
-                control={control}
-                name="currency"
-                render={({ field: { onChange, value } }) => (
-                  <Select value={value} onValueChange={onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CURRENCIES.map(cur => (
-                        <SelectItem key={cur.value} value={cur.value}>
-                          {cur.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </Field>
+                  )}
+                />
+                <FieldError>{t(errors.totalAmount?.message ?? '')}</FieldError>
+              </Field>
+            </div>
 
             <Field>
               <FieldLabel>{t('Participants')}</FieldLabel>

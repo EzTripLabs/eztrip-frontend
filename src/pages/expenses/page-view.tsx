@@ -38,15 +38,15 @@ const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }>
 }
 
 const categoryColors: Record<string, string> = {
-  Food: 'oklch(0.60 0.20 295)',
-  Transport: 'oklch(0.62 0.18 275)',
-  Accommodation: 'oklch(0.64 0.16 255)',
-  Shopping: 'oklch(0.66 0.14 235)',
-  Entertainment: 'oklch(0.68 0.12 215)',
-  Other: 'oklch(0.65 0.14 195)',
+  Food: 'oklch(0.72 0.18 140)',
+  Transport: 'oklch(0.65 0.22 265)',
+  Accommodation: 'oklch(0.68 0.20 50)',
+  Shopping: 'oklch(0.62 0.22 10)',
+  Entertainment: 'oklch(0.70 0.20 310)',
+  Other: 'oklch(0.66 0.18 200)',
 }
 
-const fallbackColor = 'oklch(0.65 0.14 195)'
+const fallbackColor = 'oklch(0.66 0.18 200)'
 
 const CURRENCY_LOCALE_MAP: Record<string, string> = {
   BRL: 'pt-BR',
@@ -303,7 +303,9 @@ const ExpensesDonutChart = ({
           <div key={category} className="flex items-center gap-1.5">
             <div
               className="size-2.5 rounded-full"
-              style={{ backgroundColor: categoryColors[category] ?? fallbackColor }}
+              style={{
+                backgroundColor: categoryColors[category] ?? fallbackColor,
+              }}
             />
             <span className="text-xs text-muted-foreground">{t(CATEGORY_ICONS[category]?.label ?? category)}</span>
           </div>
