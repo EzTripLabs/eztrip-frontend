@@ -58,7 +58,6 @@ const patchOperationSchema = z.discriminatedUnion('type', [
 ])
 
 const patchRequestSchema = z.object({
-  tripId: z.uuidv7(),
   baseVersion: z.number().int().nonnegative().optional(),
   operations: z.array(patchOperationSchema).min(1),
 })
