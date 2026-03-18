@@ -58,7 +58,7 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
       data-testid={`packing-category-${categoryTestId}`}
     >
       <div className="sticky -top-1 w-full p-4 pb-3 flex items-center gap-2 bg-card rounded-2xl">
-        <CategoryIcon className="size-5" />
+        <CategoryIcon className="size-5 shrink-0" />
 
         <h2 className="text-base font-medium truncate" data-testid={`packing-category-title-${categoryTestId}`}>
           {category.templateKey ? t(category.name) : category.name}
