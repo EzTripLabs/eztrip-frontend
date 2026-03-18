@@ -1,7 +1,6 @@
 ﻿import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
 import {
-  BoxIcon,
   CoffeeIcon,
   HeartHandshakeIcon,
   HeartPlusIcon,
@@ -62,12 +61,6 @@ export const categoryTemplates: CategoryTemplate[] = [
     name: 'Health & Safety',
     defaultItemKeys: ['First aid kit', 'Masks'],
     icon: HeartPlusIcon,
-  },
-  {
-    templateKey: 'others',
-    name: 'Others',
-    defaultItemKeys: ['Umbrella', 'Travel pillow'],
-    icon: BoxIcon,
   },
 ]
 

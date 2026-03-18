@@ -82,6 +82,7 @@ export function PackingCategoryPickerDrawer({
             </div>
 
             <Input
+              maxLength={100}
               value={customCategoryName}
               placeholder={t('Category name')}
               onChange={e => setCustomCategoryName(e.currentTarget.value)}

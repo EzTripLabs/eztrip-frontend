@@ -38,6 +38,7 @@ export const PackingItem = memo(
           placeholder={t('Add item...')}
           aria-checked={checked}
           rows={1}
+          maxLength={255}
           className="h-full max-h-15 field-sizing-content w-full text-sm aria-checked:line-through aria-checked:text-muted-foreground resize-none outline-0"
           value={title}
           onBlur={() => onBlur(itemId)}
