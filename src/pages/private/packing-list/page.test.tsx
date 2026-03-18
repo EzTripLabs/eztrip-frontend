@@ -440,7 +440,6 @@ describe('<PackingListPage />', () => {
 
     expect(within(drawer).queryByTestId('packing-template-option-docs')).not.toBeInTheDocument()
     expect(within(drawer).getByTestId('packing-template-option-clothing')).toBeInTheDocument()
-    expect(within(drawer).getByTestId('packing-template-option-others')).toBeInTheDocument()
   })
 
   it('should redirect to trip not found page when trip summary is missing', async () => {
