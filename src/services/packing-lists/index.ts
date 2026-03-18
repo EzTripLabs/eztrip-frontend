@@ -2,7 +2,9 @@ import { z } from 'zod'
 import type { PackingList } from '@/types/packing.types'
 import { eztripApi } from '../eztrip-api'
 
-export const getPackingListService = async (tripId: string, signal: AbortSignal): Promise<PackingList> => {
+export type GetPackingListService = (tripId: string, signal: AbortSignal) => Promise<PackingList>
+
+export const getPackingListService: GetPackingListService = async (tripId, signal) => {
   const { data } = await eztripApi.get(`/trips/${tripId}/packing-lists`, { signal })
 
   return data
@@ -56,26 +58,27 @@ const patchOperationSchema = z.discriminatedUnion('type', [
 ])
 
 const patchRequestSchema = z.object({
+  tripId: z.uuidv7(),
   baseVersion: z.number().int().nonnegative().optional(),
   operations: z.array(patchOperationSchema).min(1),
 })
 
-const patchResponseSchema = z.object({
-  appliedVersion: z.number().int().nonnegative(),
-  conflictHint: z.boolean().optional(),
-})
-
 export type PackingPatchOperation = z.infer<typeof patchOperationSchema>
-export type PatchPackingListServiceRequest = z.infer<typeof patchRequestSchema>
-export type PatchPackingListServiceResponse = z.infer<typeof patchResponseSchema>
 
-export const patchPackingListService = async ({
-  tripId,
-  body,
-}: {
+export type PatchPackingListServiceRequest = {
   tripId: string
-  body: PatchPackingListServiceRequest
-}): Promise<PatchPackingListServiceResponse> => {
+  baseVersion: number
+  operations: PackingPatchOperation[]
+}
+
+export type PatchPackingListServiceResponse = {
+  appliedVersion: number
+  conflictHint: boolean
+}
+
+export type PatchPackingListService = (body: PatchPackingListServiceRequest) => Promise<PatchPackingListServiceResponse>
+
+export const patchPackingListService: PatchPackingListService = async ({ tripId, ...body }) => {
   const parsedRequest = patchRequestSchema.parse(body)
 
   const { data } = await eztripApi.patch(`/trips/${tripId}/packing-lists`, parsedRequest)
