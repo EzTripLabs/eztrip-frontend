@@ -34,6 +34,7 @@ export const PackingItem = memo(
       <div className="w-full grid grid-cols-[1fr_20px_auto] items-center gap-3 p-3 border rounded-xl">
         <textarea
           ref={textareaRef}
+          data-testid={`packing-item-input-${itemId}`}
           placeholder={t('Add item...')}
           aria-checked={checked}
           rows={1}
@@ -49,6 +50,7 @@ export const PackingItem = memo(
         />
 
         <Checkbox
+          data-testid={`packing-item-checkbox-${itemId}`}
           aria-hidden={isEmptyItem}
           disabled={isEmptyItem}
           className="size-5 mt-1 aria-hidden:invisible"
@@ -62,6 +64,7 @@ export const PackingItem = memo(
           aria-label={t('Remove item')}
           className="flex items-center justify-center text-muted-foreground aria-hidden:invisible"
           onClick={() => onRemove(itemId)}
+          data-testid={`packing-remove-item-${itemId}`}
         >
           <XIcon className="size-5 shrink-0" />
         </button>

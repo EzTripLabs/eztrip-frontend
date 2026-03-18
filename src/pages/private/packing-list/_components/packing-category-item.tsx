@@ -31,6 +31,7 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
   onFirstEmptyFocused,
 }: PackingCategoryItemProps) {
   const { t } = useTranslation()
+  const categoryTestId = category.templateKey ?? categoryId
 
   const meaningfulItems = category.items.filter(item => item.title.trim())
 
@@ -52,13 +53,21 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
   const handleItemFocus = useCallback(() => onFirstEmptyFocused(categoryId), [onFirstEmptyFocused, categoryId])
 
   return (
-    <section className="relative w-full flex flex-col bg-card rounded-2xl shadow-sm">
+    <section
+      className="relative w-full flex flex-col bg-card rounded-2xl shadow-sm"
+      data-testid={`packing-category-${categoryTestId}`}
+    >
       <div className="sticky -top-1 w-full p-4 pb-3 flex items-center gap-2 bg-card rounded-2xl">
         <CategoryIcon className="size-5" />
 
-        <h2 className="text-base font-medium truncate">{category.templateKey ? t(category.name) : category.name}</h2>
+        <h2 className="text-base font-medium truncate" data-testid={`packing-category-title-${categoryTestId}`}>
+          {category.templateKey ? t(category.name) : category.name}
+        </h2>
 
-        <span className="mt-0.5 text-xs text-primary rounded-full shrink-0">
+        <span
+          className="mt-0.5 text-xs text-primary rounded-full shrink-0"
+          data-testid={`packing-category-progress-${categoryTestId}`}
+        >
           {checked}/{meaningfulItems.length}
         </span>
 
@@ -69,6 +78,7 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
           })}
           className="ml-auto flex items-center justify-center text-card-foreground"
           onClick={() => onRemoveCategory(categoryId)}
+          data-testid={`packing-remove-category-${categoryTestId}`}
         >
           <XIcon className="size-5 shrink-0" />
         </button>

@@ -38,7 +38,7 @@ export function PackingCategoryPickerDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="min-h-1/2 w-full px-4 pt-5 pb-6">
+      <DrawerContent className="min-h-1/2 w-full px-4 pt-5 pb-6" data-testid="packing-category-drawer">
         <DrawerHeader className="p-0 py-4 text-left">
           <DrawerTitle className="text-xl font-semibold">{t('Add category')}</DrawerTitle>
 
@@ -58,6 +58,7 @@ export function PackingCategoryPickerDrawer({
                   variant="outline"
                   className="w-full grid grid-cols-[20px_1fr] gap-2 overflow-hidden"
                   onClick={() => onAddPredefined(template.templateKey)}
+                  data-testid={`packing-template-option-${template.templateKey}`}
                 >
                   <ItemMedia>
                     <template.icon className="size-5 shrink-0" />
@@ -84,9 +85,15 @@ export function PackingCategoryPickerDrawer({
               value={customCategoryName}
               placeholder={t('Category name')}
               onChange={e => setCustomCategoryName(e.currentTarget.value)}
+              data-testid="packing-custom-category-input"
             />
 
-            <Button type="button" className="w-full" onClick={handleCreateCustomCategory}>
+            <Button
+              type="button"
+              className="w-full"
+              onClick={handleCreateCustomCategory}
+              data-testid="packing-create-custom-category-button"
+            >
               {t('Create custom category')}
             </Button>
           </div>

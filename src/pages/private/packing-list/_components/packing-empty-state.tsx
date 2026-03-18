@@ -11,7 +11,10 @@ export function PackingEmptyState({ onCreateFirstCategoryClick, onApplyTemplateC
   const { t } = useTranslation()
 
   return (
-    <section className="h-full min-h-70 w-full flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-card p-6">
+    <section
+      className="h-full min-h-70 w-full flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-card p-6"
+      data-testid="packing-empty-state"
+    >
       <div className="size-16 rounded-full bg-secondary flex items-center justify-center">
         <BackpackIcon className="size-8 text-primary" />
       </div>
@@ -24,12 +27,23 @@ export function PackingEmptyState({ onCreateFirstCategoryClick, onApplyTemplateC
         </p>
       </div>
 
-      <Button type="button" className="w-full max-w-65" onClick={onCreateFirstCategoryClick}>
+      <Button
+        type="button"
+        className="w-full max-w-65"
+        onClick={onCreateFirstCategoryClick}
+        data-testid="packing-create-first-category-button"
+      >
         <SparklesIcon className="size-5" />
         {t('Create first category')}
       </Button>
 
-      <Button type="button" variant="outline" className="w-full max-w-65" onClick={onApplyTemplateClick}>
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full max-w-65"
+        onClick={onApplyTemplateClick}
+        data-testid="packing-apply-template-button"
+      >
         <PlusIcon className="size-5" />
         {t('Use starter template')}
       </Button>
