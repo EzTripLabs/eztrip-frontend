@@ -31,8 +31,9 @@ const formatDateDisplay = (isoDate: string) => {
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
-const formatTime = (time: string) => {
-  return time.slice(0, 5)
+const formatTimeFromDate = (isoDate: string) => {
+  if (!isoDate.includes('T')) return ''
+  return isoDate.split('T')[1].slice(0, 5)
 }
 
 export const RoadmapPageView = ({
@@ -58,7 +59,7 @@ export const RoadmapPageView = ({
     return <RoadmapPageLoading navigate={navigate} />
   }
 
-  const hasRoadmap = roadmap && roadmap.items.length > 0
+  const hasRoadmap = roadmap && roadmap.items && roadmap.items.length > 0
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -114,7 +115,7 @@ const RoadmapEmpty = ({
   const { t } = useTranslation()
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-8 py-12">
+    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6 py-8">
       <div className="flex flex-col items-center gap-3">
         <div className="p-5 bg-secondary rounded-full">
           <MapIcon className="size-14 text-primary stroke-1" />
@@ -122,7 +123,7 @@ const RoadmapEmpty = ({
 
         <h2 className="text-lg font-semibold text-center">{t('No roadmap yet')}</h2>
 
-        <p className="text-sm text-muted-foreground text-center">
+        <p className="text-sm text-muted-foreground text-center max-w-xs">
           {t('Generate a roadmap with AI or add places manually to start planning your trip.')}
         </p>
       </div>
@@ -179,8 +180,8 @@ const ItemFormDrawer = ({
           <DrawerTitle>{isEditing ? t('Edit place') : t('Add place')}</DrawerTitle>
         </DrawerHeader>
 
-        <form onSubmit={onSubmit} className="flex flex-col overflow-y-auto">
-          <FieldGroup className="px-4 pb-4">
+        <form onSubmit={onSubmit} className="flex flex-col flex-1 overflow-y-auto">
+          <FieldGroup className="px-4 pb-4 flex-1">
             <Field>
               <FieldLabel htmlFor={dateId}>{t('Date')}</FieldLabel>
               <Input id={dateId} type="date" {...register('date')} />
@@ -194,9 +195,9 @@ const ItemFormDrawer = ({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor={timeId}>{t('Expected time')}</FieldLabel>
-              <Input id={timeId} type="time" {...register('expectedTime')} />
-              <FieldError>{t(errors.expectedTime?.message ?? '')}</FieldError>
+              <FieldLabel htmlFor={timeId}>{t('Time')}</FieldLabel>
+              <Input id={timeId} type="time" {...register('time')} />
+              <FieldError>{t(errors.time?.message ?? '')}</FieldError>
             </Field>
 
             <Field>
@@ -371,10 +372,10 @@ const ItemCard = ({
         <div className="w-px flex-1 bg-border mt-1" />
       </div>
 
-      <div className="flex-1 pb-1 mb-2">
-        <div className="w-full bg-card rounded-2xl p-4 flex flex-col gap-2 shadow-sm">
+      <div className="flex-1 min-w-0 pb-1 mb-2">
+        <div className="w-full bg-card rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold leading-snug flex-1">{item.name}</h3>
+            <h3 className="text-sm font-semibold leading-snug min-w-0 break-words flex-1">{item.name}</h3>
 
             <div className="flex items-center gap-1 shrink-0">
               {cost && (
@@ -417,10 +418,10 @@ const ItemCard = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
             <div className="flex items-center gap-1">
               <ClockIcon className="size-3 shrink-0" />
-              <span className="text-xs">{formatTime(item.expectedTime)}</span>
+              <span className="text-xs">{formatTimeFromDate(item.date)}</span>
             </div>
 
             {item.address && (
@@ -431,7 +432,9 @@ const ItemCard = ({
             )}
           </div>
 
-          {item.description && <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>}
+          {item.description && (
+            <p className="text-xs text-muted-foreground leading-relaxed break-words">{item.description}</p>
+          )}
         </div>
       </div>
     </div>

@@ -4,7 +4,6 @@ export type RoadmapItem = {
   id: string
   date: string
   name: string
-  expectedTime: string
   address?: string
   description?: string
   avgCost?: AvgCost
@@ -26,7 +25,6 @@ export type RoadmapDayGroup = {
 export type AddRoadmapItemRequest = {
   date: string
   name: string
-  expectedTime: string
   address?: string
   description?: string
   avgCost?: AvgCost

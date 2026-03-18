@@ -44,8 +44,8 @@ const groupItemsByDate = (items: { date: string }[]): RoadmapDayGroup[] => {
 
 const roadmapItemFormSchema = z.object({
   date: z.string().min(1, { message: 'Data é obrigatória' }),
+  time: z.string().min(1, { message: 'Horário é obrigatório' }),
   name: z.string().min(2, { message: 'Nome deve ter pelo menos 2 caracteres' }).max(255),
-  expectedTime: z.string().min(1, { message: 'Horário esperado é obrigatório' }),
   address: z.string().max(255).optional().or(z.literal('')),
   description: z.string().max(500).optional().or(z.literal('')),
   avgCost: z.enum(['low', 'medium', 'high']).optional(),
@@ -76,8 +76,8 @@ export const useRoadmapPageModel = ({
 
   const { mutate: generateRoadmap, isPending: isGenerating } = useMutation({
     mutationFn: () => generateRoadmapService(tripId),
-    onSuccess(data) {
-      queryClient.setQueryData([QueryKeys.GetRoadmap, tripId], data)
+    onSuccess() {
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetRoadmap, tripId] })
       toast.success(t('Roteiro gerado com sucesso'))
     },
     onError(error) {
@@ -90,8 +90,8 @@ export const useRoadmapPageModel = ({
     mode: 'onTouched',
     defaultValues: {
       date: '',
+      time: '',
       name: '',
-      expectedTime: '',
       address: '',
       description: '',
       avgCost: undefined,
@@ -99,9 +99,8 @@ export const useRoadmapPageModel = ({
   })
 
   const buildRequestBody = (values: RoadmapItemFormValues) => ({
-    date: values.date,
+    date: `${values.date}T${values.time}:00`,
     name: values.name,
-    expectedTime: values.expectedTime,
     address: values.address || undefined,
     description: values.description || undefined,
     avgCost: values.avgCost as AvgCost | undefined,
@@ -150,7 +149,7 @@ export const useRoadmapPageModel = ({
 
   const openAddDrawer = () => {
     setEditingItem(null)
-    form.reset({ date: '', name: '', expectedTime: '', address: '', description: '', avgCost: undefined })
+    form.reset({ date: '', time: '', name: '', address: '', description: '', avgCost: undefined })
     setIsItemDrawerOpen(true)
   }
 
@@ -158,8 +157,8 @@ export const useRoadmapPageModel = ({
     setEditingItem(item)
     form.reset({
       date: item.date.split('T')[0],
+      time: item.date.includes('T') ? item.date.split('T')[1].slice(0, 5) : '',
       name: item.name,
-      expectedTime: item.expectedTime.slice(0, 5),
       address: item.address ?? '',
       description: item.description ?? '',
       avgCost: item.avgCost ?? undefined,
