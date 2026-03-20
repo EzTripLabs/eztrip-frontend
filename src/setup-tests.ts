@@ -40,5 +40,8 @@ Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
 Object.defineProperty(window, 'getComputedStyle', {
   value: () => ({
     transform: 'translateY(0px)',
+    getPropertyValue: () => '',
+    setProperty: () => {},
+    removeProperty: () => '',
   }),
 })

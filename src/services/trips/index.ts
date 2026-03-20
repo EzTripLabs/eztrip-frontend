@@ -1,6 +1,16 @@
 import type { TripSummary } from '@/types/trip-types'
 import { eztripApi } from '../eztrip-api'
 
+const MOCK_LOADING_DELAY_IN_MS = 900
+
+const applyMockLoadingDelay = async () => {
+  if (!import.meta.env.DEV) {
+    return
+  }
+
+  await new Promise(resolve => setTimeout(resolve, MOCK_LOADING_DELAY_IN_MS))
+}
+
 export type GetTripsService = (signal: AbortSignal) => Promise<TripSummary[]>
 
 export const getTripsService: GetTripsService = async signal => {
@@ -12,6 +22,8 @@ export const getTripsService: GetTripsService = async signal => {
 export type GetTripByIdService = (tripId: string, signal: AbortSignal) => Promise<TripSummary>
 
 export const getTripByIdService: GetTripByIdService = async (tripId, signal) => {
+  await applyMockLoadingDelay()
+
   const { data } = await eztripApi.get(`/trips/${tripId}`, { signal })
 
   return data
