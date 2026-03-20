@@ -15,6 +15,7 @@
   "Don't have an account?": string
   'Sign up': string
   'Invalid credentials': string
+  'Email not verified.': string
   'An unexpected error occurred': string
   'Confirm Password': string
   'Confirm password must match the password': string
@@ -22,7 +23,33 @@
   'Create your account': string
   'Create Account': string
   'Account created successfully': string
-  'An account with that email already exists': string
+  'Forgot your password?': string
+  'Forgot password': string
+  'Enter your email and we will send you a password reset link': string
+  'Send reset link': string
+  'Password reset email sent': string
+  'If an account exists for {{email}}, you will receive a password reset link shortly': string
+  'Back to login': string
+  'Email verification pending': string
+  'We sent a verification link to {{email}}': string
+  'Open your inbox and click the confirmation link to activate your account': string
+  'Resend verification email': string
+  'Verification email sent': string
+  'Verify your email': string
+  'Confirming your email': string
+  'We are confirming your email...': string
+  'Your email has been verified successfully': string
+  'Invalid or expired verification token': string
+  'Request a new verification email': string
+  'Did not receive the email?': string
+  'Reset your password': string
+  'Enter your new password below': string
+  'New Password': string
+  'Confirm new password': string
+  'Reset password': string
+  'Your password has been updated. Please log in again.': string
+  'Invalid or expired password reset token': string
+  'An account with that email already exists.': string
   'No trip planned': string
   'Plan a trip': string
   'Profile': string
