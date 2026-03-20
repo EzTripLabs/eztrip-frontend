@@ -1,4 +1,4 @@
-import { defaultQueryClient } from '@/lib/query-client'
+﻿import { defaultQueryClient } from '@/lib/query-client'
 import { browserStorage } from '@/stores/browser-storage'
 import type { UserSummary } from '@/types/user-types'
 import { eztripApi } from '../eztrip-api'
@@ -7,6 +7,28 @@ export type RegisterService = (body: { name: string; email: string; password: st
 
 export const registerService: RegisterService = async body => {
   await eztripApi.post('/auth/register', body)
+}
+
+export type ResendVerificationEmailService = (body: { email: string }) => Promise<void>
+
+export const resendVerificationEmailService: ResendVerificationEmailService = async body => {
+  await eztripApi.post('/auth/verify-email/resend', body)
+}
+
+export type ConfirmEmailService = (body: { token: string }) => Promise<void>
+
+export const confirmEmailService: ConfirmEmailService = body => eztripApi.post('/auth/verify-email/confirm', body)
+
+export type ForgotPasswordService = (body: { email: string }) => Promise<void>
+
+export const forgotPasswordService: ForgotPasswordService = async body => {
+  await eztripApi.post('/auth/forgot-password', body)
+}
+
+export type ResetPasswordService = (body: { token: string; newPassword: string }) => Promise<void>
+
+export const resetPasswordService: ResetPasswordService = async body => {
+  await eztripApi.post('/auth/reset-password', body)
 }
 
 export type AuthResponse = {
