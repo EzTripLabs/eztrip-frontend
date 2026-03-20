@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+﻿import { screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RegisterService } from '@/services/auth'
@@ -18,7 +18,6 @@ describe('<RegisterPage />', () => {
     return <RegisterPageView {...props} />
   }
 
-  // Renderiza os componentes básicos da página
   it('should render all required form elements', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/register',
@@ -33,7 +32,6 @@ describe('<RegisterPage />', () => {
     expect(screen.getByTestId('login-link')).toBeInTheDocument()
   })
 
-  // Valida os erros do formulário vazio
   it('should show validation errors when submitting empty form', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/register',
@@ -46,7 +44,6 @@ describe('<RegisterPage />', () => {
     expect(screen.getByTestId('password-error')).toBeInTheDocument()
   })
 
-  // Valida email inválido
   it('should show error when email is invalid', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/register',
@@ -58,7 +55,6 @@ describe('<RegisterPage />', () => {
     expect(screen.getByTestId('email-error')).toBeInTheDocument()
   })
 
-  // Valida senha fraca
   it('should show error when password is weak', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/register',
@@ -71,7 +67,6 @@ describe('<RegisterPage />', () => {
     expect(screen.getByTestId('password-error')).toBeInTheDocument()
   })
 
-  // Valida senha fraca
   it('should show error when password and confirm password are different', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/register',
@@ -85,7 +80,6 @@ describe('<RegisterPage />', () => {
     expect(screen.getByTestId('confirm-password-error')).toBeInTheDocument()
   })
 
-  // Testa submissão com dados válidos
   it('should call register service when form is valid', async () => {
     const validName = 'John Doe'
     const validEmail = 'test@example.com'
@@ -112,7 +106,6 @@ describe('<RegisterPage />', () => {
     )
   })
 
-  // Testa navegação para registro
   it('should navigate to login page when clicking sign in link', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/register',
@@ -126,21 +119,17 @@ describe('<RegisterPage />', () => {
     expect(screen.getByTestId('location-path')).toHaveTextContent('/login')
   })
 
-  // Testa redirecionamento após login bem sucedido
-  it('should navigate to login page after successful register', async () => {
+  it('should navigate to verify email page after successful register', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/register',
     })
 
-    // Preenche o formulário
     await userEvent.type(screen.getByTestId('name-input'), 'John Doe')
     await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
     await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
     await userEvent.type(screen.getByTestId('confirm-password-input'), 'Test@123!')
-
-    // Submete o formulário
     await userEvent.click(screen.getByTestId('submit-button'))
 
-    expect(screen.getByTestId('location-path')).toHaveTextContent('/login')
+    expect(screen.getByTestId('location-path')).toHaveTextContent('/verify-email')
   })
 })

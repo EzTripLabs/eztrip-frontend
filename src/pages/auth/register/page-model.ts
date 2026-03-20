@@ -1,4 +1,4 @@
-import { zodResolver } from '@hookform/resolvers/zod'
+﻿import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
@@ -23,7 +23,7 @@ const registerFormSchema = z
   })
   .refine(data => data.password === data.confirmPassword, {
     message: 'Confirm password must match the password',
-    path: ['confirmPassword'], // mostra o erro no campo certo
+    path: ['confirmPassword'],
   })
 
 type RegisterFormSchema = z.infer<typeof registerFormSchema>
@@ -42,12 +42,12 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
     resolver: zodResolver(registerFormSchema),
   })
 
-  const { mutateAsync } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: registerService,
-    onSuccess() {
+    onSuccess(_data, variables) {
       toast.success(t('Account created successfully'))
 
-      navigate({ to: '/login', search: { redirectTo } })
+      navigate({ to: '/verify-email', search: { email: variables.email, redirectTo } })
     },
     onError: errorHandler,
   })
@@ -55,12 +55,13 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
   return {
     register,
     handleSubmit: handleSubmit(data =>
-      mutateAsync({
+      mutate({
         name: data.name,
         email: data.email,
         password: data.password,
       }),
     ),
     errors,
+    isPending,
   }
 }
