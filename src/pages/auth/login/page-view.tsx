@@ -31,6 +31,7 @@ export const LoginPageView = ({ register, handleSubmit, errors, isPending }: Ret
             <Input
               id={emailId}
               type="email"
+              autoComplete="email"
               placeholder="m@example.com"
               data-testid="email-input"
               {...register('email')}
@@ -42,10 +43,24 @@ export const LoginPageView = ({ register, handleSubmit, errors, isPending }: Ret
           <Field>
             <FieldLabel htmlFor={passwordId}>{t('Password')}</FieldLabel>
 
-            <Input id={passwordId} type="password" data-testid="password-input" {...register('password')} />
+            <Input
+              id={passwordId}
+              type="password"
+              autoComplete="current-password"
+              data-testid="password-input"
+              {...register('password')}
+            />
 
             <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
           </Field>
+
+          <Link
+            to="/forgot-password"
+            data-testid="forgot-password-link"
+            className="self-end text-sm text-muted-foreground underline"
+          >
+            {t('Forgot your password?')}
+          </Link>
 
           <Button data-testid="submit-button" className="w-full" disabled={isPending}>
             {t('Login')}
