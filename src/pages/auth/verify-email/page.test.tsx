@@ -185,4 +185,18 @@ describe('<VerifyEmailPage />', () => {
 
     expect(screen.getByTestId('location-path')).toHaveTextContent('/login')
   })
+
+  it('should navigate to login passing the redirect param correctly when redirectTo search param is present in url', async () => {
+    confirmEmailServiceMock.mockResolvedValue(undefined)
+    const redirectTo = '/invitation/7e9Oth8XR4cPP5M1cFQC5'
+    const encodedRedirectTo = encodeURIComponent(redirectTo)
+
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: `/verify-email?token=abc123&redirectTo=${redirectTo}`,
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-path')).toHaveTextContent(`/login?redirectTo=${encodedRedirectTo}`)
+    })
+  })
 })

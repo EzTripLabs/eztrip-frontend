@@ -29,7 +29,7 @@ export const useVerifyEmailPageModel = ({
     onSuccess: () => {
       toast.success(t('Your email has been verified successfully'))
 
-      navigate({ to: '/login', replace: true })
+      navigate({ to: '/login', search: { redirectTo }, replace: true })
     },
     onError: errorHandler,
   })
@@ -43,6 +43,7 @@ export const useVerifyEmailPageModel = ({
     onSuccess: (_data, variables) => {
       toast.success(t('Verification email sent'))
 
+      // faz essa navegação para retirar o token do search params
       navigate({ to: '/verify-email', search: { email: variables.email, redirectTo } })
     },
     onError: errorHandler,

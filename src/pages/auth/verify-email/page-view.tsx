@@ -21,89 +21,76 @@ export const VerifyEmailPageView = ({
       <div className="w-full max-w-140 p-4 flex flex-col items-center gap-4 bg-card border border-border rounded-xl shadow-[0px_10px_18px_0px] shadow-black/50">
         <EzTripIcon className="h-20 w-auto" />
 
-        {isConfirmMode && isConfirmationPending && (
-          <FieldGroup className="items-center">
-            <FieldTitle data-testid="verify-email-title">{t('Confirming your email')}</FieldTitle>
+        <FieldGroup className="items-center">
+          {isConfirmMode && isConfirmationPending && (
+            <>
+              <FieldTitle data-testid="verify-email-title">{t('Confirming your email')}</FieldTitle>
 
-            <FieldDescription className="px-4 text-center" data-testid="verify-email-description">
-              {t('We are confirming your email...')}
-            </FieldDescription>
-          </FieldGroup>
-        )}
+              <FieldDescription className="px-4 text-center" data-testid="verify-email-description">
+                {t('We are confirming your email...')}
+              </FieldDescription>
+            </>
+          )}
 
-        {isConfirmMode && isConfirmationError && (
-          <FieldGroup className="items-center">
-            <FieldTitle data-testid="verify-email-title" className="px-4 text-center">
-              {t('Request a new verification email')}
-            </FieldTitle>
+          {isConfirmMode && isConfirmationError && (
+            <>
+              <FieldTitle data-testid="verify-email-title" className="px-4 text-center">
+                {t('Request a new verification email')}
+              </FieldTitle>
 
-            <FieldDescription className="px-4 text-center" data-testid="verify-email-description">
-              {t('Invalid or expired verification token')}
-            </FieldDescription>
+              <FieldDescription className="px-4 text-center" data-testid="verify-email-description">
+                {t('Invalid or expired verification token')}
+              </FieldDescription>
 
-            <Button
-              data-testid="resend-button"
-              className="w-full"
-              disabled={isResendPending}
-              onClick={resendVerificationEmail}
-            >
-              {t('Resend verification email')}
-            </Button>
+              <Button
+                data-testid="resend-button"
+                className="w-full"
+                disabled={isResendPending}
+                onClick={resendVerificationEmail}
+              >
+                {t('Resend verification email')}
+              </Button>
+            </>
+          )}
 
-            <Link
-              to="/login"
-              data-testid="back-to-login-link"
-              className="text-sm text-center text-muted-foreground underline"
-            >
-              {t('Back to login')}
-            </Link>
-          </FieldGroup>
-        )}
+          {!isConfirmMode && isResendSuccess && (
+            <>
+              <FieldTitle data-testid="verify-email-title" className="px-4 text-center">
+                {t('We sent a verification link to {{email}}', { email })}
+              </FieldTitle>
 
-        {!isConfirmMode && isResendSuccess && (
-          <FieldGroup className="items-center">
-            <FieldTitle data-testid="verify-email-title" className="px-4 text-center">
-              {t('We sent a verification link to {{email}}', { email })}
-            </FieldTitle>
+              <FieldDescription className="px-4 text-center" data-testid="verify-email-description">
+                {t('Open your inbox and click the confirmation link to activate your account')}
+              </FieldDescription>
+            </>
+          )}
 
-            <FieldDescription className="px-4 text-center" data-testid="verify-email-description">
-              {t('Open your inbox and click the confirmation link to activate your account')}
-            </FieldDescription>
+          {!isConfirmMode && !isResendSuccess && (
+            <>
+              <FieldTitle data-testid="verify-email-title" className="px-4 text-center">
+                {t('Request a new verification email')}
+              </FieldTitle>
 
-            <Link
-              to="/login"
-              data-testid="back-to-login-link"
-              className="text-sm text-center text-muted-foreground underline"
-            >
-              {t('Back to login')}
-            </Link>
-          </FieldGroup>
-        )}
+              <Button
+                data-testid="resend-button"
+                className="w-full"
+                disabled={isResendPending}
+                onClick={resendVerificationEmail}
+              >
+                {t('Resend verification email')}
+              </Button>
+            </>
+          )}
 
-        {!isConfirmMode && !isResendSuccess && (
-          <FieldGroup className="items-center">
-            <FieldTitle data-testid="verify-email-title" className="px-4 text-center">
-              {t('Request a new verification email')}
-            </FieldTitle>
-
-            <Button
-              data-testid="resend-button"
-              className="w-full"
-              disabled={isResendPending}
-              onClick={resendVerificationEmail}
-            >
-              {t('Resend verification email')}
-            </Button>
-
-            <Link
-              to="/login"
-              data-testid="back-to-login-link"
-              className="text-sm text-center text-muted-foreground underline"
-            >
-              {t('Back to login')}
-            </Link>
-          </FieldGroup>
-        )}
+          <Link
+            to="/login"
+            search={true}
+            data-testid="back-to-login-link"
+            className="text-sm text-center text-muted-foreground underline"
+          >
+            {t('Back to login')}
+          </Link>
+        </FieldGroup>
       </div>
     </main>
   )

@@ -154,7 +154,7 @@ export const MockedRouter = ({
 
 const LocationDisplay = () => {
   const location = useLocation()
-  return <div data-testid="location-path">{location.pathname}</div>
+  return <div data-testid="location-path">{location.href}</div>
 }
 
 export const renderWithProviders = async <R extends keyof Routes>(

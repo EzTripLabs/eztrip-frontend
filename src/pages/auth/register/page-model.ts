@@ -59,6 +59,7 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
         name: data.name,
         email: data.email,
         password: data.password,
+        afterVerifyEmailRedirectToPath: redirectTo,
       }),
     ),
     errors,

@@ -3,7 +3,12 @@ import { browserStorage } from '@/stores/browser-storage'
 import type { UserSummary } from '@/types/user-types'
 import { eztripApi } from '../eztrip-api'
 
-export type RegisterService = (body: { name: string; email: string; password: string }) => Promise<void>
+export type RegisterService = (body: {
+  name: string
+  email: string
+  password: string
+  afterVerifyEmailRedirectToPath?: string
+}) => Promise<void>
 
 export const registerService: RegisterService = async body => {
   await eztripApi.post('/auth/register', body)

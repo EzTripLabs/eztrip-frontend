@@ -132,4 +132,32 @@ describe('<RegisterPage />', () => {
 
     expect(screen.getByTestId('location-path')).toHaveTextContent('/verify-email')
   })
+
+  it('should call register service passing the redirect param correctly when redirectTo search param is present in url', async () => {
+    const validName = 'John Doe'
+    const validEmail = 'test@example.com'
+    const validPassword = 'Test@123!'
+    const redirectTo = '/invitation/7e9Oth8XR4cPP5M1cFQC5'
+
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: `/register?redirectTo=${redirectTo}`,
+    })
+
+    await userEvent.type(screen.getByTestId('name-input'), validName)
+    await userEvent.type(screen.getByTestId('email-input'), validEmail)
+    await userEvent.type(screen.getByTestId('password-input'), validPassword)
+    await userEvent.type(screen.getByTestId('confirm-password-input'), validPassword)
+
+    await userEvent.click(screen.getByTestId('submit-button'))
+
+    expect(registerServiceMock).toHaveBeenCalledWith(
+      {
+        name: validName,
+        email: validEmail,
+        password: validPassword,
+        afterVerifyEmailRedirectToPath: redirectTo,
+      },
+      expect.anything(),
+    )
+  })
 })
