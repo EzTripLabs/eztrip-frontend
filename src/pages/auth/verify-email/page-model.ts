@@ -67,6 +67,7 @@ export const useVerifyEmailPageModel = ({
     isConfirmationError,
     isResendPending,
     isResendSuccess,
-    resendVerificationEmail: () => resendVerificationEmail({ email: email ?? '' }),
+    resendVerificationEmail: () =>
+      resendVerificationEmail({ email: email ?? '', afterVerifyEmailRedirectToPath: redirectTo }),
   }
 }

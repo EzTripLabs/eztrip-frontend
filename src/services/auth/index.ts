@@ -14,7 +14,10 @@ export const registerService: RegisterService = async body => {
   await eztripApi.post('/auth/register', body)
 }
 
-export type ResendVerificationEmailService = (body: { email: string }) => Promise<void>
+export type ResendVerificationEmailService = (body: {
+  email: string
+  afterVerifyEmailRedirectToPath?: string
+}) => Promise<void>
 
 export const resendVerificationEmailService: ResendVerificationEmailService = async body => {
   await eztripApi.post('/auth/verify-email/resend', body)
