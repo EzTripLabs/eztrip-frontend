@@ -181,6 +181,8 @@ export const translationEnUs: TranslationContract = {
   'Amount must be greater than 0': 'Amount must be greater than 0',
   'Amount must be at most 1,000,000': 'Amount must be at most 1,000,000',
   'Select at least one participant': 'Select at least one participant',
+  'Title must not exceed 200 characters': 'Title must not exceed 200 characters',
+  'Description must not exceed 200 characters': 'Description must not exceed 200 characters',
   'e.g. Uber ride': 'e.g. Uber ride',
   'e.g. Airport to hotel': 'e.g. Airport to hotel',
   'e.g. Hotel booking': 'e.g. Hotel booking',

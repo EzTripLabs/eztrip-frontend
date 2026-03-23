@@ -181,6 +181,8 @@ export const translationPtBr: TranslationContract = {
   'Amount must be greater than 0': 'O valor deve ser maior que 0',
   'Amount must be at most 1,000,000': 'O valor deve ser no máximo 1.000.000',
   'Select at least one participant': 'Selecione pelo menos um participante',
+  'Title must not exceed 200 characters': 'O título não pode exceder 200 caracteres',
+  'Description must not exceed 200 characters': 'A descrição não pode exceder 200 caracteres',
   'e.g. Uber ride': 'ex: Corrida de Uber',
   'e.g. Airport to hotel': 'ex: Aeroporto até o hotel',
   'e.g. Hotel booking': 'ex: Reserva de hotel',

@@ -167,6 +167,8 @@ export type TranslationContract = {
   'Amount must be greater than 0': string
   'Amount must be at most 1,000,000': string
   'Select at least one participant': string
+  'Title must not exceed 200 characters': string
+  'Description must not exceed 200 characters': string
   'e.g. Uber ride': string
   'e.g. Airport to hotel': string
   'e.g. Hotel booking': string

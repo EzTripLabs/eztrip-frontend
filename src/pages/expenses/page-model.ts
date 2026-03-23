@@ -69,14 +69,22 @@ export const useExpensesPageModel = ({
   const filteredExpenses =
     filter === 'mine' ? expenses.filter(e => e.assignments.some(a => a.userId === userSummary?.id)) : expenses
 
-  const totalAmount = filteredExpenses.reduce((sum, e) => sum + e.totalAmount, 0)
+  type CurrencyGroup = {
+    currency: string
+    totalAmount: number
+    categoryTotals: Record<string, number>
+  }
 
-  const currency = filteredExpenses[0]?.currency ?? 'BRL'
-
-  const categoryTotals = filteredExpenses.reduce<Record<string, number>>((acc, e) => {
-    acc[e.category] = (acc[e.category] ?? 0) + e.totalAmount
-    return acc
-  }, {})
+  const currencyGroups = Object.values(
+    filteredExpenses.reduce<Record<string, CurrencyGroup>>((acc, e) => {
+      if (!acc[e.currency]) {
+        acc[e.currency] = { currency: e.currency, totalAmount: 0, categoryTotals: {} }
+      }
+      acc[e.currency].totalAmount += e.totalAmount
+      acc[e.currency].categoryTotals[e.category] = (acc[e.currency].categoryTotals[e.category] ?? 0) + e.totalAmount
+      return acc
+    }, {}),
+  )
 
   const participants = tripSummary?.participants ?? []
 
@@ -89,9 +97,7 @@ export const useExpensesPageModel = ({
     expenses: filteredExpenses,
     filter,
     setFilter,
-    totalAmount,
-    currency,
-    categoryTotals,
+    currencyGroups,
     openAddExpense,
     participants,
     expenseToDelete,

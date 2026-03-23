@@ -9,13 +9,14 @@ import {
   TicketIcon,
   UtensilsIcon,
 } from 'lucide-react'
-import React, { useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
@@ -69,125 +70,6 @@ const CURRENCIES = [
   { value: 'EUR', label: 'EUR' },
 ]
 
-const CURRENCY_CONFIG: Record<string, { symbol: string; decimal: ',' | '.' }> = {
-  BRL: { symbol: 'R$', decimal: ',' },
-  USD: { symbol: 'US$', decimal: '.' },
-  EUR: { symbol: '€', decimal: '.' },
-}
-
-const CENTS_PER_UNIT = 100
-const MAX_AMOUNT_IN_CENTS = 100_000_000 // R$ 1.000.000,00
-
-const decimalStringToCents = (decimalString: string | undefined): string => {
-  if (!decimalString) {
-    return ''
-  }
-  const amount = Number.parseFloat(decimalString)
-  if (Number.isNaN(amount) || amount === 0) {
-    return ''
-  }
-  return Math.round(amount * CENTS_PER_UNIT).toString()
-}
-
-const centsToDecimalString = (centsDigits: string): string =>
-  (Number.parseInt(centsDigits, 10) / CENTS_PER_UNIT).toFixed(2)
-
-const formatCentsAsDisplay = (centsDigits: string, symbol: string, decimal: string): string => {
-  if (!centsDigits) {
-    return ''
-  }
-  const paddedDigits = centsDigits.padStart(3, '0')
-  const wholePart = Number.parseInt(paddedDigits.slice(0, -2), 10)
-  const fractionalPart = paddedDigits.slice(-2)
-  const locale = decimal === ',' ? 'pt-BR' : 'en-US'
-  const formattedWhole = wholePart.toLocaleString(locale)
-  return `${symbol} ${formattedWhole}${decimal}${fractionalPart}`
-}
-
-const CurrencyInput = ({
-  id,
-  inputRef,
-  value,
-  symbol,
-  decimal,
-  onChange,
-  onBlur,
-}: {
-  id: string
-  inputRef: React.Ref<HTMLInputElement>
-  value: string | undefined
-  symbol: string
-  decimal: string
-  onChange: (val: string) => void
-  onBlur: () => void
-}) => {
-  const [centsDigits, setCentsDigits] = useState(() => decimalStringToCents(value))
-  const skipExternalSyncRef = useRef(false)
-
-  useEffect(() => {
-    if (skipExternalSyncRef.current) {
-      skipExternalSyncRef.current = false
-      return
-    }
-    setCentsDigits(decimalStringToCents(value))
-  }, [value])
-
-  const displayValue = formatCentsAsDisplay(centsDigits, symbol, decimal)
-
-  const appendDigit = (digit: string) => {
-    const updatedDigits = (centsDigits + digit).replace(/^0+/, '') || digit
-    const exceedsLimit = Number.parseInt(updatedDigits, 10) > MAX_AMOUNT_IN_CENTS
-    if (exceedsLimit) {
-      return
-    }
-    skipExternalSyncRef.current = true
-    setCentsDigits(updatedDigits)
-    onChange(centsToDecimalString(updatedDigits))
-  }
-
-  const removeLastDigit = () => {
-    const updatedDigits = centsDigits.slice(0, -1)
-    skipExternalSyncRef.current = true
-    setCentsDigits(updatedDigits)
-    onChange(updatedDigits ? centsToDecimalString(updatedDigits) : '')
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    const isDigit = e.key >= '0' && e.key <= '9'
-    const isBackspace = e.key === 'Backspace'
-    if (isDigit) {
-      e.preventDefault()
-      appendDigit(e.key)
-    } else if (isBackspace) {
-      e.preventDefault()
-      removeLastDigit()
-    }
-  }
-
-  const handleBeforeInput = (e: React.FormEvent<HTMLInputElement>) => {
-    const char = (e.nativeEvent as InputEvent).data
-    const isDigit = char && /^[0-9]$/.test(char)
-    if (isDigit) {
-      e.preventDefault()
-      appendDigit(char)
-    }
-  }
-
-  return (
-    <Input
-      id={id}
-      ref={inputRef}
-      inputMode="numeric"
-      placeholder={`${symbol} 0${decimal}00`}
-      value={displayValue}
-      onChange={() => {}}
-      onKeyDown={handleKeyDown}
-      onBeforeInput={handleBeforeInput}
-      onBlur={onBlur}
-    />
-  )
-}
-
 export const ExpenseFormPageView = ({
   isEditMode,
   register,
@@ -200,6 +82,7 @@ export const ExpenseFormPageView = ({
   selectedParticipantIds,
   toggleParticipant,
   goBack,
+  lockedParticipantId,
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
 
@@ -210,7 +93,6 @@ export const ExpenseFormPageView = ({
   const selectedCategory = useWatch({ control, name: 'category' })
   const selectedCurrency = useWatch({ control, name: 'currency' })
   const placeholders = categoryPlaceholders[selectedCategory] ?? defaultPlaceholder
-  const { symbol, decimal } = CURRENCY_CONFIG[selectedCurrency] ?? CURRENCY_CONFIG.BRL
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -238,7 +120,7 @@ export const ExpenseFormPageView = ({
               <Input
                 id={descriptionId}
                 placeholder={t(placeholders.description)}
-                maxLength={500}
+                maxLength={200}
                 {...register('description')}
               />
               <FieldError>{t(errors.description?.message ?? '')}</FieldError>
@@ -314,12 +196,11 @@ export const ExpenseFormPageView = ({
                   control={control}
                   name="totalAmount"
                   render={({ field: { onChange, onBlur, value, ref } }) => (
-                    <CurrencyInput
+                    <InputCurrency
                       id={amountId}
-                      inputRef={ref}
+                      ref={ref}
+                      currency={selectedCurrency}
                       value={value}
-                      symbol={symbol}
-                      decimal={decimal}
                       onChange={onChange}
                       onBlur={onBlur}
                     />
@@ -338,6 +219,7 @@ export const ExpenseFormPageView = ({
                     key={participant.userId}
                     participant={participant}
                     isSelected={selectedParticipantIds.includes(participant.userId)}
+                    isLocked={participant.userId === lockedParticipantId}
                     onToggle={() => toggleParticipant(participant.userId)}
                   />
                 ))}
@@ -362,17 +244,20 @@ export const ExpenseFormPageView = ({
 const ParticipantToggle = ({
   participant,
   isSelected,
+  isLocked,
   onToggle,
 }: {
   participant: ParticipantSummary
   isSelected: boolean
+  isLocked: boolean
   onToggle: () => void
 }) => {
   return (
     <button
       type="button"
-      className="w-full p-2 flex items-center gap-3 rounded-lg hover:bg-secondary/50 transition-colors"
+      className="w-full p-2 flex items-center gap-3 rounded-lg hover:bg-secondary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
       onClick={onToggle}
+      disabled={isLocked}
     >
       <div
         className={`size-5 rounded-sm border-2 flex items-center justify-center shrink-0 transition-colors ${

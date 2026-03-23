@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
+
 import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import type { AddExpenseService, GetExpensesService, UpdateExpenseService } from '@/services/expenses'
 import { QueryKeys } from '@/types/query-keys'
@@ -20,19 +21,24 @@ type UseExpenseFormPageModelProps = {
 }
 
 const expenseFormSchema = z.object({
-  title: z.string().min(1, { message: 'Title is required' }).max(200),
-  description: z.string().max(500),
+  title: z
+    .string()
+    .min(1, { message: 'Title is required' })
+    .max(200, { message: 'Title must not exceed 200 characters' }),
+  description: z.string().max(200, { message: 'Description must not exceed 200 characters' }),
   category: z.string().min(1, { message: 'Category is required' }),
   totalAmount: z
     .string()
     .min(1, { message: 'Amount must be greater than 0' })
-    .refine(val => Number(val.replace(',', '.')) > 0, { message: 'Amount must be greater than 0' })
-    .refine(val => Number(val.replace(',', '.')) <= 1000000, { message: 'Amount must be at most 1,000,000' }),
+    .refine(val => Number(val) > 0, { message: 'Amount must be greater than 0' })
+    .refine(val => Number(val) <= 1000000, { message: 'Amount must be at most 1,000,000' })
+    .transform(val => Number(val)),
   currency: z.string().min(1),
   participantIds: z.array(z.string()).min(1, { message: 'Select at least one participant' }),
 })
 
-type ExpenseFormValues = z.infer<typeof expenseFormSchema>
+type ExpenseFormInput = z.input<typeof expenseFormSchema>
+type ExpenseFormOutput = z.output<typeof expenseFormSchema>
 
 export const useExpenseFormPageModel = ({
   userSummary,
@@ -58,7 +64,7 @@ export const useExpenseFormPageModel = ({
 
   const editingExpense = isEditMode ? (expenses.find(e => e.id === expenseId) ?? null) : null
 
-  const form = useForm<ExpenseFormValues>({
+  const form = useForm<ExpenseFormInput, unknown, ExpenseFormOutput>({
     resolver: zodResolver(expenseFormSchema),
     mode: 'onTouched',
     defaultValues: {
@@ -110,7 +116,7 @@ export const useExpenseFormPageModel = ({
       title: values.title,
       description: values.description,
       category: values.category,
-      totalAmount: Number(values.totalAmount.replace(',', '.')),
+      totalAmount: values.totalAmount,
       currency: values.currency,
     }
 
@@ -165,5 +171,6 @@ export const useExpenseFormPageModel = ({
     toggleParticipant,
     participants,
     goBack,
+    lockedParticipantId: editingExpense?.paidByUserId ?? null,
   }
 }

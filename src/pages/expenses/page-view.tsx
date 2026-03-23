@@ -72,9 +72,7 @@ const ExpensesListView = ({
   expenses,
   filter,
   setFilter,
-  totalAmount,
-  currency,
-  categoryTotals,
+  currencyGroups,
   openAddExpense,
   expenseToDelete,
   setExpenseToDelete,
@@ -119,8 +117,15 @@ const ExpensesListView = ({
       ) : (
         <main className="flex-1 w-full flex flex-col overflow-y-hidden">
           <section className="flex-1 w-full px-4 flex flex-col gap-3 overflow-y-auto">
-            <div className="pt-4">
-              <ExpensesDonutChart categoryTotals={categoryTotals} totalAmount={totalAmount} currency={currency} />
+            <div className="pt-4 flex flex-col gap-3">
+              {currencyGroups.map(group => (
+                <ExpensesDonutChart
+                  key={group.currency}
+                  categoryTotals={group.categoryTotals}
+                  totalAmount={group.totalAmount}
+                  currency={group.currency}
+                />
+              ))}
             </div>
 
             <div className="flex items-center gap-2">
