@@ -179,7 +179,7 @@ const eventRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/event',
   component: () => <EventPage />,
- })
+})
 
 const packingListRoute = createRoute({
   getParentRoute: () => tripsRoute,

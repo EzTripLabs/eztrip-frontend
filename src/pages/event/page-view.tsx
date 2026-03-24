@@ -276,7 +276,9 @@ const ItemFormDrawer = ({
                       onToggle={userId => {
                         const current = value ?? []
                         onChange(
-                          current.includes(userId) ? current.filter((id: string) => id !== userId) : [...current, userId],
+                          current.includes(userId)
+                            ? current.filter((id: string) => id !== userId)
+                            : [...current, userId],
                         )
                       }}
                     />
@@ -681,9 +683,7 @@ const ManageParticipantsDrawer = ({
           )}
 
           {currentParticipants.length === 0 && availableToAdd.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              {t('No participants in this trip yet.')}
-            </p>
+            <p className="text-sm text-muted-foreground text-center py-4">{t('No participants in this trip yet.')}</p>
           )}
         </div>
 
