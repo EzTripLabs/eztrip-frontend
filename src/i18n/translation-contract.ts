@@ -128,4 +128,39 @@ export type TranslationContract = {
   'Page not found': string
   'The page you tried to access does not exist or has been moved.': string
   'Go to home': string
+
+  // #region Event page
+  'Event': string
+  'No event yet': string
+  'Generate an event with AI or add places manually to start planning your trip.': string
+  'Generating...': string
+  'Generate with AI': string
+  'Add manually': string
+  'Edit place': string
+  'Add place': string
+  'Date': string
+  'Time': string
+  'Place name': string
+  'e.g. Cristo Redentor': string
+  'Address': string
+  'optional': string
+  'e.g. Av. Paulista, 1000': string
+  'Description': string
+  'Brief description of the place': string
+  'Average cost': string
+  'Add': string
+  'Cancel': string
+  'Edit': string
+  'Delete': string
+  'Close': string
+  'In this event': string
+  'Add participants': string
+  'No participants in this trip yet.': string
+  'Event generated successfully': string
+  'Event item added successfully': string
+  'Event item updated successfully': string
+  'Event item removed successfully': string
+  'Participants added to event': string
+  'Participant removed from event': string
+  // #endregion
 }
