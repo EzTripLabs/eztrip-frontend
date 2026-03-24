@@ -11,9 +11,7 @@ COPY package.json pnpm-lock.yaml ./
 
 RUN pnpm install --frozen-lockfile
 
-# Recebe valor do compose
-ARG VITE_API_URL
-ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_API_URL=/api/
 
 # Copia o restante do projeto
 COPY . .
