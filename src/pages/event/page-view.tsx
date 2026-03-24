@@ -70,7 +70,7 @@ export const EventPageView = ({
     return <EventPageLoading navigate={navigate} />
   }
 
-  const hasEvent = event && event.items && event.items.length > 0
+  const hasEvent = event?.items && event.items.length > 0
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
