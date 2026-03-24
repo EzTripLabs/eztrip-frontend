@@ -2,7 +2,6 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeftIcon,
   BanknoteArrowDownIcon,
-  CalendarDaysIcon,
   CalendarHeartIcon,
   ImagesIcon,
   ListTodoIcon,
@@ -45,11 +44,10 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
       onClick: () => navigate({ to: '/trips/$tripId/participants', params: { tripId: tripSummary.id } }),
     },
     {
-      title: t('Roadmap'),
-      icon: MapIcon,
-      onClick: () => navigate({ to: '/trips/$tripId/roadmap', params: { tripId: tripSummary.id } }),
+      title: t('Events'),
+      icon: CalendarHeartIcon,
+        onClick: () => navigate({ to: '/trips/$tripId/event', params: { tripId: tripSummary.id } }),
     },
-    { title: t('Events'), icon: CalendarHeartIcon, onClick: () => {} },
     { title: t('Expenses'), icon: BanknoteArrowDownIcon, onClick: () => {} },
     { title: t('Tasks'), icon: ListTodoIcon, onClick: () => {} },
     { title: t('Memories'), icon: ImagesIcon, onClick: () => {} },
@@ -83,7 +81,7 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
         </div>
 
         <div className="flex items-center gap-1">
-          <CalendarDaysIcon className="size-4 text-muted-foreground" />
+          <CalendarHeartIcon className="size-4 text-muted-foreground" />
 
           <span className="text-xs text-muted-foreground">{periodDisplayText}</span>
         </div>

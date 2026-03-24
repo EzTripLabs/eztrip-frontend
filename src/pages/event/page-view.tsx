@@ -2,6 +2,7 @@ import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
 import {
   ArrowLeftIcon,
   CalendarDaysIcon,
+  CheckIcon,
   ClockIcon,
   EllipsisVerticalIcon,
   MapIcon,
@@ -10,10 +11,13 @@ import {
   PlusIcon,
   SparklesIcon,
   Trash2Icon,
+  UsersIcon,
+  XIcon,
 } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -23,8 +27,10 @@ import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
-import type { AvgCost, RoadmapDayGroup, RoadmapItem } from '@/types/roadmap-types'
-import type { useRoadmapPageModel } from './page-model'
+import type { AvgCost, EventDayGroup, EventItem } from '@/types/event-types'
+import type { ParticipantSummary } from '@/types/participant-types'
+import { resolveMediaUrl } from '@/utils/resolve-media-url'
+import type { useEventPageModel } from './page-model'
 
 const formatDateDisplay = (isoDate: string) => {
   const date = new Date(`${isoDate}T12:00:00`)
@@ -36,30 +42,35 @@ const formatTimeFromDate = (isoDate: string) => {
   return isoDate.split('T')[1].slice(0, 5)
 }
 
-export const RoadmapPageView = ({
+export const EventPageView = ({
   navigate,
-  roadmap,
+  event,
   isLoading,
   groupedDays,
-  generateRoadmap,
+  generateEvent,
   isGenerating,
   isItemDrawerOpen,
   setIsItemDrawerOpen,
   editingItem,
   openAddDrawer,
   openEditDrawer,
-  deleteRoadmapItem,
+  deleteEventItem,
   form,
   handleItemFormSubmit,
   isSubmittingItem,
-}: ReturnType<typeof useRoadmapPageModel>) => {
+  participants,
+  managingParticipantsItem,
+  setManagingParticipantsItem,
+  addParticipants,
+  removeParticipant,
+}: ReturnType<typeof useEventPageModel>) => {
   const { t } = useTranslation()
 
   if (isLoading) {
-    return <RoadmapPageLoading navigate={navigate} />
+    return <EventPageLoading navigate={navigate} />
   }
 
-  const hasRoadmap = roadmap && roadmap.items && roadmap.items.length > 0
+  const hasEvent = event && event.items && event.items.length > 0
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -69,23 +80,30 @@ export const RoadmapPageView = ({
             <ArrowLeftIcon className="size-6" />
           </button>
 
-          <h1 className="text-xl font-semibold">{t('Roadmap')}</h1>
+          <h1 className="text-xl font-semibold">{t('Event')}</h1>
         </div>
 
-        {hasRoadmap && (
+        {hasEvent && (
           <Button size="icon-sm" variant="ghost" onClick={openAddDrawer}>
             <PlusIcon className="size-5" />
           </Button>
         )}
       </header>
 
-      {!hasRoadmap ? (
-        <RoadmapEmpty onGenerate={generateRoadmap} isGenerating={isGenerating} onAddManually={openAddDrawer} />
+      {!hasEvent ? (
+        <RoadmapEmpty onGenerate={generateEvent} isGenerating={isGenerating} onAddManually={openAddDrawer} />
       ) : (
         <main className="w-full flex-1 overflow-y-auto">
           <div className="px-4 py-4 flex flex-col gap-6">
             {groupedDays.map(day => (
-              <DaySection key={day.date} day={day} onEdit={openEditDrawer} onDelete={deleteRoadmapItem} />
+              <DaySection
+                key={day.date}
+                day={day}
+                participants={participants}
+                onEdit={openEditDrawer}
+                onDelete={deleteEventItem}
+                onManageParticipants={setManagingParticipantsItem}
+              />
             ))}
           </div>
         </main>
@@ -98,6 +116,15 @@ export const RoadmapPageView = ({
         onSubmit={handleItemFormSubmit}
         isSubmitting={isSubmittingItem}
         isEditing={!!editingItem}
+        participants={participants}
+      />
+
+      <ManageParticipantsDrawer
+        item={managingParticipantsItem}
+        onClose={() => setManagingParticipantsItem(null)}
+        participants={participants}
+        onAdd={(eventId, userIds) => addParticipants({ eventId, userIds })}
+        onRemove={(eventId, userId) => removeParticipant({ eventId, userId })}
       />
     </div>
   )
@@ -121,10 +148,10 @@ const RoadmapEmpty = ({
           <MapIcon className="size-14 text-primary stroke-1" />
         </div>
 
-        <h2 className="text-lg font-semibold text-center">{t('No roadmap yet')}</h2>
+        <h2 className="text-lg font-semibold text-center">{t('No event yet')}</h2>
 
         <p className="text-sm text-muted-foreground text-center max-w-xs">
-          {t('Generate a roadmap with AI or add places manually to start planning your trip.')}
+          {t('Generate an event with AI or add places manually to start planning your trip.')}
         </p>
       </div>
 
@@ -152,13 +179,15 @@ const ItemFormDrawer = ({
   onSubmit,
   isSubmitting,
   isEditing,
+  participants,
 }: {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  form: ReturnType<typeof useRoadmapPageModel>['form']
+  form: ReturnType<typeof useEventPageModel>['form']
   onSubmit: () => void
   isSubmitting: boolean
   isEditing: boolean
+  participants: ParticipantSummary[]
 }) => {
   const { t } = useTranslation()
   const {
@@ -230,6 +259,31 @@ const ItemFormDrawer = ({
                 render={({ field: { value, onChange } }) => <CostSelector value={value} onChange={onChange} />}
               />
             </Field>
+
+            {!isEditing && participants.length > 0 && (
+              <Field>
+                <FieldLabel>
+                  {t('Participants')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
+                </FieldLabel>
+
+                <Controller
+                  control={control}
+                  name="participantIds"
+                  render={({ field: { value, onChange } }) => (
+                    <ParticipantToggleList
+                      participants={participants}
+                      selectedIds={value ?? []}
+                      onToggle={userId => {
+                        const current = value ?? []
+                        onChange(
+                          current.includes(userId) ? current.filter((id: string) => id !== userId) : [...current, userId],
+                        )
+                      }}
+                    />
+                  )}
+                />
+              </Field>
+            )}
           </FieldGroup>
 
           <DrawerFooter>
@@ -246,6 +300,45 @@ const ItemFormDrawer = ({
         </form>
       </DrawerContent>
     </Drawer>
+  )
+}
+
+const ParticipantToggleList = ({
+  participants,
+  selectedIds,
+  onToggle,
+}: {
+  participants: ParticipantSummary[]
+  selectedIds: string[]
+  onToggle: (userId: string) => void
+}) => {
+  return (
+    <div className="flex flex-col gap-1">
+      {participants.map(p => {
+        const isSelected = selectedIds.includes(p.userId)
+
+        return (
+          <button
+            key={p.userId}
+            type="button"
+            className={cn(
+              'flex items-center gap-3 px-3 py-2 rounded-lg transition-colors',
+              isSelected ? 'bg-primary/10' : 'hover:bg-accent',
+            )}
+            onClick={() => onToggle(p.userId)}
+          >
+            <Avatar className="size-7 text-xs">
+              <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
+              <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
+            </Avatar>
+
+            <span className="flex-1 text-sm text-left">{p.name}</span>
+
+            {isSelected && <CheckIcon className="size-4 text-primary" />}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -299,12 +392,16 @@ const CostSelector = ({
 
 const DaySection = ({
   day,
+  participants,
   onEdit,
   onDelete,
+  onManageParticipants,
 }: {
-  day: RoadmapDayGroup
-  onEdit: (item: RoadmapItem) => void
+  day: EventDayGroup
+  participants: ParticipantSummary[]
+  onEdit: (item: EventItem) => void
   onDelete: (itemId: string) => void
+  onManageParticipants: (item: EventItem) => void
 }) => {
   return (
     <section className="flex flex-col gap-3">
@@ -324,8 +421,10 @@ const DaySection = ({
             key={item.id}
             item={item}
             index={index}
+            participants={participants}
             onEdit={() => onEdit(item)}
             onDelete={() => onDelete(item.id)}
+            onManageParticipants={() => onManageParticipants(item)}
           />
         ))}
       </div>
@@ -351,16 +450,22 @@ const costConfig: Record<string, { label: string; className: string }> = {
 const ItemCard = ({
   item,
   index,
+  participants,
   onEdit,
   onDelete,
+  onManageParticipants,
 }: {
-  item: RoadmapItem
+  item: EventItem
   index: number
+  participants: ParticipantSummary[]
   onEdit: () => void
   onDelete: () => void
+  onManageParticipants: () => void
 }) => {
   const { t } = useTranslation()
   const cost = item.avgCost ? costConfig[item.avgCost] : undefined
+
+  const itemParticipants = participants.filter(p => item.participantIds.includes(p.userId))
 
   return (
     <div className="relative flex gap-3">
@@ -389,7 +494,7 @@ const ItemCard = ({
                   </button>
                 </PopoverTrigger>
 
-                <PopoverContent align="end" className="bg-secondary rounded-md w-auto min-w-36">
+                <PopoverContent side="bottom" align="end" className="z-[100] bg-secondary rounded-md w-auto min-w-36">
                   <PopoverClose asChild>
                     <Item onClick={onEdit}>
                       <ItemMedia>
@@ -398,6 +503,18 @@ const ItemCard = ({
 
                       <ItemContent>
                         <ItemTitle>{t('Edit')}</ItemTitle>
+                      </ItemContent>
+                    </Item>
+                  </PopoverClose>
+
+                  <PopoverClose asChild>
+                    <Item onClick={onManageParticipants}>
+                      <ItemMedia>
+                        <UsersIcon className="size-4" />
+                      </ItemMedia>
+
+                      <ItemContent>
+                        <ItemTitle>{t('Participants')}</ItemTitle>
                       </ItemContent>
                     </Item>
                   </PopoverClose>
@@ -435,13 +552,160 @@ const ItemCard = ({
           {item.description && (
             <p className="text-xs text-muted-foreground leading-relaxed break-words">{item.description}</p>
           )}
+
+          {itemParticipants.length > 0 && (
+            <div className="flex -space-x-2 pt-1">
+              {itemParticipants.map(p => (
+                <Avatar key={p.userId} className="size-6 text-xs">
+                  <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
+                  <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
+                </Avatar>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
   )
 }
 
-const RoadmapPageLoading = ({ navigate }: { navigate: ReturnType<typeof useRoadmapPageModel>['navigate'] }) => {
+const ManageParticipantsDrawer = ({
+  item,
+  onClose,
+  participants,
+  onAdd,
+  onRemove,
+}: {
+  item: EventItem | null
+  onClose: () => void
+  participants: ParticipantSummary[]
+  onAdd: (eventId: string, userIds: string[]) => void
+  onRemove: (eventId: string, userId: string) => void
+}) => {
+  const { t } = useTranslation()
+  const [selectedToAdd, setSelectedToAdd] = useState<string[]>([])
+
+  if (!item) {
+    return null
+  }
+
+  const currentParticipantIds = item.participantIds
+  const availableToAdd = participants.filter(p => !currentParticipantIds.includes(p.userId))
+  const currentParticipants = participants.filter(p => currentParticipantIds.includes(p.userId))
+
+  const handleToggleToAdd = (userId: string) => {
+    setSelectedToAdd(prev => (prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]))
+  }
+
+  const handleConfirmAdd = () => {
+    if (selectedToAdd.length > 0) {
+      onAdd(item.id, selectedToAdd)
+      setSelectedToAdd([])
+    }
+  }
+
+  return (
+    <Drawer
+      open={!!item}
+      onOpenChange={open => {
+        if (!open) {
+          setSelectedToAdd([])
+          onClose()
+        }
+      }}
+    >
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>{t('Participants')}</DrawerTitle>
+        </DrawerHeader>
+
+        <div className="flex flex-col flex-1 overflow-y-auto px-4 pb-4 gap-4">
+          {currentParticipants.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
+                {t('In this event')}
+              </span>
+
+              {currentParticipants.map(p => (
+                <div key={p.userId} className="flex items-center gap-3 px-3 py-2 rounded-lg">
+                  <Avatar className="size-7 text-xs">
+                    <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
+                    <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
+                  </Avatar>
+
+                  <span className="flex-1 text-sm">{p.name}</span>
+
+                  <button
+                    type="button"
+                    className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                    onClick={() => onRemove(item.id, p.userId)}
+                  >
+                    <XIcon className="size-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {availableToAdd.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
+                {t('Add participants')}
+              </span>
+
+              {availableToAdd.map(p => {
+                const isSelected = selectedToAdd.includes(p.userId)
+
+                return (
+                  <button
+                    key={p.userId}
+                    type="button"
+                    className={cn(
+                      'flex items-center gap-3 px-3 py-2 rounded-lg transition-colors',
+                      isSelected ? 'bg-primary/10' : 'hover:bg-accent',
+                    )}
+                    onClick={() => handleToggleToAdd(p.userId)}
+                  >
+                    <Avatar className="size-7 text-xs">
+                      <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
+                      <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
+                    </Avatar>
+
+                    <span className="flex-1 text-sm text-left">{p.name}</span>
+
+                    {isSelected && <CheckIcon className="size-4 text-primary" />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {currentParticipants.length === 0 && availableToAdd.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              {t('No participants in this trip yet.')}
+            </p>
+          )}
+        </div>
+
+        <DrawerFooter>
+          {selectedToAdd.length > 0 && (
+            <Button className="w-full" onClick={handleConfirmAdd}>
+              {t('Add')} ({selectedToAdd.length})
+            </Button>
+          )}
+
+          <DrawerClose asChild>
+            <Button type="button" variant="outline" className="w-full">
+              {t('Close')}
+            </Button>
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+const EventPageLoading = ({ navigate }: { navigate: ReturnType<typeof useEventPageModel>['navigate'] }) => {
   const { t } = useTranslation()
 
   return (
@@ -452,7 +716,7 @@ const RoadmapPageLoading = ({ navigate }: { navigate: ReturnType<typeof useRoadm
             <ArrowLeftIcon className="size-6" />
           </button>
 
-          <h1 className="text-xl font-semibold">{t('Roadmap')}</h1>
+          <h1 className="text-xl font-semibold">{t('Event')}</h1>
         </div>
       </header>
 

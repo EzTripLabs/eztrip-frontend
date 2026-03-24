@@ -7,7 +7,7 @@ import { RouteErrorPage } from './pages/error/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
 import { InvitationPage } from './pages/public/invitation/page'
-import { RoadmapPage } from './pages/roadmap/page'
+import { EventPage } from './pages/event/page'
 import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
@@ -169,8 +169,8 @@ const participantsRoute = createRoute({
 
 const roadmapRoute = createRoute({
   getParentRoute: () => tripsRoute,
-  path: '/$tripId/roadmap',
-  component: () => <RoadmapPage />,
+  path: '/$tripId/event',
+  component: () => <EventPage />,
 })
 
 const routeTree = rootRoute.addChildren([
