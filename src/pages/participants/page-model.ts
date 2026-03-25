@@ -3,9 +3,9 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import type { RemoveParticipantService } from '@/services/participants'
 import type { GenerateInvitationLinkService } from '@/services/trip-invitations'
+import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { TripSummary } from '@/types/trip-types'
 import type { UserSummary } from '@/types/user-types'
@@ -15,12 +15,16 @@ import { useShare } from '@/utils/use-share'
 
 type UseParticipantsPageModelProps = {
   userSummary: UserSummary | undefined
+
+  // Services
+  getTripByIdService: GetTripByIdService
   generateInvitationLinkService: GenerateInvitationLinkService
   removeParticipantService: RemoveParticipantService
 }
 
 export const useParticipantsPageModel = ({
   userSummary,
+  getTripByIdService,
   generateInvitationLinkService,
   removeParticipantService,
 }: UseParticipantsPageModelProps) => {
@@ -32,7 +36,11 @@ export const useParticipantsPageModel = ({
 
   const [mustGenerateInvitationLink, setMustGenerateInvitationLink] = useState(false)
 
-  const { tripSummary } = useGetTrip({ tripId })
+  const { data: tripSummary } = useQuery({
+    queryKey: [QueryKeys.GetTripById, tripId],
+    queryFn: ({ signal }) => getTripByIdService(tripId, signal),
+    enabled: !!tripId,
+  })
 
   const { data, isLoading } = useQuery({
     queryKey: [QueryKeys.GenerateInvitationLink, tripId],

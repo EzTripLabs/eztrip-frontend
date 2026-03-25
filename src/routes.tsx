@@ -1,4 +1,4 @@
-import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+﻿import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import z from 'zod'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
@@ -8,6 +8,8 @@ import { ExpenseFormPage } from './pages/expenses/expense-form/page'
 import { ExpensesPage } from './pages/expenses/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
+import { PackingPage } from './pages/private/packing-list/page'
+import { TripNotFoundPage } from './pages/private/trip-not-found'
 import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
 import { TripsPage } from './pages/trips/page'
@@ -157,6 +159,12 @@ const tripRoute = createRoute({
   component: () => <TripPage />,
 })
 
+const tripNotFoundRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/not-found',
+  component: () => <TripNotFoundPage />,
+})
+
 const participantsRouteSearchSchema = z.object({
   showAccessRequests: z.boolean().optional().catch(false),
 })
@@ -186,6 +194,12 @@ const editExpenseRoute = createRoute({
   component: () => <ExpenseFormPage />,
 })
 
+const packingListRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/packing-list',
+  component: () => <PackingPage />,
+})
+
 const routeTree = rootRoute.addChildren([
   publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
   privateRoute.addChildren([
@@ -197,6 +211,9 @@ const routeTree = rootRoute.addChildren([
       expensesRoute,
       addExpenseRoute,
       editExpenseRoute,
+      tripNotFoundRoute,
+      participantsRoute,
+      packingListRoute,
     ]),
   ]),
 ])
