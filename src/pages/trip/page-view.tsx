@@ -56,7 +56,6 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
           params: { tripId: tripSummary.id },
         }),
     },
-    { title: t('Expenses'), icon: BanknoteArrowDownIcon, onClick: () => {} },
     {
       title: t('Packing list'),
       icon: BackpackIcon,
