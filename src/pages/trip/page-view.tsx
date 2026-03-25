@@ -40,10 +40,22 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
     {
       title: t('Participants'),
       icon: UsersIcon,
-      onClick: () => navigate({ to: '/trips/$tripId/participants', params: { tripId: tripSummary.id } }),
+      onClick: () =>
+        navigate({
+          to: '/trips/$tripId/participants',
+          params: { tripId: tripSummary.id },
+        }),
     },
     { title: t('Events'), icon: CalendarHeartIcon, onClick: () => {} },
-    { title: t('Expenses'), icon: BanknoteArrowDownIcon, onClick: () => {} },
+    {
+      title: t('Expenses'),
+      icon: BanknoteArrowDownIcon,
+      onClick: () =>
+        navigate({
+          to: '/trips/$tripId/expenses',
+          params: { tripId: tripSummary.id },
+        }),
+    },
     {
       title: t('Packing list'),
       icon: BackpackIcon,

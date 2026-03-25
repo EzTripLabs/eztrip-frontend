@@ -7,7 +7,9 @@ export const useHubLifecycle = (connection: HubConnection | null) => {
   const { t } = useTranslation()
 
   useEffect(() => {
-    if (!connection) return
+    if (!connection) {
+      return
+    }
 
     const toastId = 'hub-connection-status'
     let reconnecting = false
