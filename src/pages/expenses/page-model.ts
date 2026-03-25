@@ -3,20 +3,22 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import type { DeleteExpenseService, GetExpensesService } from '@/services/expenses'
+import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 type UseExpensesPageModelProps = {
   userSummary: UserSummary | undefined
+  getTripByIdService: GetTripByIdService
   getExpensesService: GetExpensesService
   deleteExpenseService: DeleteExpenseService
 }
 
 export const useExpensesPageModel = ({
   userSummary,
+  getTripByIdService,
   getExpensesService,
   deleteExpenseService,
 }: UseExpensesPageModelProps) => {
@@ -29,7 +31,11 @@ export const useExpensesPageModel = ({
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null)
   const [expenseToDelete, setExpenseToDelete] = useState<string | null>(null)
 
-  const { tripSummary } = useGetTrip({ tripId })
+  const { data: tripSummary } = useQuery({
+    queryKey: [QueryKeys.GetTripById, tripId],
+    queryFn: ({ signal }) => getTripByIdService(tripId, signal),
+    enabled: !!tripId,
+  })
 
   const { data: expenses = [], isLoading: isExpensesLoading } = useQuery({
     queryKey: [QueryKeys.GetExpenses, tripId],

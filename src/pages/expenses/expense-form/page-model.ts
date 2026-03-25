@@ -6,15 +6,15 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
-
-import { useGetTrip } from '@/hooks/actions/use-get-trip'
 import type { AddExpenseService, GetExpensesService, UpdateExpenseService } from '@/services/expenses'
+import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 type UseExpenseFormPageModelProps = {
   userSummary: UserSummary | undefined
+  getTripByIdService: GetTripByIdService
   getExpensesService: GetExpensesService
   addExpenseService: AddExpenseService
   updateExpenseService: UpdateExpenseService
@@ -42,6 +42,7 @@ type ExpenseFormOutput = z.output<typeof expenseFormSchema>
 
 export const useExpenseFormPageModel = ({
   userSummary,
+  getTripByIdService,
   getExpensesService,
   addExpenseService,
   updateExpenseService,
@@ -54,7 +55,11 @@ export const useExpenseFormPageModel = ({
 
   const isEditMode = !!expenseId
 
-  const { tripSummary } = useGetTrip({ tripId })
+  const { data: tripSummary } = useQuery({
+    queryKey: [QueryKeys.GetTripById, tripId],
+    queryFn: ({ signal }) => getTripByIdService(tripId, signal),
+    enabled: !!tripId,
+  })
 
   const { data: expenses = [] } = useQuery({
     queryKey: [QueryKeys.GetExpenses, tripId],

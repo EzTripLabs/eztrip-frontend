@@ -1,4 +1,5 @@
 import { addExpenseService, getExpensesService, updateExpenseService } from '@/services/expenses'
+import { getTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
 import { useExpenseFormPageModel } from './page-model'
 import { ExpenseFormPageView } from './page-view'
@@ -8,6 +9,7 @@ export const ExpenseFormPage = () => {
 
   const props = useExpenseFormPageModel({
     userSummary,
+    getTripByIdService,
     getExpensesService,
     addExpenseService,
     updateExpenseService,
