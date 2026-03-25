@@ -38,7 +38,9 @@ const formatDateDisplay = (isoDate: string) => {
 }
 
 const formatTimeFromDate = (isoDate: string) => {
-  if (!isoDate.includes('T')) return ''
+  if (!isoDate.includes('T')) {
+    return ''
+  }
   return isoDate.split('T')[1].slice(0, 5)
 }
 

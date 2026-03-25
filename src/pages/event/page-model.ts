@@ -142,7 +142,9 @@ export const useEventPageModel = ({
 
   const { mutate: updateEventItem, isPending: isUpdatingItem } = useMutation({
     mutationFn: (values: EventItemFormValues) => {
-      if (!editingItem) throw new Error('No item selected for editing')
+      if (!editingItem) {
+        throw new Error('No item selected for editing')
+      }
       return updateEventItemService(tripId, editingItem.id, buildRequestBody(values))
     },
     onSuccess() {

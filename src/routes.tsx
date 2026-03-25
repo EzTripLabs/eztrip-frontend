@@ -181,6 +181,8 @@ const eventRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/event',
   component: () => <EventPage />,
+})
+
 const expensesRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/expenses',
