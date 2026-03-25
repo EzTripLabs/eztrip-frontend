@@ -53,7 +53,12 @@
 						"filenameCases": ["kebab-case"]
 					}
 				},
-				"useShorthandFunctionType": "error"
+				"useShorthandFunctionType": "error",
+				"useBlockStatements": {
+					"fix": "safe",
+					"level": "error",
+					"options": {}
+				}
 			},
 			"correctness": {
 				"useExhaustiveDependencies": {

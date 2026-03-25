@@ -222,4 +222,55 @@
   'Participants added to event': string
   'Participant removed from event': string
   // #endregion
+  'Delete expense': string
+  'Are you sure you want to delete this expense? This action cannot be undone.': string
+  'Cancel': string
+  'Delete': string
+  'Expense deleted successfully': string
+  'Edit Expense': string
+  'Expense updated successfully': string
+  'Paid by': string
+  'e.g. Grocery store': string
+  'e.g. Chocolate, fruits, water': string
+  'No expenses registered yet': string
+  'Add expense': string
+  'Your expense': string
+  'Pending payment': string
+  'All expenses': string
+  'My expenses': string
+  'No expenses found': string
+  'Add Expense': string
+  'Title': string
+  'Description': string
+  'Category': string
+  'Select a category': string
+  'Amount': string
+  'Currency': string
+  'Add': string
+  'Total trip expense': string
+  'Total': string
+  'Expense added successfully': string
+  'Transport': string
+  'Food': string
+  'Accommodation': string
+  'Shopping': string
+  'Entertainment': string
+  'Other': string
+  'Title is required': string
+  'Category is required': string
+  'Amount must be greater than 0': string
+  'Amount must be at most 1,000,000': string
+  'Select at least one participant': string
+  'Title must not exceed 200 characters': string
+  'Description must not exceed 200 characters': string
+  'e.g. Uber ride': string
+  'e.g. Airport to hotel': string
+  'e.g. Hotel booking': string
+  'e.g. 3 nights at downtown hotel': string
+  'e.g. Souvenir shop': string
+  'e.g. T-shirts, magnets': string
+  'e.g. Museum tickets': string
+  'e.g. Entry for 4 people': string
+  'e.g. Travel insurance': string
+  'e.g. Coverage for the trip': string
 }
