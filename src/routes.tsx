@@ -212,7 +212,6 @@ const routeTree = rootRoute.addChildren([
       addExpenseRoute,
       editExpenseRoute,
       tripNotFoundRoute,
-      participantsRoute,
       packingListRoute,
     ]),
   ]),
