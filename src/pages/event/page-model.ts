@@ -72,7 +72,7 @@ export const useEventPageModel = ({
 }: UseEventPageModelProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { tripId } = useParams({ from: '/private/trips/$tripId/event' })
+  const { tripId } = useParams({ from: '/private/trips/$tripId/events' })
   const { errorHandler } = useErrorHandler()
   const queryClient = useQueryClient()
 

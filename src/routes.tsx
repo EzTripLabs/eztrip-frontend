@@ -179,7 +179,7 @@ const participantsRoute = createRoute({
 
 const eventRoute = createRoute({
   getParentRoute: () => tripsRoute,
-  path: '/$tripId/event',
+  path: '/$tripId/events',
   component: () => <EventPage />,
 })
 
