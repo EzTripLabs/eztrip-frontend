@@ -89,14 +89,14 @@ export const useEventPageModel = ({
   const [managingParticipantsItemId, setManagingParticipantsItemId] = useState<string | null>(null)
 
   const { data: event, isLoading } = useQuery({
-    queryKey: [QueryKeys.GetEvent, tripId],
+    queryKey: [QueryKeys.GetEvents, tripId],
     queryFn: ({ signal }) => getEventService(tripId, signal),
   })
 
   const { mutate: generateEvent, isPending: isGenerating } = useMutation({
     mutationFn: () => generateEventService(tripId),
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvent, tripId] })
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Event generated successfully'))
     },
     onError(error) {
@@ -130,7 +130,7 @@ export const useEventPageModel = ({
   const { mutate: addEventItem, isPending: isAddingItem } = useMutation({
     mutationFn: (values: EventItemFormValues) => addEventItemService(tripId, buildRequestBody(values)),
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvent, tripId] })
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Event item added successfully'))
       form.reset()
       setIsItemDrawerOpen(false)
@@ -148,7 +148,7 @@ export const useEventPageModel = ({
       return updateEventItemService(tripId, editingItem.id, buildRequestBody(values))
     },
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvent, tripId] })
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Event item updated successfully'))
       form.reset()
       setEditingItem(null)
@@ -162,7 +162,7 @@ export const useEventPageModel = ({
   const { mutate: deleteEventItem } = useMutation({
     mutationFn: (itemId: string) => deleteEventItemService(tripId, itemId),
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvent, tripId] })
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Event item removed successfully'))
     },
     onError(error) {
@@ -174,7 +174,7 @@ export const useEventPageModel = ({
     mutationFn: ({ eventId, userIds }: { eventId: string; userIds: string[] }) =>
       addEventParticipantsService(tripId, eventId, { userIds }),
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvent, tripId] })
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Participants added to event'))
     },
     onError(error) {
@@ -186,7 +186,7 @@ export const useEventPageModel = ({
     mutationFn: ({ eventId, userId }: { eventId: string; userId: string }) =>
       removeEventParticipantService(tripId, eventId, userId),
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvent, tripId] })
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Participant removed from event'))
     },
     onError(error) {
