@@ -1,5 +1,4 @@
 import {
-  ArrowLeftIcon,
   BusIcon,
   CheckIcon,
   CircleDollarSignIcon,
@@ -12,6 +11,7 @@ import {
 import { useId } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { PageHeader } from '@/components/page-header'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -81,7 +81,6 @@ export const ExpenseFormPageView = ({
   participants,
   selectedParticipantIds,
   toggleParticipant,
-  goBack,
   lockedParticipantId,
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
@@ -96,15 +95,7 @@ export const ExpenseFormPageView = ({
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center border-b border-border">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={goBack}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t(isEditMode ? 'Edit Expense' : 'Add Expense')}</h1>
-        </div>
-      </header>
+      <PageHeader title={t(isEditMode ? 'Edit Expense' : 'Add Expense')} goBackTo="/trips/$tripId/expenses" />
 
       <form className="flex-1 w-full flex flex-col overflow-y-hidden" onSubmit={handleSubmitExpense}>
         <main className="flex-1 w-full p-4 flex flex-col gap-1 overflow-y-auto">

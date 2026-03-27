@@ -32,7 +32,7 @@ export const TripsPageView = ({
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="p-2 w-full flex items-center justify-between border-b border-border">
+      <header className="py-2 px-4 w-full flex items-center justify-between border-b border-border">
         <EzTripIcon className="h-12 w-30" />
 
         <UserSettingsSheet
