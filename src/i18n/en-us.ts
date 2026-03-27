@@ -232,9 +232,9 @@ export const translationEnUs: TranslationContract = {
   'Add participants': 'Add participants',
   'No participants in this trip yet.': 'No participants in this trip yet.',
   'Event generated successfully': 'Event generated successfully',
-  'Event item added successfully': 'Event item added successfully',
-  'Event item updated successfully': 'Event item updated successfully',
-  'Event item removed successfully': 'Event item removed successfully',
+  'Event added successfully': 'Event added successfully',
+  'Event updated successfully': 'Event updated successfully',
+  'Event removed successfully': 'Event removed successfully',
   'Participants added to event': 'Participants added to event',
   'Participant removed from event': 'Participant removed from event',
   // #endregion

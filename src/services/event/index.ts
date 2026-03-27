@@ -1,49 +1,58 @@
-import axios from 'axios'
-import type { AddEventItemRequest, AddEventParticipantsRequest, EventResponse } from '@/types/event-types'
+import type { AvgCost, Event } from '@/types/event-types'
 import { eztripApi } from '../eztrip-api'
 
-export type GetEventService = (tripId: string, signal: AbortSignal) => Promise<EventResponse | null>
+export type GetEventsService = (tripId: string, signal: AbortSignal) => Promise<Event[]>
 
-export const getEventService: GetEventService = async (tripId, signal) => {
-  try {
-    const { data } = await eztripApi.get(`/trips/${tripId}/events`, { signal })
+export const getEventsService: GetEventsService = async (tripId, signal) => {
+  const { data } = await eztripApi.get(`/trips/${tripId}/events`, { signal })
 
-    return data
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 404) {
-      return null
-    }
-
-    throw error
-  }
+  return data?.items ?? []
 }
 
-export type GenerateEventService = (tripId: string) => Promise<{ tripId: string }>
+export type GenerateEventsService = (tripId: string) => Promise<void>
 
-export const generateEventService: GenerateEventService = async tripId => {
-  const { data } = await eztripApi.post(`/trips/${tripId}/events/generate`, {})
+export const generateEventsService: GenerateEventsService = async tripId => {
+  const { data } = await eztripApi.post(`/trips/${tripId}/events/generate`)
 
   return data
 }
 
-export type AddEventItemService = (tripId: string, body: AddEventItemRequest) => Promise<{ itemId: string }>
+export type AddEventRequest = {
+  date: string
+  name: string
+  address?: string
+  description?: string
+  avgCost?: AvgCost
+  participantIds?: string[]
+}
 
-export const addEventItemService: AddEventItemService = async (tripId, body) => {
+export type AddEventService = (tripId: string, body: AddEventRequest) => Promise<{ itemId: string }>
+
+export const addEventService: AddEventService = async (tripId, body) => {
   const { data } = await eztripApi.post(`/trips/${tripId}/events`, body)
 
   return data
 }
 
-export type UpdateEventItemService = (tripId: string, itemId: string, body: AddEventItemRequest) => Promise<void>
-
-export const updateEventItemService: UpdateEventItemService = async (tripId, itemId, body) => {
-  await eztripApi.put(`/trips/${tripId}/events/${itemId}`, body)
+export type UpdateEventRequest = {
+  date: string
+  name: string
+  address?: string
+  description?: string
+  avgCost?: AvgCost
+  participantIds?: string[]
 }
 
-export type DeleteEventItemService = (tripId: string, itemId: string) => Promise<void>
+export type UpdateEventService = (tripId: string, eventId: string, body: UpdateEventRequest) => Promise<void>
 
-export const deleteEventItemService: DeleteEventItemService = async (tripId, itemId) => {
-  await eztripApi.delete(`/trips/${tripId}/events/${itemId}`)
+export const updateEventService: UpdateEventService = async (tripId, eventId, body) => {
+  await eztripApi.put(`/trips/${tripId}/events/${eventId}`, body)
+}
+
+export type DeleteEventService = (tripId: string, eventId: string) => Promise<void>
+
+export const deleteEventService: DeleteEventService = async (tripId, eventId) => {
+  await eztripApi.delete(`/trips/${tripId}/events/${eventId}`)
 }
 
 export type AddEventParticipantsService = (
@@ -60,4 +69,8 @@ export type RemoveEventParticipantService = (tripId: string, eventId: string, us
 
 export const removeEventParticipantService: RemoveEventParticipantService = async (tripId, eventId, userId) => {
   await eztripApi.delete(`/trips/${tripId}/events/${eventId}/participants/${userId}`)
+}
+
+export type AddEventParticipantsRequest = {
+  userIds: string[]
 }

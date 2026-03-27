@@ -7,48 +7,48 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import type {
-  AddEventItemService,
   AddEventParticipantsService,
-  DeleteEventItemService,
-  GenerateEventService,
-  GetEventService,
+  AddEventService,
+  DeleteEventService,
+  GenerateEventsService,
+  GetEventsService,
   RemoveEventParticipantService,
-  UpdateEventItemService,
+  UpdateEventService,
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
-import type { AvgCost, EventDayGroup, EventItem } from '@/types/event-types'
+import type { AvgCost, Event, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 type UseEventPageModelProps = {
   getTripByIdService: GetTripByIdService
-  getEventService: GetEventService
-  generateEventService: GenerateEventService
-  addEventItemService: AddEventItemService
-  updateEventItemService: UpdateEventItemService
-  deleteEventItemService: DeleteEventItemService
+  getEventsService: GetEventsService
+  generateEventsService: GenerateEventsService
+  addEventService: AddEventService
+  updateEventService: UpdateEventService
+  deleteEventService: DeleteEventService
   addEventParticipantsService: AddEventParticipantsService
   removeEventParticipantService: RemoveEventParticipantService
 }
 
-const groupItemsByDate = (items: { date: string }[]): EventDayGroup[] => {
-  const groups = new Map<string, EventDayGroup>()
+const groupEventsByDay = (events: Event[]): EventsGroupedByDay[] => {
+  const groups = new Map<string, EventsGroupedByDay>()
 
-  for (const item of items) {
-    const dateKey = item.date.split('T')[0]
+  for (const event of events) {
+    const dateKey = event.date.split('T')[0]
     const existing = groups.get(dateKey)
 
     if (existing) {
-      existing.items.push(item as EventDayGroup['items'][number])
+      existing.events.push(event)
     } else {
-      groups.set(dateKey, { date: dateKey, items: [item as EventDayGroup['items'][number]] })
+      groups.set(dateKey, { date: dateKey, events: [event] })
     }
   }
 
   return [...groups.values()].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 }
 
-const eventItemFormSchema = z.object({
+const eventFormSchema = z.object({
   date: z.string().min(1, { message: 'Data é obrigatória' }),
   time: z.string().min(1, { message: 'Horário é obrigatório' }),
   name: z.string().min(2, { message: 'Nome deve ter pelo menos 2 caracteres' }).max(255),
@@ -58,15 +58,15 @@ const eventItemFormSchema = z.object({
   participantIds: z.array(z.string()).optional(),
 })
 
-export type EventItemFormValues = z.infer<typeof eventItemFormSchema>
+export type EventFormValues = z.infer<typeof eventFormSchema>
 
 export const useEventPageModel = ({
   getTripByIdService,
-  getEventService,
-  generateEventService,
-  addEventItemService,
-  updateEventItemService,
-  deleteEventItemService,
+  getEventsService,
+  generateEventsService,
+  addEventService,
+  updateEventService,
+  deleteEventService,
   addEventParticipantsService,
   removeEventParticipantService,
 }: UseEventPageModelProps) => {
@@ -84,19 +84,21 @@ export const useEventPageModel = ({
 
   const participants = tripSummary?.participants ?? []
 
-  const [isItemDrawerOpen, setIsItemDrawerOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState<EventItem | null>(null)
+  const [isEventDrawerOpen, setIsEventDrawerOpen] = useState(false)
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null)
   const [managingParticipantsItemId, setManagingParticipantsItemId] = useState<string | null>(null)
 
-  const { data: event, isLoading } = useQuery({
+  const { data: events, isLoading } = useQuery({
     queryKey: [QueryKeys.GetEvents, tripId],
-    queryFn: ({ signal }) => getEventService(tripId, signal),
+    queryFn: ({ signal }) => getEventsService(tripId, signal),
+    initialData: [],
   })
 
-  const { mutate: generateEvent, isPending: isGenerating } = useMutation({
-    mutationFn: () => generateEventService(tripId),
+  const { mutate: generateEvents, isPending: isGenerating } = useMutation({
+    mutationFn: () => generateEventsService(tripId),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
+
       toast.success(t('Event generated successfully'))
     },
     onError(error) {
@@ -104,8 +106,8 @@ export const useEventPageModel = ({
     },
   })
 
-  const form = useForm<EventItemFormValues>({
-    resolver: zodResolver(eventItemFormSchema),
+  const form = useForm<EventFormValues>({
+    resolver: zodResolver(eventFormSchema),
     mode: 'onTouched',
     defaultValues: {
       date: '',
@@ -118,7 +120,7 @@ export const useEventPageModel = ({
     },
   })
 
-  const buildRequestBody = (values: EventItemFormValues) => ({
+  const buildRequestBody = (values: EventFormValues) => ({
     date: `${values.date}T${values.time}:00`,
     name: values.name,
     address: values.address || undefined,
@@ -127,43 +129,43 @@ export const useEventPageModel = ({
     participantIds: values.participantIds?.length ? values.participantIds : undefined,
   })
 
-  const { mutate: addEventItem, isPending: isAddingItem } = useMutation({
-    mutationFn: (values: EventItemFormValues) => addEventItemService(tripId, buildRequestBody(values)),
+  const { mutate: addEvent, isPending: isAddEventLoading } = useMutation({
+    mutationFn: (values: EventFormValues) => addEventService(tripId, buildRequestBody(values)),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-      toast.success(t('Event item added successfully'))
+      toast.success(t('Event added successfully'))
       form.reset()
-      setIsItemDrawerOpen(false)
+      setIsEventDrawerOpen(false)
     },
     onError(error) {
       errorHandler(error)
     },
   })
 
-  const { mutate: updateEventItem, isPending: isUpdatingItem } = useMutation({
-    mutationFn: (values: EventItemFormValues) => {
-      if (!editingItem) {
-        throw new Error('No item selected for editing')
+  const { mutate: updateEvent, isPending: isUpdateEventLoading } = useMutation({
+    mutationFn: (values: EventFormValues) => {
+      if (!editingEvent) {
+        throw new Error('No event selected for editing')
       }
-      return updateEventItemService(tripId, editingItem.id, buildRequestBody(values))
+      return updateEventService(tripId, editingEvent.id, buildRequestBody(values))
     },
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-      toast.success(t('Event item updated successfully'))
+      toast.success(t('Event updated successfully'))
       form.reset()
-      setEditingItem(null)
-      setIsItemDrawerOpen(false)
+      setEditingEvent(null)
+      setIsEventDrawerOpen(false)
     },
     onError(error) {
       errorHandler(error)
     },
   })
 
-  const { mutate: deleteEventItem } = useMutation({
-    mutationFn: (itemId: string) => deleteEventItemService(tripId, itemId),
+  const { mutate: deleteEvent } = useMutation({
+    mutationFn: (eventId: string) => deleteEventService(tripId, eventId),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-      toast.success(t('Event item removed successfully'))
+      toast.success(t('Event removed successfully'))
     },
     onError(error) {
       errorHandler(error)
@@ -195,56 +197,56 @@ export const useEventPageModel = ({
   })
 
   const openAddDrawer = () => {
-    setEditingItem(null)
+    setEditingEvent(null)
     form.reset({ date: '', time: '', name: '', address: '', description: '', avgCost: undefined, participantIds: [] })
-    setIsItemDrawerOpen(true)
+    setIsEventDrawerOpen(true)
   }
 
-  const openEditDrawer = (item: EventItem) => {
-    setEditingItem(item)
+  const openEditDrawer = (event: Event) => {
+    setEditingEvent(event)
     form.reset({
-      date: item.date.split('T')[0],
-      time: item.date.includes('T') ? item.date.split('T')[1].slice(0, 5) : '',
-      name: item.name,
-      address: item.address ?? '',
-      description: item.description ?? '',
-      avgCost: item.avgCost ?? undefined,
+      date: event.date.split('T')[0],
+      time: event.date.includes('T') ? event.date.split('T')[1].slice(0, 5) : '',
+      name: event.name,
+      address: event.address ?? '',
+      description: event.description ?? '',
+      avgCost: event.avgCost ?? undefined,
     })
-    setIsItemDrawerOpen(true)
+    setIsEventDrawerOpen(true)
   }
 
-  const handleItemFormSubmit = form.handleSubmit(values => {
-    if (editingItem) {
-      updateEventItem(values)
+  const handleEventFormSubmit = form.handleSubmit(values => {
+    if (editingEvent) {
+      updateEvent(values)
     } else {
-      addEventItem(values)
+      addEvent(values)
     }
   })
 
-  const isSubmittingItem = isAddingItem || isUpdatingItem
+  const isSubmittingForm = isAddEventLoading || isUpdateEventLoading
 
-  const groupedDays = event?.items ? groupItemsByDate(event.items) : []
+  const eventsGroupedByDay = groupEventsByDay(events)
 
   return {
     navigate,
     tripId,
-    event,
+    events,
     isLoading,
-    groupedDays,
-    generateEvent,
+    eventsGroupedByDay,
+    generateEvents,
     isGenerating,
-    isItemDrawerOpen,
-    setIsItemDrawerOpen,
-    editingItem,
+    isEventDrawerOpen,
+    setIsEventDrawerOpen,
+    editingEvent,
     openAddDrawer,
     openEditDrawer,
-    deleteEventItem,
+    deleteEvent,
     form,
-    handleItemFormSubmit,
-    isSubmittingItem,
+    handleEventFormSubmit,
+    isSubmittingForm,
     participants,
-    managingParticipantsItem: event?.items.find(i => i.id === managingParticipantsItemId) ?? null,
-    setManagingParticipantsItem: (item: EventItem | null) => setManagingParticipantsItemId(item?.id ?? null),
+    managingParticipantsItem: events.find(i => i.id === managingParticipantsItemId) ?? null,
+    setManagingParticipantsItem: (item: Event | null) => setManagingParticipantsItemId(item?.id ?? null),
     addParticipants,
     removeParticipant,
   }

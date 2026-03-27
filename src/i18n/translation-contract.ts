@@ -204,21 +204,17 @@
   'Address': string
   'optional': string
   'e.g. Av. Paulista, 1000': string
-  'Description': string
   'Brief description of the place': string
   'Average cost': string
-  'Add': string
-  'Cancel': string
   'Edit': string
-  'Delete': string
   'Close': string
   'In this event': string
   'Add participants': string
   'No participants in this trip yet.': string
   'Event generated successfully': string
-  'Event item added successfully': string
-  'Event item updated successfully': string
-  'Event item removed successfully': string
+  'Event added successfully': string
+  'Event updated successfully': string
+  'Event removed successfully': string
   'Participants added to event': string
   'Participant removed from event': string
   // #endregion

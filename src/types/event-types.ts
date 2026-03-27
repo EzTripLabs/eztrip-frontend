@@ -1,6 +1,6 @@
 export type AvgCost = 'low' | 'medium' | 'high'
 
-export type EventItem = {
+export type Event = {
   id: string
   date: string
   name: string
@@ -10,24 +10,7 @@ export type EventItem = {
   participantIds: string[]
 }
 
-export type EventResponse = {
-  items: EventItem[]
-}
-
-export type EventDayGroup = {
+export type EventsGroupedByDate = {
   date: string
-  items: EventItem[]
-}
-
-export type AddEventItemRequest = {
-  date: string
-  name: string
-  address?: string
-  description?: string
-  avgCost?: AvgCost
-  participantIds?: string[]
-}
-
-export type AddEventParticipantsRequest = {
-  userIds: string[]
+  events: Event[]
 }

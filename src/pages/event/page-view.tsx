@@ -27,7 +27,7 @@ import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
-import type { AvgCost, EventDayGroup, EventItem } from '@/types/event-types'
+import type { AvgCost, Event, EventsGroupedByDate } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useEventPageModel } from './page-model'
@@ -46,20 +46,20 @@ const formatTimeFromDate = (isoDate: string) => {
 
 export const EventPageView = ({
   navigate,
-  event,
+  events,
   isLoading,
-  groupedDays,
-  generateEvent,
+  eventsGroupedByDay,
+  generateEvents,
   isGenerating,
-  isItemDrawerOpen,
-  setIsItemDrawerOpen,
-  editingItem,
+  isEventDrawerOpen,
+  setIsEventDrawerOpen,
+  editingEvent,
   openAddDrawer,
   openEditDrawer,
-  deleteEventItem,
+  deleteEvent,
   form,
-  handleItemFormSubmit,
-  isSubmittingItem,
+  handleEventFormSubmit,
+  isSubmittingForm,
   participants,
   managingParticipantsItem,
   setManagingParticipantsItem,
@@ -72,7 +72,7 @@ export const EventPageView = ({
     return <EventPageLoading navigate={navigate} />
   }
 
-  const hasEvent = event?.items && event.items.length > 0
+  const hasEvent = events.length > 0
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -82,7 +82,7 @@ export const EventPageView = ({
             <ArrowLeftIcon className="size-6" />
           </button>
 
-          <h1 className="text-xl font-semibold">{t('Event')}</h1>
+          <h1 className="text-xl font-semibold">{t('Events')}</h1>
         </div>
 
         {hasEvent && (
@@ -93,17 +93,17 @@ export const EventPageView = ({
       </header>
 
       {!hasEvent ? (
-        <RoadmapEmpty onGenerate={generateEvent} isGenerating={isGenerating} onAddManually={openAddDrawer} />
+        <EventsPageEmpty onGenerate={generateEvents} isGenerating={isGenerating} onAddManually={openAddDrawer} />
       ) : (
         <main className="w-full flex-1 overflow-y-auto">
           <div className="px-4 py-4 flex flex-col gap-6">
-            {groupedDays.map(day => (
+            {eventsGroupedByDay.map(day => (
               <DaySection
                 key={day.date}
                 day={day}
                 participants={participants}
                 onEdit={openEditDrawer}
-                onDelete={deleteEventItem}
+                onDelete={deleteEvent}
                 onManageParticipants={setManagingParticipantsItem}
               />
             ))}
@@ -111,18 +111,18 @@ export const EventPageView = ({
         </main>
       )}
 
-      <ItemFormDrawer
-        isOpen={isItemDrawerOpen}
-        onOpenChange={setIsItemDrawerOpen}
+      <EventFormDrawer
+        isOpen={isEventDrawerOpen}
+        onOpenChange={setIsEventDrawerOpen}
         form={form}
-        onSubmit={handleItemFormSubmit}
-        isSubmitting={isSubmittingItem}
-        isEditing={!!editingItem}
+        onSubmit={handleEventFormSubmit}
+        isSubmitting={isSubmittingForm}
+        isEditing={!!editingEvent}
         participants={participants}
       />
 
       <ManageParticipantsDrawer
-        item={managingParticipantsItem}
+        event={managingParticipantsItem}
         onClose={() => setManagingParticipantsItem(null)}
         participants={participants}
         onAdd={(eventId, userIds) => addParticipants({ eventId, userIds })}
@@ -132,7 +132,7 @@ export const EventPageView = ({
   )
 }
 
-const RoadmapEmpty = ({
+const EventsPageEmpty = ({
   onGenerate,
   isGenerating,
   onAddManually,
@@ -174,7 +174,7 @@ const RoadmapEmpty = ({
   )
 }
 
-const ItemFormDrawer = ({
+const EventFormDrawer = ({
   isOpen,
   onOpenChange,
   form,
@@ -401,11 +401,11 @@ const DaySection = ({
   onDelete,
   onManageParticipants,
 }: {
-  day: EventDayGroup
+  day: EventsGroupedByDate
   participants: ParticipantSummary[]
-  onEdit: (item: EventItem) => void
-  onDelete: (itemId: string) => void
-  onManageParticipants: (item: EventItem) => void
+  onEdit: (event: Event) => void
+  onDelete: (eventId: string) => void
+  onManageParticipants: (event: Event) => void
 }) => {
   return (
     <section className="flex flex-col gap-3">
@@ -420,15 +420,15 @@ const DaySection = ({
       </div>
 
       <div className="flex flex-col gap-3">
-        {day.items.map((item, index) => (
-          <ItemCard
-            key={item.id}
-            item={item}
+        {day.events.map((event, index) => (
+          <EventCard
+            key={event.id}
+            event={event}
             index={index}
             participants={participants}
-            onEdit={() => onEdit(item)}
-            onDelete={() => onDelete(item.id)}
-            onManageParticipants={() => onManageParticipants(item)}
+            onEdit={() => onEdit(event)}
+            onDelete={() => onDelete(event.id)}
+            onManageParticipants={() => onManageParticipants(event)}
           />
         ))}
       </div>
@@ -451,15 +451,15 @@ const costConfig: Record<string, { label: string; className: string }> = {
   },
 }
 
-const ItemCard = ({
-  item,
+const EventCard = ({
+  event,
   index,
   participants,
   onEdit,
   onDelete,
   onManageParticipants,
 }: {
-  item: EventItem
+  event: Event
   index: number
   participants: ParticipantSummary[]
   onEdit: () => void
@@ -467,9 +467,9 @@ const ItemCard = ({
   onManageParticipants: () => void
 }) => {
   const { t } = useTranslation()
-  const cost = item.avgCost ? costConfig[item.avgCost] : undefined
+  const cost = event.avgCost ? costConfig[event.avgCost] : undefined
 
-  const itemParticipants = participants.filter(p => item.participantIds.includes(p.userId))
+  const itemParticipants = participants.filter(p => event.participantIds.includes(p.userId))
 
   return (
     <div className="relative flex gap-3">
@@ -484,7 +484,7 @@ const ItemCard = ({
       <div className="flex-1 min-w-0 pb-1 mb-2">
         <div className="w-full bg-card rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold leading-snug min-w-0 break-words flex-1">{item.name}</h3>
+            <h3 className="text-sm font-semibold leading-snug min-w-0 break-words flex-1">{event.name}</h3>
 
             <div className="flex items-center gap-1 shrink-0">
               {cost && (
@@ -542,19 +542,19 @@ const ItemCard = ({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
             <div className="flex items-center gap-1">
               <ClockIcon className="size-3 shrink-0" />
-              <span className="text-xs">{formatTimeFromDate(item.date)}</span>
+              <span className="text-xs">{formatTimeFromDate(event.date)}</span>
             </div>
 
-            {item.address && (
+            {event.address && (
               <div className="flex items-center gap-1 min-w-0">
                 <MapPinIcon className="size-3 shrink-0" />
-                <span className="text-xs truncate">{item.address}</span>
+                <span className="text-xs truncate">{event.address}</span>
               </div>
             )}
           </div>
 
-          {item.description && (
-            <p className="text-xs text-muted-foreground leading-relaxed break-words">{item.description}</p>
+          {event.description && (
+            <p className="text-xs text-muted-foreground leading-relaxed break-words">{event.description}</p>
           )}
 
           {itemParticipants.length > 0 && (
@@ -574,13 +574,13 @@ const ItemCard = ({
 }
 
 const ManageParticipantsDrawer = ({
-  item,
+  event,
   onClose,
   participants,
   onAdd,
   onRemove,
 }: {
-  item: EventItem | null
+  event: Event | null
   onClose: () => void
   participants: ParticipantSummary[]
   onAdd: (eventId: string, userIds: string[]) => void
@@ -589,11 +589,11 @@ const ManageParticipantsDrawer = ({
   const { t } = useTranslation()
   const [selectedToAdd, setSelectedToAdd] = useState<string[]>([])
 
-  if (!item) {
+  if (!event) {
     return null
   }
 
-  const currentParticipantIds = item.participantIds
+  const currentParticipantIds = event.participantIds
   const availableToAdd = participants.filter(p => !currentParticipantIds.includes(p.userId))
   const currentParticipants = participants.filter(p => currentParticipantIds.includes(p.userId))
 
@@ -603,14 +603,14 @@ const ManageParticipantsDrawer = ({
 
   const handleConfirmAdd = () => {
     if (selectedToAdd.length > 0) {
-      onAdd(item.id, selectedToAdd)
+      onAdd(event.id, selectedToAdd)
       setSelectedToAdd([])
     }
   }
 
   return (
     <Drawer
-      open={!!item}
+      open={!!event}
       onOpenChange={open => {
         if (!open) {
           setSelectedToAdd([])
@@ -642,7 +642,7 @@ const ManageParticipantsDrawer = ({
                   <button
                     type="button"
                     className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                    onClick={() => onRemove(item.id, p.userId)}
+                    onClick={() => onRemove(event.id, p.userId)}
                   >
                     <XIcon className="size-4" />
                   </button>
