@@ -1,8 +1,9 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
 import { useSearch } from '@tanstack/react-router'
-import { ArrowLeftIcon, EllipsisVerticalIcon, ShareIcon, UserXIcon } from 'lucide-react'
+import { EllipsisVerticalIcon, ShareIcon, UserXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AccessRequestsDrawer } from '@/components/access-requests-drawer'
+import { PageHeader } from '@/components/page-header'
 import { ShareInvitationLinkDrawer } from '@/components/share-invitation-link-drawer'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -16,7 +17,6 @@ import type { useParticipantsPageModel } from './page-model'
 export const ParticipantsPageView = ({
   tripId,
   userSummary,
-  navigate,
   invitationLink,
   isInvitationLinkLoading,
   onShareInvitationLinkDrawerOpenChange,
@@ -34,15 +34,8 @@ export const ParticipantsPageView = ({
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center border-b border-border">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate({ to: '..' })}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
+      <PageHeader title={t('Participants')} />
 
-          <h1 className="text-xl font-semibold">{t('Trip')}</h1>
-        </div>
-      </header>
       <main className="w-full p-4 flex flex-col gap-4">
         {hasPermission('Invitations.InviteOtherParticipants') && (
           <section className="flex flex-col items-center gap-2">
