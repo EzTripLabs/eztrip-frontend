@@ -27,11 +27,11 @@ describe('<AuthCallbackPage />', () => {
   })
 
   const ComponentToRender = () => {
-    const props = useAuthCallbackPageModel({
+    useAuthCallbackPageModel({
       refreshService: refreshServiceMock,
     })
 
-    return <AuthCallbackPageView {...props} />
+    return <AuthCallbackPageView />
   }
 
   it('should finish sign-in and navigate to trips by default', async () => {
