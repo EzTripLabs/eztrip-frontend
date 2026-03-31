@@ -2,12 +2,19 @@ import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EzTripIcon } from '@/components/eztrip-icon'
+import { GoogleIcon } from '@/components/google-icon'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import type { useLoginPageModel } from './page-model'
 
-export const LoginPageView = ({ register, handleSubmit, errors, isPending }: ReturnType<typeof useLoginPageModel>) => {
+export const LoginPageView = ({
+  register,
+  handleSubmit,
+  errors,
+  isPending,
+  continueWithGoogle,
+}: ReturnType<typeof useLoginPageModel>) => {
   const { t } = useTranslation()
 
   const emailId = useId()
@@ -64,6 +71,18 @@ export const LoginPageView = ({ register, handleSubmit, errors, isPending }: Ret
 
           <Button data-testid="submit-button" className="w-full" disabled={isPending}>
             {t('Login')}
+          </Button>
+
+          <Button
+            type="button"
+            variant="secondary"
+            data-testid="google-sign-in-button"
+            className="w-full"
+            onClick={continueWithGoogle}
+          >
+            <GoogleIcon className="size-5 shrink-0" />
+
+            {t('Continue with Google')}
           </Button>
 
           <FieldDescription className="px-6 text-center">

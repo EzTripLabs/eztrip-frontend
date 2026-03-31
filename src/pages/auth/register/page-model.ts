@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod/v4'
-import type { RegisterService } from '@/services/auth'
+import { type RedirectToGoogleSignInService, type RegisterService } from '@/services/auth'
 import { passwordPattern } from '@/utils/password-regex'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
@@ -26,9 +26,12 @@ const registerFormSchema = z
     path: ['confirmPassword'],
   })
 
-type RegisterFormSchema = z.infer<typeof registerFormSchema>
+type UseRegisterPageModel = {
+  registerService: RegisterService
+  redirectToGoogleSignInService: RedirectToGoogleSignInService
+}
 
-export const useRegisterPageModel = ({ registerService }: { registerService: RegisterService }) => {
+export const useRegisterPageModel = ({ registerService, redirectToGoogleSignInService }: UseRegisterPageModel) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { redirectTo } = useSearch({ strict: false })
@@ -38,7 +41,7 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterFormSchema>({
+  } = useForm({
     resolver: zodResolver(registerFormSchema),
   })
 
@@ -64,5 +67,6 @@ export const useRegisterPageModel = ({ registerService }: { registerService: Reg
     ),
     errors,
     isPending,
+    continueWithGoogle: () => redirectToGoogleSignInService(redirectTo),
   }
 }

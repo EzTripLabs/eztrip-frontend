@@ -1,5 +1,6 @@
 ﻿import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import z from 'zod'
+import { AuthCallbackPage } from '@/pages/auth/callback/page'
 import { ForgotPasswordPage } from '@/pages/auth/forgot-password/page'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
@@ -92,6 +93,15 @@ const loginRoute = createRoute({
   path: '/login',
   component: () => <LoginPage />,
   validateSearch: authFlowSearchSchema,
+})
+
+const authCallbackRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/auth/callback',
+  component: () => <AuthCallbackPage />,
+  validateSearch: authFlowSearchSchema.extend({
+    error: z.string().optional().catch(''),
+  }),
 })
 
 const signInRoute = createRoute({
@@ -228,6 +238,7 @@ const routeTree = rootRoute.addChildren([
     registerRoute,
     signUpRoute,
     loginRoute,
+    authCallbackRoute,
     signInRoute,
     forgotPasswordRoute,
     verifyEmailRoute,

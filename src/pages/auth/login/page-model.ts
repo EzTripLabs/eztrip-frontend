@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod/v4'
-import type { LoginService } from '@/services/auth'
+import { type LoginService, type RedirectToGoogleSignInService } from '@/services/auth'
 import { useAuthStore } from '@/stores/auth-store'
 import { hasBackendMessage } from '@/utils/has-backend-message'
 import { useErrorHandler } from '@/utils/use-error-handler'
@@ -13,9 +13,12 @@ const loginFormSchema = z.object({
   password: z.string().min(1, { message: 'Password is required' }),
 })
 
-type LoginFormSchema = z.infer<typeof loginFormSchema>
+type UseLoginPageModelProps = {
+  loginService: LoginService
+  redirectToGoogleSignInService: RedirectToGoogleSignInService
+}
 
-export const useLoginPageModel = ({ loginService }: { loginService: LoginService }) => {
+export const useLoginPageModel = ({ loginService, redirectToGoogleSignInService }: UseLoginPageModelProps) => {
   const navigate = useNavigate()
   const { redirectTo } = useSearch({ strict: false })
   const { errorHandler } = useErrorHandler()
@@ -25,7 +28,7 @@ export const useLoginPageModel = ({ loginService }: { loginService: LoginService
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFormSchema>({
+  } = useForm({
     resolver: zodResolver(loginFormSchema),
   })
 
@@ -50,5 +53,6 @@ export const useLoginPageModel = ({ loginService }: { loginService: LoginService
     handleSubmit: handleSubmit(data => mutate(data)),
     isPending,
     errors,
+    continueWithGoogle: () => redirectToGoogleSignInService(redirectTo),
   }
 }

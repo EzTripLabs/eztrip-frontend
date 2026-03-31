@@ -1,8 +1,8 @@
-﻿import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { AxiosError } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { LoginService } from '@/services/auth'
+import type { LoginService, RedirectToGoogleSignInService } from '@/services/auth'
 import { renderWithProviders } from '../../../utils/tests/render-with-providers'
 import { useLoginPageModel } from './page-model'
 import { LoginPageView } from './page-view'
@@ -23,13 +23,19 @@ const fakeLoginServiceResponse = {
 
 describe('<LoginPage />', () => {
   const loginServiceMock = vi.fn<LoginService>()
+  const redirectToGoogleSignInServiceMock = vi.fn<RedirectToGoogleSignInService>()
 
   beforeEach(() => {
     loginServiceMock.mockClear()
+    redirectToGoogleSignInServiceMock.mockClear()
   })
 
   const ComponentToRender = () => {
-    const props = useLoginPageModel({ loginService: loginServiceMock })
+    const props = useLoginPageModel({
+      loginService: loginServiceMock,
+      redirectToGoogleSignInService: redirectToGoogleSignInServiceMock,
+    })
+
     return <LoginPageView {...props} />
   }
 
@@ -44,6 +50,7 @@ describe('<LoginPage />', () => {
     expect(screen.getByTestId('submit-button')).toBeInTheDocument()
     expect(screen.getByTestId('register-link')).toBeInTheDocument()
     expect(screen.getByTestId('forgot-password-link')).toBeInTheDocument()
+    expect(screen.getByTestId('google-sign-in-button')).toBeInTheDocument()
   })
 
   it('should show validation errors when submitting empty form', async () => {
@@ -122,6 +129,16 @@ describe('<LoginPage />', () => {
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('location-path')).toHaveTextContent('/trips')
+  })
+
+  it('should redirect user to google sign-in flow', async () => {
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: '/login?redirectTo=%2Finvitation%2Fabc',
+    })
+
+    await userEvent.click(screen.getByTestId('google-sign-in-button'))
+
+    expect(redirectToGoogleSignInServiceMock).toHaveBeenCalledWith('/invitation/abc')
   })
 
   it('should navigate to verify email page when backend returns email not verified', async () => {

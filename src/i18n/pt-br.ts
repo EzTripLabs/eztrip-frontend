@@ -13,6 +13,7 @@ export const translationPtBr: TranslationContract = {
     'Senha deve conter letra maiúscula, minúscula, número e símbolo',
   'Login to your account': 'Faça login na sua conta',
   'Login': 'Entrar',
+  'Continue with Google': 'Continuar com Google',
   "Don't have an account?": 'Não tem uma conta?',
   'Sign up': 'Cadastre-se',
   'Invalid credentials': 'Credenciais inválidas',
@@ -103,6 +104,14 @@ export const translationPtBr: TranslationContract = {
   'The requested resource was not found.': 'O recurso solicitado não foi encontrado.',
   'A server error occurred. Please try again later.': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
   'An unexpected error occurred. Please try again.': 'Ocorreu um erro inesperado. Tente novamente.',
+  'Finishing sign-in...': 'Finalizando login...',
+  'This account uses Google sign-in. Please continue with Google.':
+    'Esta conta usa login com Google. Continue com o Google.',
+  'An account with this email already exists. Please sign in with your password first.':
+    'Já existe uma conta com este e-mail. Faça login com sua senha primeiro.',
+  'Google account email is not verified': 'O e-mail da conta Google não está verificado',
+  'Google authentication session expired. Please try again.':
+    'A sessão de autenticação com Google expirou. Tente novamente.',
   'Participants': 'Participantes',
   'Invite people on the trip': 'Convidar pessoas para a viagem',
   'You': 'Você',

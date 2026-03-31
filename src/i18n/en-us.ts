@@ -13,6 +13,7 @@ export const translationEnUs: TranslationContract = {
     'Password must contain an uppercase letter, a lowercase letter, a number and a symbol',
   'Login to your account': 'Login to your account',
   'Login': 'Login',
+  'Continue with Google': 'Continue with Google',
   "Don't have an account?": "Don't have an account?",
   'Sign up': 'Sign up',
   'Invalid credentials': 'Invalid credentials',
@@ -104,6 +105,14 @@ export const translationEnUs: TranslationContract = {
   'The requested resource was not found.': 'The requested resource was not found.',
   'A server error occurred. Please try again later.': 'A server error occurred. Please try again later.',
   'An unexpected error occurred. Please try again.': 'An unexpected error occurred. Please try again.',
+  'Finishing sign-in...': 'Finishing sign-in...',
+  'This account uses Google sign-in. Please continue with Google.':
+    'This account uses Google sign-in. Please continue with Google.',
+  'An account with this email already exists. Please sign in with your password first.':
+    'An account with this email already exists. Please sign in with your password first.',
+  'Google account email is not verified': 'Google account email is not verified',
+  'Google authentication session expired. Please try again.':
+    'Google authentication session expired. Please try again.',
   'Participants': 'Participants',
   'Invite people on the trip': 'Invite people on the trip',
   'You': 'You',
