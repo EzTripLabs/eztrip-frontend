@@ -1,7 +1,10 @@
 ﻿import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import z from 'zod'
+import { ForgotPasswordPage } from '@/pages/auth/forgot-password/page'
 import { LoginPage } from '@/pages/auth/login/page'
 import { RegisterPage } from '@/pages/auth/register/page'
+import { ResetPasswordPage } from '@/pages/auth/reset-password/page'
+import { VerifyEmailPage } from '@/pages/auth/verify-email/page'
 import { CreateTripPage } from './pages/create-trip/page'
 import { RouteErrorPage } from './pages/error/page'
 import { EventPage } from './pages/event/page'
@@ -33,7 +36,7 @@ const publicRoute = createRoute({
   id: 'public',
   getParentRoute: () => rootRoute,
   beforeLoad: async ({ context, location }) => {
-    const mustIgnoreRedirect = location.pathname.startsWith('/invitation')
+    const mustIgnoreRedirect = ['/invitation'].some(path => location.pathname.startsWith(path))
 
     const itWasPreviouslyAuthenticated = browserStorage.get('logged-in') === 'true'
 
@@ -66,15 +69,17 @@ const indexRoute = createRoute({
   beforeLoad: () => redirect({ to: '/trips' }),
 })
 
-const registerRouteSearchSchema = z.object({
+const authFlowSearchSchema = z.object({
   redirectTo: z.string().optional().catch(''),
+  email: z.string().optional().catch(''),
+  token: z.string().optional().catch(''),
 })
 
 const registerRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/register',
   component: () => <RegisterPage />,
-  validateSearch: registerRouteSearchSchema,
+  validateSearch: authFlowSearchSchema,
 })
 
 const signUpRoute = createRoute({
@@ -83,21 +88,38 @@ const signUpRoute = createRoute({
   beforeLoad: () => redirect({ to: '/register' }),
 })
 
-const loginRouteSearchSchema = z.object({
-  redirectTo: z.string().optional().catch(''),
-})
-
 const loginRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/login',
   component: () => <LoginPage />,
-  validateSearch: loginRouteSearchSchema,
+  validateSearch: authFlowSearchSchema,
 })
 
 const signInRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/sign-in',
   beforeLoad: () => redirect({ to: '/login' }),
+})
+
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/forgot-password',
+  component: () => <ForgotPasswordPage />,
+  validateSearch: authFlowSearchSchema,
+})
+
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/verify-email',
+  component: () => <VerifyEmailPage />,
+  validateSearch: authFlowSearchSchema,
+})
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/reset-password',
+  component: () => <ResetPasswordPage />,
+  validateSearch: authFlowSearchSchema,
 })
 
 const invitationRoute = createRoute({
@@ -208,7 +230,17 @@ const packingListRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
-  publicRoute.addChildren([indexRoute, registerRoute, signUpRoute, loginRoute, signInRoute, invitationRoute]),
+  publicRoute.addChildren([
+    indexRoute,
+    registerRoute,
+    signUpRoute,
+    loginRoute,
+    signInRoute,
+    forgotPasswordRoute,
+    verifyEmailRoute,
+    resetPasswordRoute,
+    invitationRoute,
+  ]),
   privateRoute.addChildren([
     tripsRoute.addChildren([
       tripsIndexRoute,

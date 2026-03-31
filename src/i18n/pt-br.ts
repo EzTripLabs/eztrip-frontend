@@ -1,4 +1,4 @@
-import type { TranslationContract } from './translation-contract'
+﻿import type { TranslationContract } from './translation-contract'
 
 export const translationPtBr: TranslationContract = {
   'Trip': 'Viagem',
@@ -16,6 +16,7 @@ export const translationPtBr: TranslationContract = {
   "Don't have an account?": 'Não tem uma conta?',
   'Sign up': 'Cadastre-se',
   'Invalid credentials': 'Credenciais inválidas',
+  'Email not verified.': 'E-mail não verificado',
   'An unexpected error occurred': 'Ocorreu um erro inesperado',
   'Sign in': 'Fazer login',
   'Already have an account?': 'Ja tem uma conta?',
@@ -25,7 +26,36 @@ export const translationPtBr: TranslationContract = {
   'Create your account': 'Crie sua conta',
   'Create Account': 'Criar conta',
   'Account created successfully': 'Conta criada com sucesso',
-  'An account with that email already exists': 'Já existe uma conta com esse endereço de e-mail',
+  'Forgot your password?': 'Esqueceu sua senha?',
+  'Forgot password': 'Esqueci minha senha',
+  'Enter your email and we will send you a password reset link':
+    'Informe seu e-mail e enviaremos um link para redefinir sua senha',
+  'Send reset link': 'Enviar link de redefinição',
+  'Password reset email sent': 'E-mail de redefinição enviado',
+  'If an account exists for {{email}}, you will receive a password reset link shortly':
+    'Se existir uma conta para {{email}}, você receberá um link de redefinição em instantes',
+  'Back to login': 'Voltar para o login',
+  'Email verification pending': 'Verificação de e-mail pendente',
+  'We sent a verification link to {{email}}': 'Enviamos um link de verificação para {{email}}',
+  'Open your inbox and click the confirmation link to activate your account':
+    'Abra seu e-mail e clique no link de confirmação para ativar sua conta',
+  'Resend verification email': 'Reenviar e-mail de verificação',
+  'Verification email sent': 'E-mail de verificação enviado',
+  'Verify your email': 'Verifique seu e-mail',
+  'Confirming your email': 'Confirmando seu e-mail',
+  'We are confirming your email...': 'Estamos confirmando seu e-mail...',
+  'Your email has been verified successfully': 'Seu e-mail foi verificado com sucesso',
+  'Invalid or expired verification token': 'Token de verificação inválido ou expirado',
+  'Request a new verification email': 'Solicite um novo e-mail de verificação',
+  'Did not receive the email?': 'Não recebeu o e-mail?',
+  'Reset your password': 'Redefina sua senha',
+  'Enter your new password below': 'Digite sua nova senha abaixo',
+  'New Password': 'Nova senha',
+  'Confirm new password': 'Confirme a nova senha',
+  'Reset password': 'Redefinir senha',
+  'Your password has been updated. Please log in again.': 'Sua senha foi atualizada. Faça login novamente.',
+  'Invalid or expired password reset token': 'Token de redefinição inválido ou expirado',
+  'An account with that email already exists.': 'Já existe uma conta com esse endereço de e-mail.',
   'No trip planned': 'Nenhuma viagem planejada',
   'Plan a trip': 'Planejar uma viagem',
   'Profile': 'Perfil',
