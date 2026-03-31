@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+﻿import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EzTripIcon } from '@/components/eztrip-icon'
@@ -8,7 +8,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { useRegisterPageModel } from './page-model'
 
-export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<typeof useRegisterPageModel>) => {
+export const RegisterPageView = ({
+  register,
+  handleSubmit,
+  errors,
+  isPending,
+}: ReturnType<typeof useRegisterPageModel>) => {
   const { t } = useTranslation()
 
   const nameId = useId()
@@ -31,7 +36,15 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
           <Field>
             <Label htmlFor={nameId}>{t('Name')}</Label>
 
-            <Input id={nameId} type="name" placeholder="John Doe" data-testid="name-input" {...register('name')} />
+            <Input
+              id={nameId}
+              type="name"
+              autoComplete="name"
+              autoCapitalize="words"
+              placeholder="John Doe"
+              data-testid="name-input"
+              {...register('name')}
+            />
 
             <FieldError data-testid="name-error">{t(errors.name?.message ?? '')}</FieldError>
           </Field>
@@ -42,6 +55,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
             <Input
               id={emailId}
               type="email"
+              autoComplete="email"
               placeholder="m@example.com"
               data-testid="email-input"
               {...register('email')}
@@ -53,7 +67,13 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
           <Field>
             <Label htmlFor={passwordId}>{t('Password')}</Label>
 
-            <Input id={passwordId} type="password" data-testid="password-input" {...register('password')} />
+            <Input
+              id={passwordId}
+              type="password"
+              autoComplete="new-password"
+              data-testid="password-input"
+              {...register('password')}
+            />
 
             <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
           </Field>
@@ -64,6 +84,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
             <Input
               id={confirmPasswordId}
               type="password"
+              autoComplete="new-password"
               data-testid="confirm-password-input"
               {...register('confirmPassword')}
             />
@@ -71,7 +92,7 @@ export const RegisterPageView = ({ register, handleSubmit, errors }: ReturnType<
             <FieldError data-testid="confirm-password-error">{t(errors.confirmPassword?.message ?? '')}</FieldError>
           </Field>
 
-          <Button data-testid="submit-button" className="w-full">
+          <Button data-testid="submit-button" className="w-full" disabled={isPending}>
             {t('Create Account')}
           </Button>
 
