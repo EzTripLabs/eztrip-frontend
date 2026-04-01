@@ -1,6 +1,7 @@
 name: Publish Web App Image
 
 on:
+  workflow_dispatch:
   push:
     branches: ["main"]
 
