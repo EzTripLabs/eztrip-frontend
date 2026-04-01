@@ -201,6 +201,7 @@ const EventFormDrawer = ({
   const dateId = useId()
   const nameId = useId()
   const timeId = useId()
+  const endTimeId = useId()
   const addressId = useId()
   const descriptionId = useId()
 
@@ -226,9 +227,16 @@ const EventFormDrawer = ({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor={timeId}>{t('Time')}</FieldLabel>
+              <FieldLabel htmlFor={timeId}>{t('Start time')}</FieldLabel>
               <Input id={timeId} type="time" {...register('time')} />
               <FieldError>{t(errors.time?.message ?? '')}</FieldError>
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor={endTimeId}>
+                {t('End time')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
+              </FieldLabel>
+              <Input id={endTimeId} type="time" {...register('endTime')} />
             </Field>
 
             <Field>
@@ -467,7 +475,8 @@ const EventCard = ({
   onManageParticipants: () => void
 }) => {
   const { t } = useTranslation()
-  const cost = event.avgCost ? costConfig[event.avgCost] : undefined
+  const locationDetails = event.locationDetails ? JSON.parse(event.locationDetails) : null
+  const cost = locationDetails?.avg_cost ? costConfig[locationDetails.avg_cost as string] : undefined
 
   const itemParticipants = participants.filter(p => event.participantIds.includes(p.userId))
 
@@ -542,7 +551,7 @@ const EventCard = ({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
             <div className="flex items-center gap-1">
               <ClockIcon className="size-3 shrink-0" />
-              <span className="text-xs">{formatTimeFromDate(event.date)}</span>
+              <span className="text-xs">{formatTimeFromDate(event.startAt)}</span>
             </div>
 
             {event.address && (

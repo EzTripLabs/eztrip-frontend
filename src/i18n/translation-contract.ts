@@ -198,7 +198,8 @@
   'Edit place': string
   'Add place': string
   'Date': string
-  'Time': string
+  'Start time': string
+  'End time': string
   'Place name': string
   'e.g. Cristo Redentor': string
   'Address': string

@@ -35,7 +35,7 @@ const groupEventsByDay = (events: Event[]): EventsGroupedByDay[] => {
   const groups = new Map<string, EventsGroupedByDay>()
 
   for (const event of events) {
-    const dateKey = event.date.split('T')[0]
+    const dateKey = event.startAt.split('T')[0]
     const existing = groups.get(dateKey)
 
     if (existing) {
@@ -51,6 +51,7 @@ const groupEventsByDay = (events: Event[]): EventsGroupedByDay[] => {
 const eventFormSchema = z.object({
   date: z.string().min(1, { message: 'Data é obrigatória' }),
   time: z.string().min(1, { message: 'Horário é obrigatório' }),
+  endTime: z.string().optional().or(z.literal('')),
   name: z.string().min(2, { message: 'Nome deve ter pelo menos 2 caracteres' }).max(255),
   address: z.string().max(255).optional().or(z.literal('')),
   description: z.string().max(255).optional().or(z.literal('')),
@@ -112,6 +113,7 @@ export const useEventPageModel = ({
     defaultValues: {
       date: '',
       time: '',
+      endTime: '',
       name: '',
       address: '',
       description: '',
@@ -121,7 +123,8 @@ export const useEventPageModel = ({
   })
 
   const buildRequestBody = (values: EventFormValues) => ({
-    date: `${values.date}T${values.time}:00`,
+    startAt: `${values.date}T${values.time}:00`,
+    endAt: values.endTime ? `${values.date}T${values.endTime}:00` : undefined,
     name: values.name,
     address: values.address || undefined,
     description: values.description || undefined,
@@ -198,19 +201,29 @@ export const useEventPageModel = ({
 
   const openAddDrawer = () => {
     setEditingEvent(null)
-    form.reset({ date: '', time: '', name: '', address: '', description: '', avgCost: undefined, participantIds: [] })
+    form.reset({
+      date: '',
+      time: '',
+      endTime: '',
+      name: '',
+      address: '',
+      description: '',
+      avgCost: undefined,
+      participantIds: [],
+    })
     setIsEventDrawerOpen(true)
   }
 
   const openEditDrawer = (event: Event) => {
     setEditingEvent(event)
     form.reset({
-      date: event.date.split('T')[0],
-      time: event.date.includes('T') ? event.date.split('T')[1].slice(0, 5) : '',
+      date: event.startAt.split('T')[0],
+      time: event.startAt.includes('T') ? event.startAt.split('T')[1].slice(0, 5) : '',
+      endTime: event.endAt?.includes('T') ? event.endAt.split('T')[1].slice(0, 5) : '',
       name: event.name,
       address: event.address ?? '',
       description: event.description ?? '',
-      avgCost: event.avgCost ?? undefined,
+      avgCost: event.locationDetails ? (JSON.parse(event.locationDetails)?.avg_cost as AvgCost | undefined) : undefined,
     })
     setIsEventDrawerOpen(true)
   }

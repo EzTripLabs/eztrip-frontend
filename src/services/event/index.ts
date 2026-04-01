@@ -18,7 +18,8 @@ export const generateEventsService: GenerateEventsService = async tripId => {
 }
 
 export type AddEventRequest = {
-  date: string
+  startAt: string
+  endAt?: string
   name: string
   address?: string
   description?: string
@@ -35,12 +36,12 @@ export const addEventService: AddEventService = async (tripId, body) => {
 }
 
 export type UpdateEventRequest = {
-  date: string
+  startAt: string
+  endAt?: string
   name: string
   address?: string
   description?: string
   avgCost?: AvgCost
-  participantIds?: string[]
 }
 
 export type UpdateEventService = (tripId: string, eventId: string, body: UpdateEventRequest) => Promise<void>

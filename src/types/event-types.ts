@@ -2,11 +2,13 @@ export type AvgCost = 'low' | 'medium' | 'high'
 
 export type Event = {
   id: string
-  date: string
+  startAt: string
+  endAt?: string
   name: string
   address?: string
   description?: string
-  avgCost?: AvgCost
+  createdBy?: string
+  locationDetails?: string
   participantIds: string[]
 }
 
