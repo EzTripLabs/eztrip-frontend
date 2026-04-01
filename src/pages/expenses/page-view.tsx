@@ -1,5 +1,4 @@
 import {
-  ArrowLeftIcon,
   BanknoteArrowDownIcon,
   BusIcon,
   CircleDollarSignIcon,
@@ -16,6 +15,7 @@ import type React from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Label, Pie, PieChart } from 'recharts'
+import { PageHeader } from '@/components/page-header'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
@@ -62,12 +62,7 @@ const formatCurrency = (amount: number, currency: string) => {
   }).format(amount)
 }
 
-export const ExpensesPageView = (props: ReturnType<typeof useExpensesPageModel>) => {
-  return <ExpensesListView {...props} />
-}
-
-const ExpensesListView = ({
-  navigate,
+export const ExpensesPageView = ({
   isExpensesLoading,
   expenses,
   filter,
@@ -86,20 +81,12 @@ const ExpensesListView = ({
   const { t } = useTranslation()
 
   if (isExpensesLoading) {
-    return <ExpensesPageLoading navigate={navigate} />
+    return <ExpensesPageLoading />
   }
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center border-b border-border">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate({ to: '..' })}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t('Expenses')}</h1>
-        </div>
-      </header>
+      <PageHeader title={t('Expenses')} />
 
       {expenses.length === 0 && filter === 'all' ? (
         <main className="flex-1 w-full p-4 flex flex-col items-center justify-center gap-5">
@@ -467,20 +454,12 @@ const ExpenseDetailDialog = ({
   )
 }
 
-const ExpensesPageLoading = ({ navigate }: { navigate: ReturnType<typeof useExpensesPageModel>['navigate'] }) => {
+const ExpensesPageLoading = () => {
   const { t } = useTranslation()
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center border-b border-border">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate({ to: '..' })}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t('Expenses')}</h1>
-        </div>
-      </header>
+      <PageHeader title={t('Expenses')} />
 
       <div className="w-full p-4 flex flex-col gap-4">
         <Skeleton className="h-65 w-full rounded-lg" />
