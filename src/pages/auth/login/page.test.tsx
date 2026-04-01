@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react'
+﻿import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
+import { AxiosError } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LoginService } from '@/services/auth'
 import { renderWithProviders } from '../../../utils/tests/render-with-providers'
@@ -32,7 +33,6 @@ describe('<LoginPage />', () => {
     return <LoginPageView {...props} />
   }
 
-  // Renderiza os componentes básicos da página
   it('should render all required form elements', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/login',
@@ -43,9 +43,9 @@ describe('<LoginPage />', () => {
     expect(screen.getByTestId('password-input')).toBeInTheDocument()
     expect(screen.getByTestId('submit-button')).toBeInTheDocument()
     expect(screen.getByTestId('register-link')).toBeInTheDocument()
+    expect(screen.getByTestId('forgot-password-link')).toBeInTheDocument()
   })
 
-  // Valida os erros do formulário vazio
   it('should show validation errors when submitting empty form', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/login',
@@ -56,7 +56,6 @@ describe('<LoginPage />', () => {
     expect(screen.getByTestId('email-error')).toHaveTextContent('Invalid email')
   })
 
-  // Valida email inválido
   it('should show error when email is invalid', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/login',
@@ -68,7 +67,6 @@ describe('<LoginPage />', () => {
     expect(screen.getByTestId('email-error')).toHaveTextContent('Invalid email')
   })
 
-  // Testa submissão com dados válidos
   it('should call login service when form is valid', async () => {
     loginServiceMock.mockImplementation(async () => fakeLoginServiceResponse)
 
@@ -92,21 +90,26 @@ describe('<LoginPage />', () => {
     )
   })
 
-  // Testa navegação para registro
   it('should navigate to register page when clicking sign up link', async () => {
     await renderWithProviders(<ComponentToRender />, {
       initialLocation: '/login',
     })
 
-    const registerLink = screen.getByTestId('register-link')
-    expect(registerLink).toHaveAttribute('href', '/register')
-
-    await userEvent.click(registerLink)
+    await userEvent.click(screen.getByTestId('register-link'))
 
     expect(screen.getByTestId('location-path')).toHaveTextContent('/register')
   })
 
-  // Testa redirecionamento após login bem sucedido
+  it('should navigate to forgot password page when clicking forgot password link', async () => {
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: '/login',
+    })
+
+    await userEvent.click(screen.getByTestId('forgot-password-link'))
+
+    expect(screen.getByTestId('location-path')).toHaveTextContent('/forgot-password')
+  })
+
   it('should navigate to trips page after successful login', async () => {
     loginServiceMock.mockImplementation(async () => fakeLoginServiceResponse)
 
@@ -114,13 +117,36 @@ describe('<LoginPage />', () => {
       initialLocation: '/login',
     })
 
-    // Preenche o formulário
     await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
     await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
-
-    // Submete o formulário
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('location-path')).toHaveTextContent('/trips')
+  })
+
+  it('should navigate to verify email page when backend returns email not verified', async () => {
+    loginServiceMock.mockRejectedValue(
+      new AxiosError('Request failed', '400', undefined, undefined, {
+        data: {
+          errorMessages: [{ message: 'Email not verified' }],
+        },
+        status: 400,
+        statusText: 'Bad Request',
+        headers: {},
+        config: { headers: {} } as never,
+      }),
+    )
+
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: '/login',
+    })
+
+    await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
+    await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
+    await userEvent.click(screen.getByTestId('submit-button'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-path')).toHaveTextContent('/verify-email')
+    })
   })
 })
