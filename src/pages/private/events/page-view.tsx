@@ -30,7 +30,7 @@ import { cn } from '@/lib/utils'
 import type { AvgCost, Event, EventsGroupedByDate } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import type { useEventPageModel } from './page-model'
+import type { useEventsPageModel } from './page-model'
 
 const formatDateDisplay = (isoDate: string) => {
   const date = new Date(`${isoDate}T12:00:00`)
@@ -44,7 +44,7 @@ const formatTimeFromDate = (isoDate: string) => {
   return isoDate.split('T')[1].slice(0, 5)
 }
 
-export const EventPageView = ({
+export const EventsPageView = ({
   navigate,
   events,
   isLoading,
@@ -65,11 +65,11 @@ export const EventPageView = ({
   setManagingParticipantsItem,
   addParticipants,
   removeParticipant,
-}: ReturnType<typeof useEventPageModel>) => {
+}: ReturnType<typeof useEventsPageModel>) => {
   const { t } = useTranslation()
 
   if (isLoading) {
-    return <EventPageLoading navigate={navigate} />
+    return <EventsPageLoading navigate={navigate} />
   }
 
   const hasEvent = events.length > 0
@@ -185,7 +185,7 @@ const EventFormDrawer = ({
 }: {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  form: ReturnType<typeof useEventPageModel>['form']
+  form: ReturnType<typeof useEventsPageModel>['form']
   onSubmit: () => void
   isSubmitting: boolean
   isEditing: boolean
@@ -716,7 +716,7 @@ const ManageParticipantsDrawer = ({
   )
 }
 
-const EventPageLoading = ({ navigate }: { navigate: ReturnType<typeof useEventPageModel>['navigate'] }) => {
+const EventsPageLoading = ({ navigate }: { navigate: ReturnType<typeof useEventsPageModel>['navigate'] }) => {
   const { t } = useTranslation()
 
   return (

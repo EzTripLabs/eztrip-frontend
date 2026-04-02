@@ -20,7 +20,7 @@ import type { AvgCost, Event, EventsGroupedByDate as EventsGroupedByDay } from '
 import { QueryKeys } from '@/types/query-keys'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
-type UseEventPageModelProps = {
+type UseEventsPageModelProps = {
   getTripByIdService: GetTripByIdService
   getEventsService: GetEventsService
   generateEventsService: GenerateEventsService
@@ -61,7 +61,7 @@ const eventFormSchema = z.object({
 
 export type EventFormValues = z.infer<typeof eventFormSchema>
 
-export const useEventPageModel = ({
+export const useEventsPageModel = ({
   getTripByIdService,
   getEventsService,
   generateEventsService,
@@ -70,7 +70,7 @@ export const useEventPageModel = ({
   deleteEventService,
   addEventParticipantsService,
   removeEventParticipantService,
-}: UseEventPageModelProps) => {
+}: UseEventsPageModelProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const { tripId } = useParams({ from: '/private/trips/$tripId/events' })

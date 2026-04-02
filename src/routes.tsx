@@ -7,11 +7,11 @@ import { ResetPasswordPage } from '@/pages/auth/reset-password/page'
 import { VerifyEmailPage } from '@/pages/auth/verify-email/page'
 import { CreateTripPage } from './pages/create-trip/page'
 import { RouteErrorPage } from './pages/error/page'
-import { EventPage } from './pages/event/page'
 import { ExpenseFormPage } from './pages/expenses/expense-form/page'
 import { ExpensesPage } from './pages/expenses/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
+import { EventsPage } from './pages/private/events/page'
 import { PackingPage } from './pages/private/packing-list/page'
 import { TripNotFoundPage } from './pages/private/trip-not-found'
 import { InvitationPage } from './pages/public/invitation/page'
@@ -202,7 +202,7 @@ const participantsRoute = createRoute({
 const eventRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/events',
-  component: () => <EventPage />,
+  component: () => <EventsPage />,
 })
 
 const expensesRoute = createRoute({
