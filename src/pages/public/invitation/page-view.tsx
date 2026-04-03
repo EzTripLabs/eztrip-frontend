@@ -120,22 +120,22 @@ export const InvitationPageView = ({
               </Button>
             </DialogTrigger>
 
-            <DialogContent>
+            <DialogContent className="flex flex-col items-center">
               <DialogHeader>
                 <DialogTitle>{t("Don't have an account yet?")}</DialogTitle>
 
                 <DialogDescription>{t('Log in or create an account to participate in this trip')}</DialogDescription>
-
-                <Button className="mt-2 w-full max-w-80" onClick={navigateToLoginPage}>
-                  <LogInIcon />
-                  {t('Login')}
-                </Button>
-
-                <Button className="mt-2 w-full max-w-80" onClick={navigateToRegisterPage}>
-                  <UserPlus />
-                  {t('Create an account')}
-                </Button>
               </DialogHeader>
+
+              <Button className="mt-2 w-full max-w-80" onClick={navigateToLoginPage}>
+                <LogInIcon />
+                {t('Login')}
+              </Button>
+
+              <Button className="mt-2 w-full max-w-80" onClick={navigateToRegisterPage}>
+                <UserPlus />
+                {t('Create an account')}
+              </Button>
             </DialogContent>
           </Dialog>
         )}

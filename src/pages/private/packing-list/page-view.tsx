@@ -1,6 +1,7 @@
 ﻿import { useNavigate } from '@tanstack/react-router'
-import { ArrowLeftIcon, BoxIcon } from 'lucide-react'
+import { BoxIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { PageHeader } from '@/components/page-header'
 import { PackingCategoryItem } from './_components/packing-category-item'
 import { PackingCategoryPickerDrawer } from './_components/packing-category-picker-drawer'
 import { PackingEmptyState } from './_components/packing-empty-state'
@@ -52,13 +53,7 @@ export function PackingListPageView({
 
   return (
     <div className="w-full h-dvh flex flex-col items-center">
-      <header className="min-h-16 px-4 py-2 w-full grid grid-cols-[24px_1fr_24px] items-center gap-1 border-b border-border">
-        <button type="button" onClick={() => navigate({ to: '..' })}>
-          <ArrowLeftIcon className="size-6" />
-        </button>
-
-        <h1 className="text-center text-xl font-semibold">{t('Packing list')}</h1>
-      </header>
+      <PageHeader title={t('Packing list')} />
 
       <main className="w-full p-4 flex flex-col gap-4 overflow-y-hidden">
         <PackingProgressCard
