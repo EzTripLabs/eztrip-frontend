@@ -97,8 +97,6 @@ export const useExpensesPageModel = ({
   const selectedExpense = selectedExpenseId ? (expenses.find(e => e.id === selectedExpenseId) ?? null) : null
 
   return {
-    tripId,
-    navigate,
     isExpensesLoading,
     expenses: filteredExpenses,
     filter,

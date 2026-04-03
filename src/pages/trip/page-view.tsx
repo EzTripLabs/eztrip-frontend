@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
-  ArrowLeftIcon,
   BackpackIcon,
   BanknoteArrowDownIcon,
   CalendarDaysIcon,
@@ -14,13 +13,19 @@ import {
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { NotificationsDrawer } from '@/components/notifications-drawer'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { PageHeader } from '@/components/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
+import { UserSettingsSheet } from '@/components/user-settings-sheet'
 import { useFormatDate } from '@/utils/use-format-date'
 import type { useTripPageModel } from './page-model'
 
-export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: ReturnType<typeof useTripPageModel>) => {
+export const TripPageView = ({
+  userSummary,
+  tripSummary,
+  isTripLoading,
+  changeLanguage,
+  logout,
+}: ReturnType<typeof useTripPageModel>) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatDate } = useFormatDate()
@@ -71,23 +76,15 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center justify-between border-b border-border">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate({ to: '..' })}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t('Trips')}</h1>
-        </div>
-
-        <Avatar className="size-12 text-xs">
-          <AvatarImage src={resolveMediaUrl(userSummary?.avatar.url)} alt={userSummary?.name} />
-
-          <AvatarFallback style={{ backgroundColor: userSummary?.avatar.color }}>
-            {userSummary?.avatar.initials}
-          </AvatarFallback>
-        </Avatar>
-      </header>
+      <PageHeader
+        rightComponent={
+          <UserSettingsSheet
+            userSummary={userSummary}
+            changeLanguage={language => changeLanguage({ language })}
+            logout={logout}
+          />
+        }
+      />
 
       <section className="w-full px-4 py-2 flex flex-col gap-2 border-b border-border">
         <div className="flex items-center justify-between gap-2">
@@ -146,22 +143,9 @@ const NavShortcut = ({
 }
 
 const TripPageLoading = () => {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center justify-between border-b border-border">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate({ to: '..' })}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t('Trips')}</h1>
-        </div>
-
-        <Skeleton className="size-12 rounded-full shrink-0" />
-      </header>
+      <PageHeader rightComponent={<Skeleton className="size-12 rounded-full shrink-0" />} />
 
       <section className="w-full px-4 py-2 flex flex-col gap-2 border-b border-border">
         <div className="flex items-center justify-between gap-2">
@@ -183,10 +167,10 @@ const TripPageLoading = () => {
         </div>
       </section>
 
-      <section className="w-full px-4 py-2 border-b border-border overflow-x-auto max-sm:scrollbar-hidden">
-        <div className="w-max grid auto-cols-fr grid-flow-col gap-4">
+      <section className="min-h-20 w-full px-4 py-2 border-b border-border overflow-x-auto max-sm:scrollbar-hidden">
+        <div className="h-16 w-max grid auto-cols-fr grid-flow-col gap-6">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i.toString()} className="max-sm:flex-1 flex flex-col items-center gap-1">
+            <div key={i.toString()} className="h-16 max-sm:flex-1 flex flex-col items-center gap-1">
               <Skeleton className="size-12 rounded-full shrink-0" />
 
               <Skeleton className="h-2 w-full max-w-12" />
@@ -195,11 +179,11 @@ const TripPageLoading = () => {
         </div>
       </section>
 
-      <section className="w-full px-4 py-2 flex flex-col gap-2 border-b border-border">
+      <section className="w-full px-4 py-4 flex flex-col gap-2 border-b border-border">
         <Skeleton className="h-44 w-full" />
       </section>
 
-      <section className="w-full px-4 py-2 flex flex-col gap-2 border-b border-border">
+      <section className="w-full px-4 py-4 flex flex-col gap-2 border-b border-border">
         <Skeleton className="h-44 w-full" />
       </section>
     </div>
