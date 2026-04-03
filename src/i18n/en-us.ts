@@ -240,7 +240,7 @@ export const translationEnUs: TranslationContract = {
     'Generate an event with AI or add places manually to start planning your trip.',
   'Generating...': 'Generating...',
   'Generate with AI': 'Generate with AI',
-  'Add manually': 'Add manually',
+  'Add event': 'Add event',
   'Edit place': 'Edit place',
   'Add place': 'Add place',
   'Date': 'Date',

@@ -240,7 +240,7 @@ export const translationPtBr: TranslationContract = {
     'Gere um evento com IA ou adicione locais manualmente para começar a planejar sua viagem.',
   'Generating...': 'Gerando...',
   'Generate with AI': 'Gerar com IA',
-  'Add manually': 'Adicionar manualmente',
+  'Add event': 'Adicionar manualmente',
   'Edit place': 'Editar local',
   'Add place': 'Adicionar local',
   'Date': 'Data',

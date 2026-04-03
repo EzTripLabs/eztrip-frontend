@@ -221,7 +221,7 @@
   'Generate an event with AI or add places manually to start planning your trip.': string
   'Generating...': string
   'Generate with AI': string
-  'Add manually': string
+  'Add event': string
   'Edit place': string
   'Add place': string
   'Date': string

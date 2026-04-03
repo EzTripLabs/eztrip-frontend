@@ -41,7 +41,7 @@ const groupEventsByDay = (events: EventSummary[]): EventsGroupedByDay[] => {
     if (existing) {
       existing.events.push(event)
     } else {
-      groups.set(dateKey, { date: dateKey, events: [event] })
+      groups.set(dateKey, { date: event.startAt, events: [event] })
     }
   }
 
