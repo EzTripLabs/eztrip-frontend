@@ -11,6 +11,7 @@ import { ExpenseFormPage } from './pages/expenses/expense-form/page'
 import { ExpensesPage } from './pages/expenses/page'
 import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
+import { EventsPage } from './pages/private/events/page'
 import { PackingPage } from './pages/private/packing-list/page'
 import { TripNotFoundPage } from './pages/private/trip-not-found'
 import { InvitationPage } from './pages/public/invitation/page'
@@ -198,6 +199,12 @@ const participantsRoute = createRoute({
   validateSearch: participantsRouteSearchSchema,
 })
 
+const eventRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/events',
+  component: () => <EventsPage />,
+})
+
 const expensesRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/expenses',
@@ -240,6 +247,7 @@ const routeTree = rootRoute.addChildren([
       createTripRoute,
       tripRoute,
       participantsRoute,
+      eventRoute,
       expensesRoute,
       addExpenseRoute,
       editExpenseRoute,

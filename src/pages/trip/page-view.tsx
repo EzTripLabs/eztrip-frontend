@@ -51,7 +51,11 @@ export const TripPageView = ({
           params: { tripId: tripSummary.id },
         }),
     },
-    { title: t('Events'), icon: CalendarHeartIcon, onClick: () => {} },
+    {
+      title: t('Events'),
+      icon: CalendarHeartIcon,
+      onClick: () => navigate({ to: '/trips/$tripId/events', params: { tripId: tripSummary.id } }),
+    },
     {
       title: t('Expenses'),
       icon: BanknoteArrowDownIcon,

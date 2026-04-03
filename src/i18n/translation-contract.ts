@@ -214,6 +214,38 @@
   'Umbrella': string
   'Travel pillow': string
   'Go to home': string
+
+  // #region Event page
+  'Event': string
+  'No event yet': string
+  'Generate an event with AI or add places manually to start planning your trip.': string
+  'Generating...': string
+  'Generate with AI': string
+  'Add event': string
+  'Edit place': string
+  'Add place': string
+  'Date': string
+  'Start time': string
+  'End time': string
+  'Place name': string
+  'e.g. Cristo Redentor': string
+  'Address': string
+  'optional': string
+  'e.g. Av. Paulista, 1000': string
+  'Brief description of the place': string
+  'Average cost': string
+  'Edit': string
+  'Close': string
+  'In this event': string
+  'Add participants': string
+  'No participants in this trip yet.': string
+  'Event generated successfully': string
+  'Event added successfully': string
+  'Event updated successfully': string
+  'Event removed successfully': string
+  'Participants added to event': string
+  'Participant removed from event': string
+  // #endregion
   'Delete expense': string
   'Are you sure you want to delete this expense? This action cannot be undone.': string
   'Cancel': string
@@ -265,4 +297,6 @@
   'e.g. Entry for 4 people': string
   'e.g. Travel insurance': string
   'e.g. Coverage for the trip': string
+  'Date is required': string
+  'Time is required': string
 }

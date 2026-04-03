@@ -1,0 +1,44 @@
+import { MapIcon, PlusIcon, SparklesIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+
+type EventsEmptyStateProps = {
+  onGenerate: () => void
+  isGenerating: boolean
+  onAddManually: () => void
+}
+
+export const EventsEmptyState = ({ onGenerate, isGenerating, onAddManually }: EventsEmptyStateProps) => {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6 py-8">
+      <div className="flex flex-col items-center gap-3">
+        <div className="p-5 bg-secondary rounded-full">
+          <MapIcon className="size-14 text-primary stroke-1" />
+        </div>
+
+        <h2 className="text-lg font-semibold text-center">{t('No event yet')}</h2>
+
+        <p className="text-sm text-muted-foreground text-center max-w-xs">
+          {t('Generate an event with AI or add places manually to start planning your trip.')}
+        </p>
+      </div>
+
+      <div className="w-full max-w-xs flex flex-col gap-3">
+        <Button size="lg" className="w-full gap-2" onClick={onGenerate} disabled={isGenerating}>
+          {isGenerating ? <Spinner className="size-4" /> : <SparklesIcon className="size-4" />}
+
+          <span>{isGenerating ? t('Generating...') : t('Generate with AI')}</span>
+        </Button>
+
+        <Button size="lg" variant="outline" className="w-full gap-2" onClick={onAddManually}>
+          <PlusIcon className="size-4" />
+
+          <span>{t('Add event')}</span>
+        </Button>
+      </div>
+    </div>
+  )
+}

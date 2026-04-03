@@ -16,7 +16,7 @@ export function PageHeader({ title, goBackTo = '..', rightComponent }: PageHeade
 
       <h1 className="text-center text-xl font-semibold truncate">{title}</h1>
 
-      <div className="pr-4">{rightComponent}</div>
+      <div className="pr-4 flex items-center justify-center">{rightComponent}</div>
     </header>
   )
 }
