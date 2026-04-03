@@ -1,6 +1,5 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
 import {
-  ArrowLeftIcon,
   CalendarDaysIcon,
   CheckIcon,
   ClockIcon,
@@ -17,6 +16,7 @@ import {
 import { useId, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { PageHeader } from '@/components/page-header'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -45,7 +45,6 @@ const formatTimeFromDate = (isoDate: string) => {
 }
 
 export const EventsPageView = ({
-  navigate,
   events,
   isEventsLoading,
   eventsGroupedByDay,
@@ -69,28 +68,21 @@ export const EventsPageView = ({
   const { t } = useTranslation()
 
   if (isEventsLoading) {
-    return <EventsPageLoading navigate={navigate} />
+    return <EventsPageLoading />
   }
 
   const hasEvent = events.length > 0
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center justify-between border-b border-border shrink-0">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate({ to: '..' })}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t('Events')}</h1>
-        </div>
-
-        {hasEvent && (
+      <PageHeader
+        title={t('Events')}
+        rightComponent={
           <Button size="icon-sm" variant="ghost" onClick={openAddDrawer}>
             <PlusIcon className="size-5" />
           </Button>
-        )}
-      </header>
+        }
+      />
 
       {!hasEvent ? (
         <EventsPageEmpty onGenerate={generateEvents} isGenerating={isGenerating} onAddManually={openAddDrawer} />
@@ -715,20 +707,12 @@ const ManageParticipantsDrawer = ({
   )
 }
 
-const EventsPageLoading = ({ navigate }: { navigate: ReturnType<typeof useEventsPageModel>['navigate'] }) => {
+const EventsPageLoading = () => {
   const { t } = useTranslation()
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <header className="h-16 px-4 py-2 w-full flex items-center justify-between border-b border-border shrink-0">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate({ to: '..' })}>
-            <ArrowLeftIcon className="size-6" />
-          </button>
-
-          <h1 className="text-xl font-semibold">{t('Event')}</h1>
-        </div>
-      </header>
+      <PageHeader title={t('Events')} />
 
       <main className="w-full flex-1 overflow-y-auto">
         <div className="px-4 py-4 flex flex-col gap-6">

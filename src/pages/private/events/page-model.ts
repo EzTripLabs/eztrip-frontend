@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useParams } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -71,7 +71,6 @@ export const useEventsPageModel = ({
   addEventParticipantsService,
   removeEventParticipantService,
 }: UseEventsPageModelProps) => {
-  const navigate = useNavigate()
   const { t } = useTranslation()
   const { tripId } = useParams({ from: '/private/trips/$tripId/events' })
   const { errorHandler } = useErrorHandler()
@@ -241,7 +240,6 @@ export const useEventsPageModel = ({
   const eventsGroupedByDay = groupEventsByDay(events ?? [])
 
   return {
-    navigate,
     tripId,
     events: events ?? [],
     isEventsLoading,
