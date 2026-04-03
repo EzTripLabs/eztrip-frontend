@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
+import { addDays, format } from 'date-fns'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +19,7 @@ import type {
 import type { GetTripByIdService } from '@/services/trips'
 import type { AvgCost, EventSummary, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
+import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 type UseEventsPageModelProps = {
@@ -49,13 +51,13 @@ const groupEventsByDay = (events: EventSummary[]): EventsGroupedByDay[] => {
 }
 
 const eventFormSchema = z.object({
-  date: z.string().min(1, { message: 'Data é obrigatória' }),
-  time: z.string().min(1, { message: 'Horário é obrigatório' }),
-  endTime: z.string().optional().or(z.literal('')),
-  name: z.string().min(2, { message: 'Nome deve ter pelo menos 2 caracteres' }).max(255),
-  address: z.string().max(255).optional().or(z.literal('')),
+  name: z.string().min(2, { message: 'Name must be at least 2 characters' }).max(255),
   description: z.string().max(255).optional().or(z.literal('')),
-  avgCost: z.enum(['low', 'medium', 'high']).optional(),
+  address: z.string().max(255).optional().or(z.literal('')),
+  date: z.string().min(1, { message: 'Date is required' }), // TODO: Traduz essa porra seu doente
+  endTime: z.string().optional().or(z.literal('')),
+  startTime: z.string().min(1, { message: 'Time is required' }),
+  avgCost: z.enum(['', 'low', 'medium', 'high']),
   participantIds: z.array(z.string()).optional(),
 })
 
@@ -111,7 +113,7 @@ export const useEventsPageModel = ({
     mode: 'onTouched',
     defaultValues: {
       date: '',
-      time: '',
+      startTime: '',
       endTime: '',
       name: '',
       address: '',
@@ -121,15 +123,27 @@ export const useEventsPageModel = ({
     },
   })
 
-  const buildRequestBody = (values: EventFormValues) => ({
-    startAt: `${values.date}T${values.time}:00`,
-    endAt: values.endTime ? `${values.date}T${values.endTime}:00` : undefined,
-    name: values.name,
-    address: values.address || undefined,
-    description: values.description || undefined,
-    avgCost: values.avgCost as AvgCost | undefined,
-    participantIds: values.participantIds?.length ? values.participantIds : undefined,
-  })
+  const isEndTimeNextDay = (start: string, end: string) => {
+    return end < start
+  }
+
+  const buildRequestBody = (values: EventFormValues) => {
+    let endDate = values.date
+
+    if (values.endTime && isEndTimeNextDay(values.startTime, values.endTime)) {
+      endDate = addDays(values.date, 1).toISOString()
+    }
+
+    return {
+      name: values.name,
+      description: values.description ?? '',
+      address: values.address ?? '',
+      startAt: buildUTCDateFromSeparatedDateAndTime(values.date, values.startTime),
+      endAt: values.endTime ? buildUTCDateFromSeparatedDateAndTime(endDate, values.endTime) : undefined,
+      avgCost: values.avgCost || undefined,
+      participantIds: values.participantIds ?? [],
+    }
+  }
 
   const { mutate: addEvent, isPending: isAddEventLoading } = useMutation({
     mutationFn: (values: EventFormValues) => addEventService(tripId, buildRequestBody(values)),
@@ -202,7 +216,7 @@ export const useEventsPageModel = ({
     setEditingEvent(null)
     form.reset({
       date: '',
-      time: '',
+      startTime: '',
       endTime: '',
       name: '',
       address: '',
@@ -215,15 +229,17 @@ export const useEventsPageModel = ({
 
   const openEditDrawer = (event: EventSummary) => {
     setEditingEvent(event)
+
     form.reset({
-      date: event.startAt.split('T')[0],
-      time: event.startAt.includes('T') ? event.startAt.split('T')[1].slice(0, 5) : '',
-      endTime: event.endAt?.includes('T') ? event.endAt.split('T')[1].slice(0, 5) : '',
+      date: event.startAt,
+      startTime: format(event.startAt, 'HH:mm'),
+      endTime: event.endAt ? format(event.endAt, 'HH:mm') : undefined,
       name: event.name,
       address: event.address ?? '',
       description: event.description ?? '',
       avgCost: event.metadata?.avgCost as AvgCost,
     })
+
     setIsEventDrawerOpen(true)
   }
 

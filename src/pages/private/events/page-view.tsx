@@ -43,8 +43,8 @@ export const EventsPageView = ({
       <PageHeader
         title={t('Events')}
         rightComponent={
-          <Button size="icon-sm" variant="ghost" onClick={openAddDrawer}>
-            <PlusIcon className="size-5" />
+          <Button size="icon-lg" variant="ghost" onClick={openAddDrawer}>
+            <PlusIcon className="size-6" />
           </Button>
         }
       />

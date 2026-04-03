@@ -297,4 +297,6 @@
   'e.g. Entry for 4 people': string
   'e.g. Travel insurance': string
   'e.g. Coverage for the trip': string
+  'Date is required': string
+  'Time is required': string
 }

@@ -317,4 +317,6 @@ export const translationEnUs: TranslationContract = {
   'e.g. Entry for 4 people': 'e.g. Entry for 4 people',
   'e.g. Travel insurance': 'e.g. Travel insurance',
   'e.g. Coverage for the trip': 'e.g. Coverage for the trip',
+  'Date is required': 'Date is required',
+  'Time is required': 'Time is required',
 }

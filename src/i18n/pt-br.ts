@@ -317,4 +317,6 @@ export const translationPtBr: TranslationContract = {
   'e.g. Entry for 4 people': 'ex: Entrada para 4 pessoas',
   'e.g. Travel insurance': 'ex: Seguro viagem',
   'e.g. Coverage for the trip': 'ex: Cobertura para a viagem',
+  'Date is required': 'A data é obrigatória',
+  'Time is required': 'O horário é obrigatório',
 }

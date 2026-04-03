@@ -64,16 +64,14 @@ export const EventCard = ({ event, index, participants, onEdit, onDelete, onMana
 
               <Popover>
                 <PopoverTrigger asChild>
-                  <button type="button" className="p-0.5 rounded hover:bg-accent">
-                    <EllipsisVerticalIcon className="size-4 text-muted-foreground" />
-                  </button>
+                  <EllipsisVerticalIcon className="size-5" />
                 </PopoverTrigger>
 
                 <PopoverContent side="bottom" align="end" className="z-100 bg-secondary rounded-md w-auto min-w-36">
                   <PopoverClose asChild>
                     <Item onClick={onEdit}>
                       <ItemMedia>
-                        <PencilIcon className="size-4" />
+                        <PencilIcon className="size-5" />
                       </ItemMedia>
 
                       <ItemContent>
@@ -85,7 +83,7 @@ export const EventCard = ({ event, index, participants, onEdit, onDelete, onMana
                   <PopoverClose asChild>
                     <Item onClick={onManageParticipants}>
                       <ItemMedia>
-                        <UsersIcon className="size-4" />
+                        <UsersIcon className="size-5" />
                       </ItemMedia>
 
                       <ItemContent>
@@ -97,7 +95,7 @@ export const EventCard = ({ event, index, participants, onEdit, onDelete, onMana
                   <PopoverClose asChild>
                     <Item onClick={onDelete}>
                       <ItemMedia>
-                        <Trash2Icon className="size-4 text-destructive" />
+                        <Trash2Icon className="size-5 text-destructive" />
                       </ItemMedia>
 
                       <ItemContent>

@@ -2,12 +2,14 @@ import { CheckIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { DatePicker } from '@/components/date-picker'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
+import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import type { AvgCost } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
@@ -38,12 +40,12 @@ export const EventFormDrawer = ({
     formState: { errors },
   } = form
 
-  const dateId = useId()
   const nameId = useId()
-  const timeId = useId()
-  const endTimeId = useId()
-  const addressId = useId()
   const descriptionId = useId()
+  const addressId = useId()
+  const dateId = useId()
+  const startTimeId = useId()
+  const endTimeId = useId()
 
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange}>
@@ -55,48 +57,70 @@ export const EventFormDrawer = ({
         <form onSubmit={onSubmit} className="flex flex-col flex-1 overflow-y-auto">
           <FieldGroup className="px-4 pb-4 flex-1">
             <Field>
-              <FieldLabel htmlFor={dateId}>{t('Date')}</FieldLabel>
-              <Input id={dateId} type="date" {...register('date')} />
-              <FieldError>{t(errors.date?.message ?? '')}</FieldError>
-            </Field>
-
-            <Field>
               <FieldLabel htmlFor={nameId}>{t('Place name')}</FieldLabel>
               <Input id={nameId} type="text" placeholder={t('e.g. Cristo Redentor')} {...register('name')} />
               <FieldError>{t(errors.name?.message ?? '')}</FieldError>
             </Field>
 
             <Field>
-              <FieldLabel htmlFor={timeId}>{t('Start time')}</FieldLabel>
-              <Input id={timeId} type="time" {...register('time')} />
-              <FieldError>{t(errors.time?.message ?? '')}</FieldError>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor={endTimeId}>
-                {t('End time')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
+              <FieldLabel htmlFor={descriptionId}>
+                {t('Description')} <span className="text-xs text-muted-foreground font-normal">({t('optional')})</span>
               </FieldLabel>
-              <Input id={endTimeId} type="time" {...register('endTime')} />
+              <Textarea
+                id={descriptionId}
+                placeholder={t('Brief description of the place')}
+                {...register('description')}
+              />
             </Field>
 
             <Field>
               <FieldLabel htmlFor={addressId}>
-                {t('Address')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
+                {t('Address')} <span className="text-xs text-muted-foreground font-normal">({t('optional')})</span>
               </FieldLabel>
               <Input id={addressId} type="text" placeholder={t('e.g. Av. Paulista, 1000')} {...register('address')} />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor={descriptionId}>
-                {t('Description')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
-              </FieldLabel>
-              <Input
-                id={descriptionId}
-                type="text"
-                placeholder={t('Brief description of the place')}
-                {...register('description')}
+              <FieldLabel htmlFor={dateId}>{t('Date')}</FieldLabel>
+              <Controller
+                control={control}
+                name="date"
+                render={({ field: { value, onChange } }) => (
+                  <DatePicker
+                    placeholder={t('Date')}
+                    value={value ? new Date(value) : undefined}
+                    onChange={value => onChange(value?.toISOString())}
+                  />
+                )}
               />
+              <FieldError>{t(errors.date?.message ?? '')}</FieldError>
             </Field>
+
+            <div className="flex items-start gap-4">
+              <Field>
+                <FieldLabel htmlFor={startTimeId}>{t('Start time')}</FieldLabel>
+                <Input
+                  id={startTimeId}
+                  type="time"
+                  className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                  {...register('startTime')}
+                />
+                <FieldError>{t(errors.startTime?.message ?? '')}</FieldError>
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor={endTimeId} className="min-w-max">
+                  {t('End time')}
+                  <span className="text-xs text-muted-foreground font-normal">({t('optional')})</span>
+                </FieldLabel>
+                <Input
+                  id={endTimeId}
+                  type="time"
+                  className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                  {...register('endTime')}
+                />
+              </Field>
+            </div>
 
             <Field>
               <FieldLabel>
@@ -179,14 +203,14 @@ const ParticipantToggleList = ({
             )}
             onClick={() => onToggle(p.userId)}
           >
-            <Avatar className="size-7 text-xs">
+            <Avatar className="size-8 text-xs">
               <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
               <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
             </Avatar>
 
             <span className="flex-1 text-sm text-left">{p.name}</span>
 
-            {isSelected && <CheckIcon className="size-4 text-primary" />}
+            {isSelected && <CheckIcon className="size-5 text-primary" />}
           </button>
         )
       })}
