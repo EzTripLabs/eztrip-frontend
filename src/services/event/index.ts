@@ -1,12 +1,12 @@
-import type { AvgCost, Event } from '@/types/event-types'
+import type { AvgCost, EventSummary } from '@/types/event-types'
 import { eztripApi } from '../eztrip-api'
 
-export type GetEventsService = (tripId: string, signal: AbortSignal) => Promise<Event[]>
+export type GetEventsService = (tripId: string, signal: AbortSignal) => Promise<EventSummary[]>
 
 export const getEventsService: GetEventsService = async (tripId, signal) => {
   const { data } = await eztripApi.get(`/trips/${tripId}/events`, { signal })
 
-  return data?.items ?? []
+  return data?.events ?? []
 }
 
 export type GenerateEventsService = (tripId: string) => Promise<void>

@@ -263,9 +263,9 @@ export const translationPtBr: TranslationContract = {
   'Add participants': 'Adicionar participantes',
   'No participants in this trip yet.': 'Nenhum participante nesta viagem ainda.',
   'Event generated successfully': 'Evento gerado com sucesso',
-  'Event added successfully': 'evento adicionado com sucesso',
-  'Event updated successfully': 'evento atualizado com sucesso',
-  'Event removed successfully': 'evento removido com sucesso',
+  'Event added successfully': 'Evento adicionado com sucesso',
+  'Event updated successfully': 'Evento atualizado com sucesso',
+  'Event removed successfully': 'Evento removido com sucesso',
   'Participants added to event': 'Participantes adicionados ao evento',
   'Participant removed from event': 'Participante removido do evento',
   // #endregion

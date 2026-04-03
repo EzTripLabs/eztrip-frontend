@@ -16,7 +16,7 @@ import type {
   UpdateEventService,
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
-import type { AvgCost, Event, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
+import type { AvgCost, EventSummary, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
@@ -31,7 +31,7 @@ type UseEventsPageModelProps = {
   removeEventParticipantService: RemoveEventParticipantService
 }
 
-const groupEventsByDay = (events: Event[]): EventsGroupedByDay[] => {
+const groupEventsByDay = (events: EventSummary[]): EventsGroupedByDay[] => {
   const groups = new Map<string, EventsGroupedByDay>()
 
   for (const event of events) {
@@ -86,13 +86,13 @@ export const useEventsPageModel = ({
   const participants = tripSummary?.participants ?? []
 
   const [isEventDrawerOpen, setIsEventDrawerOpen] = useState(false)
-  const [editingEvent, setEditingEvent] = useState<Event | null>(null)
+  const [editingEvent, setEditingEvent] = useState<EventSummary | null>(null)
   const [managingParticipantsItemId, setManagingParticipantsItemId] = useState<string | null>(null)
 
-  const { data: events, isLoading } = useQuery({
+  const { data: events, isLoading: isEventsLoading } = useQuery({
     queryKey: [QueryKeys.GetEvents, tripId],
     queryFn: ({ signal }) => getEventsService(tripId, signal),
-    initialData: [],
+    enabled: !!tripId,
   })
 
   const { mutate: generateEvents, isPending: isGenerating } = useMutation({
@@ -214,7 +214,7 @@ export const useEventsPageModel = ({
     setIsEventDrawerOpen(true)
   }
 
-  const openEditDrawer = (event: Event) => {
+  const openEditDrawer = (event: EventSummary) => {
     setEditingEvent(event)
     form.reset({
       date: event.startAt.split('T')[0],
@@ -223,7 +223,7 @@ export const useEventsPageModel = ({
       name: event.name,
       address: event.address ?? '',
       description: event.description ?? '',
-      avgCost: event.locationDetails ? (JSON.parse(event.locationDetails)?.avg_cost as AvgCost | undefined) : undefined,
+      avgCost: event.metadata?.avgCost as AvgCost,
     })
     setIsEventDrawerOpen(true)
   }
@@ -238,13 +238,13 @@ export const useEventsPageModel = ({
 
   const isSubmittingForm = isAddEventLoading || isUpdateEventLoading
 
-  const eventsGroupedByDay = groupEventsByDay(events)
+  const eventsGroupedByDay = groupEventsByDay(events ?? [])
 
   return {
     navigate,
     tripId,
-    events,
-    isLoading,
+    events: events ?? [],
+    isEventsLoading,
     eventsGroupedByDay,
     generateEvents,
     isGenerating,
@@ -258,8 +258,8 @@ export const useEventsPageModel = ({
     handleEventFormSubmit,
     isSubmittingForm,
     participants,
-    managingParticipantsItem: events.find(i => i.id === managingParticipantsItemId) ?? null,
-    setManagingParticipantsItem: (item: Event | null) => setManagingParticipantsItemId(item?.id ?? null),
+    managingParticipantsItem: events?.find(i => i.id === managingParticipantsItemId) ?? null,
+    setManagingParticipantsItem: (item: EventSummary | null) => setManagingParticipantsItemId(item?.id ?? null),
     addParticipants,
     removeParticipant,
   }

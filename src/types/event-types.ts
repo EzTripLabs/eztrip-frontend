@@ -1,18 +1,18 @@
 export type AvgCost = 'low' | 'medium' | 'high'
 
-export type Event = {
+export type EventSummary = {
   id: string
+  name: string
+  description: string
+  address: string
   startAt: string
   endAt?: string
-  name: string
-  address?: string
-  description?: string
+  metadata: Record<string, string>
   createdBy?: string
-  locationDetails?: string
-  participantIds: string[]
+  participantsIds: string[]
 }
 
 export type EventsGroupedByDate = {
   date: string
-  events: Event[]
+  events: EventSummary[]
 }

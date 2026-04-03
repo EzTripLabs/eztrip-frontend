@@ -3,6 +3,7 @@ import {
   ArrowLeftIcon,
   BackpackIcon,
   BanknoteArrowDownIcon,
+  CalendarDaysIcon,
   CalendarHeartIcon,
   ImagesIcon,
   ListTodoIcon,
@@ -96,7 +97,7 @@ export const TripPageView = ({ userSummary, tripSummary, isTripLoading }: Return
         </div>
 
         <div className="flex items-center gap-1">
-          <CalendarHeartIcon className="size-4 text-muted-foreground" />
+          <CalendarDaysIcon className="size-4 text-muted-foreground" />
 
           <span className="text-xs text-muted-foreground">{periodDisplayText}</span>
         </div>

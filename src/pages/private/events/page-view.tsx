@@ -27,7 +27,7 @@ import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
-import type { AvgCost, Event, EventsGroupedByDate } from '@/types/event-types'
+import type { AvgCost, EventSummary, EventsGroupedByDate } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useEventsPageModel } from './page-model'
@@ -47,7 +47,7 @@ const formatTimeFromDate = (isoDate: string) => {
 export const EventsPageView = ({
   navigate,
   events,
-  isLoading,
+  isEventsLoading,
   eventsGroupedByDay,
   generateEvents,
   isGenerating,
@@ -68,7 +68,7 @@ export const EventsPageView = ({
 }: ReturnType<typeof useEventsPageModel>) => {
   const { t } = useTranslation()
 
-  if (isLoading) {
+  if (isEventsLoading) {
     return <EventsPageLoading navigate={navigate} />
   }
 
@@ -411,9 +411,9 @@ const DaySection = ({
 }: {
   day: EventsGroupedByDate
   participants: ParticipantSummary[]
-  onEdit: (event: Event) => void
+  onEdit: (event: EventSummary) => void
   onDelete: (eventId: string) => void
-  onManageParticipants: (event: Event) => void
+  onManageParticipants: (event: EventSummary) => void
 }) => {
   return (
     <section className="flex flex-col gap-3">
@@ -467,7 +467,7 @@ const EventCard = ({
   onDelete,
   onManageParticipants,
 }: {
-  event: Event
+  event: EventSummary
   index: number
   participants: ParticipantSummary[]
   onEdit: () => void
@@ -475,10 +475,9 @@ const EventCard = ({
   onManageParticipants: () => void
 }) => {
   const { t } = useTranslation()
-  const locationDetails = event.locationDetails ? JSON.parse(event.locationDetails) : null
-  const cost = locationDetails?.avg_cost ? costConfig[locationDetails.avg_cost as string] : undefined
+  const cost = costConfig?.[event?.metadata?.avgCost]
 
-  const itemParticipants = participants.filter(p => event.participantIds.includes(p.userId))
+  const itemParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
 
   return (
     <div className="relative flex gap-3">
@@ -493,7 +492,7 @@ const EventCard = ({
       <div className="flex-1 min-w-0 pb-1 mb-2">
         <div className="w-full bg-card rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold leading-snug min-w-0 break-words flex-1">{event.name}</h3>
+            <h3 className="text-sm font-semibold leading-snug min-w-0 wrap-break-word flex-1">{event.name}</h3>
 
             <div className="flex items-center gap-1 shrink-0">
               {cost && (
@@ -507,7 +506,7 @@ const EventCard = ({
                   </button>
                 </PopoverTrigger>
 
-                <PopoverContent side="bottom" align="end" className="z-[100] bg-secondary rounded-md w-auto min-w-36">
+                <PopoverContent side="bottom" align="end" className="z-100 bg-secondary rounded-md w-auto min-w-36">
                   <PopoverClose asChild>
                     <Item onClick={onEdit}>
                       <ItemMedia>
@@ -563,7 +562,7 @@ const EventCard = ({
           </div>
 
           {event.description && (
-            <p className="text-xs text-muted-foreground leading-relaxed break-words">{event.description}</p>
+            <p className="text-xs text-muted-foreground leading-relaxed wrap-break-word">{event.description}</p>
           )}
 
           {itemParticipants.length > 0 && (
@@ -589,7 +588,7 @@ const ManageParticipantsDrawer = ({
   onAdd,
   onRemove,
 }: {
-  event: Event | null
+  event: EventSummary | null
   onClose: () => void
   participants: ParticipantSummary[]
   onAdd: (eventId: string, userIds: string[]) => void
@@ -602,7 +601,7 @@ const ManageParticipantsDrawer = ({
     return null
   }
 
-  const currentParticipantIds = event.participantIds
+  const currentParticipantIds = event.participantsIds
   const availableToAdd = participants.filter(p => !currentParticipantIds.includes(p.userId))
   const currentParticipants = participants.filter(p => currentParticipantIds.includes(p.userId))
 
