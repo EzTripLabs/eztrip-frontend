@@ -1,20 +1,25 @@
 ﻿import { screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { RegisterService } from '@/services/auth'
+import type { RedirectToGoogleSignInService, RegisterService } from '@/services/auth'
 import { renderWithProviders } from '../../../utils/tests/render-with-providers'
 import { useRegisterPageModel } from './page-model'
 import { RegisterPageView } from './page-view'
 
 describe('<RegisterPage />', () => {
   const registerServiceMock = vi.fn<RegisterService>()
+  const redirectToGoogleSignInServiceMock = vi.fn<RedirectToGoogleSignInService>()
 
   beforeEach(() => {
     registerServiceMock.mockClear()
   })
 
   const ComponentToRender = () => {
-    const props = useRegisterPageModel({ registerService: registerServiceMock })
+    const props = useRegisterPageModel({
+      registerService: registerServiceMock,
+      redirectToGoogleSignInService: redirectToGoogleSignInServiceMock,
+    })
+
     return <RegisterPageView {...props} />
   }
 
@@ -30,6 +35,7 @@ describe('<RegisterPage />', () => {
     expect(screen.getByTestId('confirm-password-input')).toBeInTheDocument()
     expect(screen.getByTestId('submit-button')).toBeInTheDocument()
     expect(screen.getByTestId('login-link')).toBeInTheDocument()
+    expect(screen.getByTestId('google-sign-in-button')).toBeInTheDocument()
   })
 
   it('should show validation errors when submitting empty form', async () => {
@@ -159,5 +165,15 @@ describe('<RegisterPage />', () => {
       },
       expect.anything(),
     )
+  })
+
+  it('should redirect user to google sign-in flow', async () => {
+    await renderWithProviders(<ComponentToRender />, {
+      initialLocation: '/register?redirectTo=%2Finvitation%2Fabc',
+    })
+
+    await userEvent.click(screen.getByTestId('google-sign-in-button'))
+
+    expect(redirectToGoogleSignInServiceMock).toHaveBeenCalledWith('/invitation/abc')
   })
 })

@@ -49,9 +49,7 @@ export type LoginService = (body: { email: string; password: string }) => Promis
 export const loginService: LoginService = async body => {
   const { data } = await eztripApi.post<AuthResponse>('/auth/login', body)
 
-  browserStorage.set('logged-in', 'true')
-
-  defaultQueryClient.clear()
+  resetAuthenticatedSession()
 
   return data
 }
@@ -72,4 +70,21 @@ export const logoutService: LogoutService = async () => {
   defaultQueryClient.clear()
 
   await eztripApi.post<AuthResponse>('/auth/logout')
+}
+
+export const resetAuthenticatedSession = () => {
+  browserStorage.set('logged-in', 'true')
+  defaultQueryClient.clear()
+}
+
+export type RedirectToGoogleSignInService = (redirectTo?: string) => void
+
+export const redirectToGoogleSignInService: RedirectToGoogleSignInService = redirectTo => {
+  const url = new URL('/auth/google/start', import.meta.env.VITE_API_URL)
+
+  if (redirectTo) {
+    url.searchParams.set('redirectTo', redirectTo)
+  }
+
+  window.location.assign(url.toString())
 }

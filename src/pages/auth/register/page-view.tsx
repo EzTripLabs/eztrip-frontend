@@ -2,6 +2,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EzTripIcon } from '@/components/eztrip-icon'
+import { GoogleIcon } from '@/components/google-icon'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -13,6 +14,7 @@ export const RegisterPageView = ({
   handleSubmit,
   errors,
   isPending,
+  continueWithGoogle,
 }: ReturnType<typeof useRegisterPageModel>) => {
   const { t } = useTranslation()
 
@@ -94,6 +96,18 @@ export const RegisterPageView = ({
 
           <Button data-testid="submit-button" className="w-full" disabled={isPending}>
             {t('Create Account')}
+          </Button>
+
+          <Button
+            type="button"
+            variant="secondary"
+            data-testid="google-sign-in-button"
+            className="w-full"
+            onClick={continueWithGoogle}
+          >
+            <GoogleIcon className="size-5 shrink-0" />
+
+            {t('Continue with Google')}
           </Button>
 
           <FieldDescription className="px-6 text-center">

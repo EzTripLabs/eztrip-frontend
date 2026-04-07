@@ -10,6 +10,7 @@
   'Password must contain an uppercase letter, a lowercase letter, a number and a symbol': string
   'Login to your account': string
   'Login': string
+  'Continue with Google': string
   'Already have an account?': string
   'Sign in': string
   "Don't have an account?": string
@@ -95,6 +96,11 @@
   'The requested resource was not found.': string
   'A server error occurred. Please try again later.': string
   'An unexpected error occurred. Please try again.': string
+  'Finishing sign-in...': string
+  'This account uses Google sign-in. Please continue with Google.': string
+  'An account with this email already exists. Please sign in with your password first.': string
+  'Google account email is not verified': string
+  'Google authentication session expired. Please try again.': string
   'Participants': string
   'Invite people on the trip': string
   'You': string
