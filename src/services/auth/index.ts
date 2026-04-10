@@ -80,10 +80,12 @@ export const resetAuthenticatedSession = () => {
 export type RedirectToGoogleSignInService = (redirectTo?: string) => void
 
 export const redirectToGoogleSignInService: RedirectToGoogleSignInService = redirectTo => {
-  const url = new URL('/auth/google/start', import.meta.env.VITE_API_URL)
+  const baseUrl = import.meta.env.VITE_API_URL
+
+  let url = `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}auth/google/start`
 
   if (redirectTo) {
-    url.searchParams.set('redirectTo', redirectTo)
+    url += `?redirectTo=${encodeURIComponent(redirectTo)}`
   }
 
   window.location.assign(url.toString())
