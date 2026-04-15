@@ -305,4 +305,8 @@
   'e.g. Coverage for the trip': string
   'Date is required': string
   'Time is required': string
+  'Trip permissions': string
+  'Apply default permissions': string
+  'Overwrite all current participants': string
+  'Trip permissions updated successfully': string
 }

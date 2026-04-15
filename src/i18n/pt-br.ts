@@ -328,4 +328,8 @@ export const translationPtBr: TranslationContract = {
   'e.g. Coverage for the trip': 'ex: Cobertura para a viagem',
   'Date is required': 'A data é obrigatória',
   'Time is required': 'O horário é obrigatório',
+  'Apply default permissions': 'Aplicar permissões padrão',
+  'Trip permissions': 'Permissões da viagem',
+  'Overwrite all current participants': 'Sobrescrever de todos os participantes atuais',
+  'Trip permissions updated successfully': 'Permissões da viagem atualizadas com sucesso',
 }

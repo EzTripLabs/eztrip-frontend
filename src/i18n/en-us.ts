@@ -328,4 +328,8 @@ export const translationEnUs: TranslationContract = {
   'e.g. Coverage for the trip': 'e.g. Coverage for the trip',
   'Date is required': 'Date is required',
   'Time is required': 'Time is required',
+  'Trip permissions': 'Trip permissions',
+  'Apply default permissions': 'Apply default permissions',
+  'Overwrite all current participants': 'Overwrite all current participants',
+  'Trip permissions updated successfully': 'Trip permissions updated successfully',
 }
