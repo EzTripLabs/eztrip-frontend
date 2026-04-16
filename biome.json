@@ -31,7 +31,13 @@
 				"noAccumulatingSpread": "warn"
 			},
 			"suspicious": {
-				"noExplicitAny": "warn"
+				"noExplicitAny": "warn",
+				"noConsole": {
+					"level": "warn",
+					"options": {
+						"allow": ["assert", "error", "info", "warn"]
+					}
+				}
 			},
 			"style": {
 				"noDefaultExport": "error",
