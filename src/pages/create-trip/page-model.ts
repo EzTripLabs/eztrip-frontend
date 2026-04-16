@@ -5,7 +5,12 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { CreateTripService } from '@/services/trips'
-import { DEFAULT_PERMISSIONS, type PermissionKey } from '@/types/permissions-types'
+import {
+  DEFAULT_PERMISSIONS,
+  DEFAULT_PERMISSIONS_KEYS,
+  type Permission,
+  type PermissionKey,
+} from '@/types/permissions-types'
 import { QueryKeys } from '@/types/query-keys'
 
 export const groupedPermissions: { groupLabel: string; permissions: { label: string; permission: PermissionKey }[] }[] =
@@ -25,18 +30,6 @@ export const groupedPermissions: { groupLabel: string; permissions: { label: str
       groupLabel: 'Expenses',
       permissions: [{ label: 'Add expenses', permission: 'Expenses.Add' }],
     },
-    {
-      groupLabel: 'Tasks',
-      permissions: [{ label: 'Add tasks', permission: 'Tasks.Add' }],
-    },
-    {
-      groupLabel: 'Memories',
-      permissions: [{ label: 'Add memories', permission: 'Memories.Add' }],
-    },
-    {
-      groupLabel: 'Polls',
-      permissions: [{ label: 'Add polls', permission: 'Polls.Add' }],
-    },
   ]
 
 const createTripFormSchema = z.object({
@@ -50,7 +43,7 @@ const createTripFormSchema = z.object({
     .refine(val => val.startDate && val.endDate && val.startDate <= val.endDate, {
       error: 'End date must be after start date',
     }),
-  permissions: z.record(z.string(), z.boolean()),
+  permissions: z.record(z.enum(DEFAULT_PERMISSIONS_KEYS), z.boolean()),
 })
 
 const MAX_STEP = 2
@@ -121,7 +114,10 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
       destination: values.destination,
       startAt: values.period.startDate,
       endAt: values.period.endDate,
-      permissions: Object.entries(values.permissions).map(([key, value]) => ({ module: key, value: String(value) })),
+      permissions: Object.entries(values.permissions).map(([key, value]) => ({
+        module: key,
+        value: String(value),
+      })) as Permission[],
     })
   })
 

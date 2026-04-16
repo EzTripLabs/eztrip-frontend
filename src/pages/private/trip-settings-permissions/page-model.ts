@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
@@ -11,12 +11,12 @@ import {
   type GetTripPermissionsService,
   type UpdateTripPermissionsService,
 } from '@/services/trips'
-import { DEFAULT_PERMISSIONS } from '@/types/permissions-types'
+import { DEFAULT_PERMISSIONS, DEFAULT_PERMISSIONS_KEYS, type Permission } from '@/types/permissions-types'
 import { QueryKeys } from '@/types/query-keys'
 import { useErrorHandler } from '@/utils/use-error-handler'
 
 const permissionsFormSchema = z.object({
-  permissions: z.record(z.string(), z.boolean()),
+  permissions: z.record(z.enum(DEFAULT_PERMISSIONS_KEYS), z.boolean()),
   applyToAllParticipants: z.boolean(),
   selectedParticipantIds: z.array(z.string()),
 })
@@ -35,6 +35,7 @@ export const useTripSettingsPermissionsPageModel = ({
   const navigate = useNavigate()
   const { tripId } = useParams({ strict: false })
   const { errorHandler } = useErrorHandler()
+  const queryClient = useQueryClient()
 
   const { data: tripSummary, isLoading: isTripLoading } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
@@ -80,6 +81,7 @@ export const useTripSettingsPermissionsPageModel = ({
     onSuccess: async () => {
       navigate({ to: '/trips/$tripId/settings', params: { tripId: tripId ?? '' } })
       toast.success('Trip permissions updated successfully')
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetTripPermissions, tripId] })
     },
     onError: errorHandler,
   })
@@ -100,7 +102,10 @@ export const useTripSettingsPermissionsPageModel = ({
   const handleSubmit = form.handleSubmit(async values => {
     await savePermissions({
       tripId: tripId ?? '',
-      permissions: Object.entries(values.permissions).map(([module, value]) => ({ module, value: String(value) })),
+      permissions: Object.entries(values.permissions).map(([module, value]) => ({
+        module,
+        value: String(value),
+      })) as Permission[],
       applyToAllParticipants: values.applyToAllParticipants,
       participantIds: values.applyToAllParticipants ? [] : values.selectedParticipantIds,
     })

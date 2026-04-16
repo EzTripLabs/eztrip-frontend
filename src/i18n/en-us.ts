@@ -334,6 +334,8 @@ export const translationEnUs: TranslationContract = {
   'Trip settings': 'Trip settings',
   'Trip details': 'Trip details',
   'Edit the name, destination and dates': 'Edit the name, destination and dates',
+  'Participant settings': 'Participant settings',
+  'Participant permissions updated successfully': 'Participant permissions updated successfully',
   'Trip permissions': 'Trip permissions',
   'Define the default permissions for current and future participants':
     'Define the default permissions for current and future participants',

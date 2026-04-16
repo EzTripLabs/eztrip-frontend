@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { groupedPermissions } from '@/pages/create-trip/page-model'
 import type { GetTripByIdService, GetTripPermissionsService, UpdateTripPermissionsService } from '@/services/trips'
+import type { Permission } from '@/types/permissions-types'
 import type { TripSummary } from '@/types/trip-types'
 import { sleep } from '@/utils/sleep'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
@@ -117,7 +118,7 @@ describe('<TripSettingsPermissionsPage />', () => {
 
   it('renders loading state before data loads', async () => {
     const tripDeferred = createDeferred<TripSummary>()
-    const permissionsDeferred = createDeferred<{ permissions: { module: string; value: string }[] }>()
+    const permissionsDeferred = createDeferred<{ permissions: Permission[] }>()
 
     getTripByIdServiceMock.mockImplementationOnce(() => tripDeferred.promise)
     getTripPermissionsServiceMock.mockImplementationOnce(() => permissionsDeferred.promise)

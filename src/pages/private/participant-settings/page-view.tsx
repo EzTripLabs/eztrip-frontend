@@ -1,0 +1,97 @@
+import { Link } from '@tanstack/react-router'
+import { Controller } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import { PageHeader } from '@/components/page-header'
+import { Button } from '@/components/ui/button'
+import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
+import type { useParticipantSettingsPageModel } from './page-model'
+
+export const ParticipantSettingsPageView = ({
+  participant,
+  form,
+  handleSubmit,
+  groupedPermissions,
+  isLoading,
+  isSaving,
+}: ReturnType<typeof useParticipantSettingsPageModel>) => {
+  const { t } = useTranslation()
+
+  if (isLoading) {
+    return (
+      <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
+        <PageHeader title={t('Participant settings')} />
+        <div className="w-full p-4">
+          <Skeleton className="h-56 w-full rounded-xl" />
+        </div>
+      </div>
+    )
+  }
+
+  if (!participant) {
+    return null
+  }
+
+  return (
+    <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
+      <PageHeader title={t('Participant settings')} />
+
+      <div className="w-full h-full py-4 md:p-2 px-4 flex flex-col gap-6 overflow-y-auto">
+        <form className="flex-1 flex flex-col gap-10" onSubmit={handleSubmit}>
+          <FieldGroup className="flex-1" data-testid="trip-permissions-form">
+            {groupedPermissions.map(({ groupLabel, permissions }) => (
+              <FieldSet key={groupLabel}>
+                <FieldLegend>{t(groupLabel)}</FieldLegend>
+
+                <div className="pl-2 flex flex-col gap-2">
+                  {permissions.map(({ label, permission }) => (
+                    <Field key={permission} orientation="horizontal">
+                      <FieldLabel htmlFor={permission} className="text-muted-foreground">
+                        {t(label)}
+                      </FieldLabel>
+
+                      <Controller
+                        control={form.control}
+                        name="permissions"
+                        render={({ field: { value, onChange } }) => (
+                          <Switch
+                            id={permission}
+                            checked={Boolean(value[permission])}
+                            onCheckedChange={checked => {
+                              onChange({
+                                ...value,
+                                [permission]: checked,
+                              })
+                            }}
+                            data-testid={`${permission}-permission-switch`}
+                          />
+                        )}
+                      />
+                    </Field>
+                  ))}
+                </div>
+              </FieldSet>
+            ))}
+          </FieldGroup>
+
+          <div className="flex flex-col gap-4">
+            <Button
+              type="submit"
+              variant="default"
+              className="w-full"
+              data-testid="save-trip-permissions-button"
+              disabled={isSaving}
+            >
+              {t('Save')}
+            </Button>
+
+            <Button type="button" variant="secondary" className="w-full" asChild>
+              <Link to="..">{t('Back')}</Link>
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

@@ -1,3 +1,4 @@
+import type { Permission } from '@/types/permissions-types'
 import type { TripSummary } from '@/types/trip-types'
 import { eztripApi } from '../eztrip-api'
 
@@ -22,7 +23,7 @@ type CreateTripRequest = {
   destination: string
   startAt: Date
   endAt: Date
-  permissions: { module: string; value: string }[]
+  permissions: Permission[]
 }
 
 export type CreateTripService = (body: CreateTripRequest) => Promise<{ tripId: string }>
@@ -34,7 +35,7 @@ export const createTripService: CreateTripService = async body => {
 }
 
 export type GetTripPermissionsResponse = {
-  permissions: { module: string; value: string }[]
+  permissions: Permission[]
 }
 
 export type GetTripPermissionsService = (tripId: string, signal: AbortSignal) => Promise<GetTripPermissionsResponse>
@@ -47,7 +48,7 @@ export const getTripPermissionsService: GetTripPermissionsService = async (tripI
 
 export type UpdateTripPermissionsService = (params: {
   tripId: string
-  permissions: { module: string; value: string }[]
+  permissions: Permission[]
   applyToAllParticipants: boolean
   participantIds: string[]
 }) => Promise<void>

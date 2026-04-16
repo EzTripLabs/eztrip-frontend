@@ -9,16 +9,9 @@ export type PermissionsUpdatedMessage = {
   permissions: Permission[]
 }
 
-export const permissionsUpdatedHandler: IRealTimeHandler<PermissionsUpdatedMessage> = (
-  payload,
-  { currentUser, queryClient },
-) => {
-  if (payload.userId !== currentUser.id) {
-    return
-  }
-
+export const permissionsUpdatedHandler: IRealTimeHandler<PermissionsUpdatedMessage> = (payload, { queryClient }) => {
   queryClient.setQueryData<GetParticipantPermissionsResponse | undefined>(
-    [QueryKeys.GetParticipantPermissions, payload.tripId, currentUser.id],
+    [QueryKeys.GetParticipantPermissions, payload.tripId, payload.userId],
     oldData => {
       return {
         isAdmin: oldData?.isAdmin || false,
