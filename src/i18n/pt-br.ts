@@ -328,8 +328,16 @@ export const translationPtBr: TranslationContract = {
   'e.g. Coverage for the trip': 'ex: Cobertura para a viagem',
   'Date is required': 'A data é obrigatória',
   'Time is required': 'O horário é obrigatório',
+  'Access denied': 'Acesso negado',
+  'You no longer have permission to manage this trip.': 'Você não tem mais permissão para gerenciar esta viagem.',
+  'Back to trip': 'Voltar para a viagem',
+  'Trip settings': 'Configurações da viagem',
+  'Trip details': 'Detalhes da viagem',
+  'Edit the name, destination and dates': 'Edite o nome, o destino e as datas',
   'Apply default permissions': 'Aplicar permissões padrão',
   'Trip permissions': 'Permissões da viagem',
+  'Define the default permissions for current and future participants':
+    'Defina as permissões padrão para participantes atuais e futuros',
   'Overwrite all current participants': 'Sobrescrever de todos os participantes atuais',
   'Trip permissions updated successfully': 'Permissões da viagem atualizadas com sucesso',
 }

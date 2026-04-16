@@ -305,7 +305,14 @@
   'e.g. Coverage for the trip': string
   'Date is required': string
   'Time is required': string
+  'Access denied': string
+  'You no longer have permission to manage this trip.': string
+  'Back to trip': string
+  'Trip settings': string
+  'Trip details': string
+  'Edit the name, destination and dates': string
   'Trip permissions': string
+  'Define the default permissions for current and future participants': string
   'Apply default permissions': string
   'Overwrite all current participants': string
   'Trip permissions updated successfully': string
