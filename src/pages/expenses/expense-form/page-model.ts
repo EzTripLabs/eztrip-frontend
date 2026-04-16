@@ -11,6 +11,7 @@ import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
+import { usePermissions } from '@/utils/use-permissions'
 
 type UseExpenseFormPageModelProps = {
   userSummary: UserSummary | undefined
@@ -52,6 +53,7 @@ export const useExpenseFormPageModel = ({
   const params = useParams({ strict: false }) as { tripId: string; expenseId?: string }
   const { tripId, expenseId } = params
   const { errorHandler } = useErrorHandler()
+  const { hasPermission, canManageExpense } = usePermissions({ tripId })
 
   const isEditMode = !!expenseId
 
@@ -61,7 +63,7 @@ export const useExpenseFormPageModel = ({
     enabled: !!tripId,
   })
 
-  const { data: expenses = [] } = useQuery({
+  const { data: expenses = [], isLoading: isExpenseLoading } = useQuery({
     queryKey: [QueryKeys.GetExpenses, tripId],
     queryFn: ({ signal }) => getExpensesService({ tripId }, signal),
     enabled: !!tripId && isEditMode,
@@ -140,10 +142,6 @@ export const useExpenseFormPageModel = ({
     }
   })
 
-  const goBack = useCallback(() => {
-    navigate({ to: '/trips/$tripId/expenses', params: { tripId } })
-  }, [navigate, tripId])
-
   const selectedParticipantIds: string[] = form.watch('participantIds')
 
   const toggleParticipant = useCallback(
@@ -165,6 +163,7 @@ export const useExpenseFormPageModel = ({
   const participants = tripSummary?.participants ?? []
 
   return {
+    tripId,
     isEditMode,
     register: form.register,
     control: form.control,
@@ -172,10 +171,13 @@ export const useExpenseFormPageModel = ({
     handleSubmitExpense,
     isAddingExpense,
     isUpdatingExpense,
+    isExpenseLoading,
+    participants,
     selectedParticipantIds,
     toggleParticipant,
-    participants,
-    goBack,
     lockedParticipantId: editingExpense?.paidByUserId ?? null,
+    navigate,
+    canManageExpense: canManageExpense(editingExpense?.paidByUserId),
+    canAddExpense: hasPermission('Expenses.Add'),
   }
 }

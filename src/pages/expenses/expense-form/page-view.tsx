@@ -1,6 +1,5 @@
 import {
   BusIcon,
-  CheckIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
@@ -14,10 +13,13 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { AccessDeniedPage } from '@/pages/access-denied/page'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useExpenseFormPageModel } from './page-model'
@@ -71,6 +73,7 @@ const CURRENCIES = [
 ]
 
 export const ExpenseFormPageView = ({
+  tripId,
   isEditMode,
   register,
   control,
@@ -78,10 +81,14 @@ export const ExpenseFormPageView = ({
   handleSubmitExpense,
   isAddingExpense,
   isUpdatingExpense,
+  isExpenseLoading,
   participants,
   selectedParticipantIds,
   toggleParticipant,
   lockedParticipantId,
+  navigate,
+  canAddExpense,
+  canManageExpense,
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
 
@@ -92,6 +99,24 @@ export const ExpenseFormPageView = ({
   const selectedCategory = useWatch({ control, name: 'category' })
   const selectedCurrency = useWatch({ control, name: 'currency' })
   const placeholders = categoryPlaceholders[selectedCategory] ?? defaultPlaceholder
+
+  const showAccessDeniedOnAddMode = !isEditMode && !canAddExpense
+  const showAccessDeniedOnEditMode = isEditMode && !isExpenseLoading && !canManageExpense
+
+  if (showAccessDeniedOnAddMode || showAccessDeniedOnEditMode) {
+    return (
+      <AccessDeniedPage
+        onReachingZero={() =>
+          navigate({
+            to: '/trips/$tripId/expenses',
+            params: {
+              tripId,
+            },
+          })
+        }
+      />
+    )
+  }
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -108,7 +133,7 @@ export const ExpenseFormPageView = ({
 
             <Field>
               <FieldLabel htmlFor={descriptionId}>{t('Description')}</FieldLabel>
-              <Input
+              <Textarea
                 id={descriptionId}
                 placeholder={t(placeholders.description)}
                 maxLength={200}
@@ -131,7 +156,7 @@ export const ExpenseFormPageView = ({
                       <SelectTrigger className="w-full">
                         {selectedCat ? (
                           <div className="flex items-center gap-2">
-                            {SelectedIcon && <SelectedIcon className="size-4 text-primary shrink-0" />}
+                            {SelectedIcon && <SelectedIcon className="size-5 text-primary shrink-0" />}
                             <span>{t(selectedCat.label)}</span>
                           </div>
                         ) : (
@@ -139,17 +164,13 @@ export const ExpenseFormPageView = ({
                         )}
                       </SelectTrigger>
                       <SelectContent>
-                        {EXPENSE_CATEGORIES.map(cat => {
-                          const Icon = cat.icon
-                          return (
-                            <SelectItem key={cat.value} value={cat.value}>
-                              <div className="flex items-center gap-2">
-                                <Icon className="size-4 text-primary shrink-0" />
-                                <span>{t(cat.label)}</span>
-                              </div>
-                            </SelectItem>
-                          )
-                        })}
+                        {EXPENSE_CATEGORIES.map(({ icon: Icon, ...category }) => (
+                          <SelectItem key={category.value} value={category.value} className="flex items-center gap-2">
+                            <Icon className="size-5 text-primary shrink-0" />
+
+                            <span className="text-base">{t(category.label)}</span>
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   )
@@ -204,7 +225,7 @@ export const ExpenseFormPageView = ({
             <Field>
               <FieldLabel>{t('Participants')}</FieldLabel>
 
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-2">
                 {participants.map(participant => (
                   <ParticipantToggle
                     key={participant.userId}
@@ -244,28 +265,28 @@ const ParticipantToggle = ({
   onToggle: () => void
 }) => {
   return (
-    <button
-      type="button"
-      className="w-full p-2 flex items-center gap-3 rounded-lg hover:bg-secondary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-      onClick={onToggle}
-      disabled={isLocked}
+    <label
+      key={participant.userId}
+      htmlFor={participant.userId}
+      className="px-3 py-2 grid grid-cols-[20px_36px_1fr] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
+      aria-disabled={isLocked}
     >
-      <div
-        className={`size-5 rounded-sm border-2 flex items-center justify-center shrink-0 transition-colors ${
-          isSelected ? 'bg-primary border-primary' : 'border-muted-foreground'
-        }`}
-      >
-        {isSelected && <CheckIcon className="size-3.5 text-primary-foreground" />}
-      </div>
+      <Checkbox
+        id={participant.userId}
+        disabled={isLocked}
+        checked={isSelected}
+        onCheckedChange={onToggle}
+        data-testid={`participant-checkbox-${participant.userId}`}
+      />
 
-      <Avatar className="size-8 text-xs">
+      <Avatar className="size-9 text-xs">
         <AvatarImage src={resolveMediaUrl(participant.avatar.url)} alt={participant.name} />
         <AvatarFallback style={{ backgroundColor: participant.avatar.color }}>
           {participant.avatar.initials}
         </AvatarFallback>
       </Avatar>
 
-      <span className="text-sm">{participant.name}</span>
-    </button>
+      <span className="text-sm truncate">{participant.name}</span>
+    </label>
   )
 }

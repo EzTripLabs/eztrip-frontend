@@ -1,9 +1,7 @@
 import { type RegisteredRouter, useNavigate, type ValidateNavigateOptions } from '@tanstack/react-router'
 import type React from 'react'
-import { useTranslation } from 'react-i18next'
-import { RouteFeedbackLayout } from '@/components/route-feedback-layout'
+import { AccessDeniedPage } from '@/pages/access-denied/page'
 import type { PermissionKey } from '@/types/permissions-types'
-import { useCountdown } from '@/utils/use-countdown'
 import { usePermissions } from '@/utils/use-permissions'
 
 export const PermissionGuard = <TOptions, TRouter extends RegisteredRouter = RegisteredRouter>({
@@ -27,21 +25,4 @@ export const PermissionGuard = <TOptions, TRouter extends RegisteredRouter = Reg
   }
 
   return <>{children}</>
-}
-
-const AccessDeniedPage = ({ onReachingZero }: { onReachingZero: () => void }) => {
-  const { t } = useTranslation()
-
-  const { secondsRemaining } = useCountdown({
-    initialCountInSeconds: 7,
-    onReachingZero: onReachingZero,
-  })
-
-  return (
-    <RouteFeedbackLayout
-      title={t('Access denied')}
-      description={t('Redirecting in {{seconds}} seconds', { seconds: Math.ceil(secondsRemaining) })}
-      action={t('Back to home')}
-    />
-  )
 }

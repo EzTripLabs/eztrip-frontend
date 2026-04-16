@@ -8,6 +8,7 @@ import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 import { useErrorHandler } from '@/utils/use-error-handler'
+import { usePermissions } from '@/utils/use-permissions'
 
 type UseExpensesPageModelProps = {
   userSummary: UserSummary | undefined
@@ -26,6 +27,7 @@ export const useExpensesPageModel = ({
   const { t } = useTranslation()
   const { tripId } = useParams({ from: '/private/trips/$tripId/expenses' })
   const { errorHandler } = useErrorHandler()
+  const { hasPermission, canManageExpense } = usePermissions({ tripId })
 
   const [filter, setFilter] = useState<'all' | 'mine'>('all')
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null)
@@ -62,14 +64,24 @@ export const useExpensesPageModel = ({
   }, [deleteExpense, tripId, expenseToDelete])
 
   const openAddExpense = useCallback(() => {
+    if (!hasPermission('Expenses.Add')) {
+      return
+    }
+
     navigate({ to: '/trips/$tripId/expenses/add', params: { tripId } })
-  }, [navigate, tripId])
+  }, [hasPermission, navigate, tripId])
 
   const openEditExpense = useCallback(
     (expenseId: string) => {
+      const expense = expenses.find(item => item.id === expenseId)
+
+      if (!canManageExpense(expense?.paidByUserId)) {
+        return
+      }
+
       navigate({ to: '/trips/$tripId/expenses/$expenseId/edit', params: { tripId, expenseId } })
     },
-    [navigate, tripId],
+    [canManageExpense, expenses, navigate, tripId],
   )
 
   const filteredExpenses =
@@ -98,6 +110,8 @@ export const useExpensesPageModel = ({
 
   return {
     isExpensesLoading,
+    canAddExpense: hasPermission('Expenses.Add'),
+    canManageExpense,
     expenses: filteredExpenses,
     filter,
     setFilter,
