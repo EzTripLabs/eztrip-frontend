@@ -1,6 +1,9 @@
 export type PermissionKey = keyof typeof DEFAULT_PERMISSIONS
 
 export const DEFAULT_PERMISSIONS = {
+  'TripSettings.Manage': false,
+  'Participants.Manage': false,
+  'Participants.ManagePermissions': false,
   'Invitations.InviteOtherParticipants': false,
   'Invitations.AcceptInvitations': false,
   'Events.Add': true,
@@ -9,3 +12,7 @@ export const DEFAULT_PERMISSIONS = {
   'Memories.Add': true,
   'Polls.Add': true,
 } as const
+
+export type Permission = { module: PermissionKey; value: string }
+
+export type PermissionRecord = Record<PermissionKey, string>

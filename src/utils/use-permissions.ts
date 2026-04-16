@@ -23,10 +23,29 @@ export const usePermissions = ({ tripId }: { tripId: string }) => {
     return targetPermissions.every(tp => hasPermission(tp))
   }
 
+  const canManageExpense = (expenseOwnerId?: string) => {
+    if (isAdmin) {
+      return true
+    }
+
+    return Boolean(expenseOwnerId && expenseOwnerId === participantId)
+  }
+
+  const canManageEvent = (eventOwnerId?: string) => {
+    if (isAdmin) {
+      return true
+    }
+
+    return Boolean(eventOwnerId && eventOwnerId === participantId)
+  }
+
   return {
     isAdmin,
+    permissions,
     hasPermission,
     hasAnyPermission,
     hasAllPermission,
+    canManageExpense,
+    canManageEvent,
   }
 }
