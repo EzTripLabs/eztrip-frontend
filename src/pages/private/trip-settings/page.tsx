@@ -12,11 +12,10 @@ export const TripSettingsPage = () => {
   return (
     <PermissionGuard
       tripId={tripId}
-      requiredPermission="TripSettings.Manage"
-      redirectTo={`/trips/${tripId}`}
-      title={t('Access denied')}
-      description={t('You no longer have permission to manage this trip.')}
-      action={t('Back to trip')}
+      redirectOptions={{
+        to: '/trips/$tripId',
+        params: { tripId },
+      }}
     >
       <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
         <PageHeader title={t('Trip settings')} />
