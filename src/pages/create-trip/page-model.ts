@@ -5,12 +5,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { CreateTripService } from '@/services/trips'
-import {
-  DEFAULT_PERMISSIONS,
-  DEFAULT_PERMISSIONS_KEYS,
-  type Permission,
-  type PermissionKey,
-} from '@/types/permissions-types'
+import { DEFAULT_PERMISSIONS, type Permission, type PermissionKey } from '@/types/permissions-types'
 import { QueryKeys } from '@/types/query-keys'
 
 export const groupedPermissions: { groupLabel: string; permissions: { label: string; permission: PermissionKey }[] }[] =
@@ -43,7 +38,7 @@ const createTripFormSchema = z.object({
     .refine(val => val.startDate && val.endDate && val.startDate <= val.endDate, {
       error: 'End date must be after start date',
     }),
-  permissions: z.record(z.enum(DEFAULT_PERMISSIONS_KEYS), z.boolean()),
+  permissions: z.record(z.string(), z.boolean()),
 })
 
 const MAX_STEP = 2
