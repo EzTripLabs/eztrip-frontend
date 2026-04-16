@@ -18,19 +18,21 @@ const permissionsFormSchema = z.object({
   permissions: z.record(z.enum(DEFAULT_PERMISSIONS_KEYS), z.boolean()),
 })
 
-type UseParticipantSettingsPageModelProps = {
+type UseParticipantPermissionsPageModelProps = {
   getTripByIdService: GetTripByIdService
   getParticipantPermissionsService: GetParticipantPermissionsService
   updateParticipantPermissionsService: UpdateParticipantPermissionsService
 }
 
-export const useParticipantSettingsPageModel = ({
+export const useParticipantPermissionsPageModel = ({
   getTripByIdService,
   getParticipantPermissionsService,
   updateParticipantPermissionsService,
-}: UseParticipantSettingsPageModelProps) => {
+}: UseParticipantPermissionsPageModelProps) => {
   const navigate = useNavigate()
-  const { tripId, participantId } = useParams({ from: '/private/trips/$tripId/participants/$participantId' })
+  const { tripId, participantId } = useParams({
+    from: '/private/trips/$tripId/participants/$participantId/permissions',
+  })
   const { errorHandler } = useErrorHandler()
   const { t } = useTranslation()
   const queryClient = useQueryClient()

@@ -1,11 +1,11 @@
 import { PermissionGuard } from '@/components/permission-guard'
 import { getParticipantPermissionsService, updateParticipantPermissionsService } from '@/services/participants'
 import { getTripByIdService } from '@/services/trips'
-import { useParticipantSettingsPageModel } from './page-model'
-import { ParticipantSettingsPageView } from './page-view'
+import { useParticipantPermissionsPageModel } from './page-model'
+import { ParticipantPermissionsPageView } from './page-view'
 
-export const ParticipantSettingsPage = () => {
-  const props = useParticipantSettingsPageModel({
+export const ParticipantPermissionsPage = () => {
+  const props = useParticipantPermissionsPageModel({
     getTripByIdService,
     getParticipantPermissionsService,
     updateParticipantPermissionsService,
@@ -19,7 +19,7 @@ export const ParticipantSettingsPage = () => {
         params: { tripId: props.tripId },
       }}
     >
-      <ParticipantSettingsPageView {...props} />
+      <ParticipantPermissionsPageView {...props} />
     </PermissionGuard>
   )
 }

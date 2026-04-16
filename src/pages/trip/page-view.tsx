@@ -4,10 +4,9 @@ import {
   BanknoteArrowDownIcon,
   CalendarDaysIcon,
   CalendarHeartIcon,
-  ImagesIcon,
-  ListTodoIcon,
   type LucideProps,
   MapPinIcon,
+  SettingsIcon,
   UsersIcon,
 } from 'lucide-react'
 import type React from 'react'
@@ -17,6 +16,7 @@ import { PageHeader } from '@/components/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserSettingsSheet } from '@/components/user-settings-sheet'
 import { useFormatDate } from '@/utils/use-format-date'
+import { usePermissions } from '@/utils/use-permissions'
 import type { useTripPageModel } from './page-model'
 
 export const TripPageView = ({
@@ -29,6 +29,7 @@ export const TripPageView = ({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatDate } = useFormatDate()
+  const { isAdmin } = usePermissions({ tripId: tripSummary?.id ?? '' })
 
   if (isTripLoading) {
     return <TripPageLoading />
@@ -70,8 +71,12 @@ export const TripPageView = ({
       icon: BackpackIcon,
       onClick: () => navigate({ to: '/trips/$tripId/packing-list', params: { tripId: tripSummary.id } }),
     },
-    { title: t('Tasks'), icon: ListTodoIcon, onClick: () => {} },
-    { title: t('Memories'), icon: ImagesIcon, onClick: () => {} },
+    {
+      title: t('Settings'),
+      icon: SettingsIcon,
+      onClick: () => navigate({ to: '/trips/$tripId/settings', params: { tripId: tripSummary.id } }),
+      hide: !isAdmin,
+    },
   ]
 
   return (
@@ -108,14 +113,16 @@ export const TripPageView = ({
 
       <section className="w-full px-4 py-2 border-b border-border overflow-x-auto max-sm:scrollbar-hidden">
         <div className="w-max grid auto-cols-fr grid-flow-col gap-4">
-          {navShortcuts.map(navShortcut => (
-            <NavShortcut
-              key={navShortcut.title}
-              title={navShortcut.title}
-              Icon={navShortcut.icon}
-              onClick={navShortcut.onClick}
-            />
-          ))}
+          {navShortcuts
+            .filter(ns => !ns.hide)
+            .map(navShortcut => (
+              <NavShortcut
+                key={navShortcut.title}
+                title={navShortcut.title}
+                Icon={navShortcut.icon}
+                onClick={navShortcut.onClick}
+              />
+            ))}
         </div>
       </section>
     </div>

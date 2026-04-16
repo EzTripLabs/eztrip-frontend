@@ -14,7 +14,7 @@ import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
 import { EventsPage } from './pages/private/events/page'
 import { PackingPage } from './pages/private/packing-list/page'
-import { ParticipantSettingsPage } from './pages/private/participant-settings/page'
+import { ParticipantPermissionsPage } from './pages/private/participant-permissions/page'
 import { TripNotFoundPage } from './pages/private/trip-not-found'
 import { TripSettingsPage } from './pages/private/trip-settings/page'
 import { TripSettingsPermissionsPage } from './pages/private/trip-settings-permissions/page'
@@ -213,10 +213,10 @@ const participantsRoute = createRoute({
   validateSearch: participantsRouteSearchSchema,
 })
 
-const participantSettingsRoute = createRoute({
+const participantPermissionsRoute = createRoute({
   getParentRoute: () => tripsRoute,
-  path: '/$tripId/participants/$participantId',
-  component: () => <ParticipantSettingsPage />,
+  path: '/$tripId/participants/$participantId/permissions',
+  component: () => <ParticipantPermissionsPage />,
 })
 
 const eventRoute = createRoute({
@@ -286,7 +286,7 @@ const routeTree = rootRoute.addChildren([
       createTripRoute,
       tripRoute,
       participantsRoute,
-      participantSettingsRoute,
+      participantPermissionsRoute,
       eventRoute,
       expensesRoute,
       addExpenseRoute,

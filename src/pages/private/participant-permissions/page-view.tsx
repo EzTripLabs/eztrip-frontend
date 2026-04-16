@@ -6,22 +6,22 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
-import type { useParticipantSettingsPageModel } from './page-model'
+import type { useParticipantPermissionsPageModel } from './page-model'
 
-export const ParticipantSettingsPageView = ({
+export const ParticipantPermissionsPageView = ({
   participant,
   form,
   handleSubmit,
   groupedPermissions,
   isLoading,
   isSaving,
-}: ReturnType<typeof useParticipantSettingsPageModel>) => {
+}: ReturnType<typeof useParticipantPermissionsPageModel>) => {
   const { t } = useTranslation()
 
   if (isLoading) {
     return (
       <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-        <PageHeader title={t('Participant settings')} />
+        <PageHeader title={t('Participant settings')} goBackTo="/trips/$tripId/participants" />
         <div className="w-full p-4">
           <Skeleton className="h-56 w-full rounded-xl" />
         </div>
@@ -35,7 +35,7 @@ export const ParticipantSettingsPageView = ({
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <PageHeader title={t('Participant settings')} />
+      <PageHeader title={t('Participant settings')} goBackTo="/trips/$tripId/participants" />
 
       <div className="w-full h-full py-4 md:p-2 px-4 flex flex-col gap-6 overflow-y-auto">
         <form className="flex-1 flex flex-col gap-10" onSubmit={handleSubmit}>
