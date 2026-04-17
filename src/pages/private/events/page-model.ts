@@ -21,6 +21,7 @@ import type { AvgCost, EventSummary, EventsGroupedByDate as EventsGroupedByDay }
 import { QueryKeys } from '@/types/query-keys'
 import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
 import { useErrorHandler } from '@/utils/use-error-handler'
+import { usePermissions } from '@/utils/use-permissions'
 
 type UseEventsPageModelProps = {
   getTripByIdService: GetTripByIdService
@@ -54,10 +55,10 @@ const eventFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters' }).max(255),
   description: z.string().max(255).optional().or(z.literal('')),
   address: z.string().max(255).optional().or(z.literal('')),
-  date: z.string().min(1, { message: 'Date is required' }), // TODO: Traduz essa porra seu doente
+  date: z.string().min(1, { message: 'Date is required' }),
   endTime: z.string().optional().or(z.literal('')),
   startTime: z.string().min(1, { message: 'Time is required' }),
-  avgCost: z.enum(['', 'low', 'medium', 'high']),
+  avgCost: z.enum(['', 'low', 'medium', 'high']).optional(),
   participantIds: z.array(z.string()).optional(),
 })
 
@@ -77,6 +78,9 @@ export const useEventsPageModel = ({
   const { tripId } = useParams({ from: '/private/trips/$tripId/events' })
   const { errorHandler } = useErrorHandler()
   const queryClient = useQueryClient()
+  const { hasPermission, canManageEvent } = usePermissions({ tripId })
+
+  const canAddEvent = hasPermission('Events.Add')
 
   const { data: tripSummary } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
@@ -213,6 +217,10 @@ export const useEventsPageModel = ({
   })
 
   const openAddDrawer = () => {
+    if (!canAddEvent) {
+      return
+    }
+
     setEditingEvent(null)
     form.reset({
       date: '',
@@ -228,6 +236,10 @@ export const useEventsPageModel = ({
   }
 
   const openEditDrawer = (event: EventSummary) => {
+    if (!canManageEvent(event.createdBy)) {
+      return
+    }
+
     setEditingEvent(event)
 
     form.reset({
@@ -258,6 +270,8 @@ export const useEventsPageModel = ({
   return {
     tripId,
     events: events ?? [],
+    canAddEvent,
+    canManageEvent,
     isEventsLoading,
     eventsGroupedByDay,
     generateEvents,

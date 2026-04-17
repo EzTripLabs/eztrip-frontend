@@ -7,6 +7,7 @@ import { EventCard } from './event-card'
 type EventDaySectionProps = {
   day: EventsGroupedByDate
   participants: ParticipantSummary[]
+  canManageEvent: (eventOwnerId?: string) => boolean
   onEdit: (event: EventSummary) => void
   onDelete: (eventId: string) => void
   onManageParticipants: (event: EventSummary) => void
@@ -15,6 +16,7 @@ type EventDaySectionProps = {
 export const EventDaySection = ({
   day,
   participants,
+  canManageEvent,
   onEdit,
   onDelete,
   onManageParticipants,
@@ -40,6 +42,7 @@ export const EventDaySection = ({
             event={event}
             index={index}
             participants={participants}
+            canManage={canManageEvent(event.createdBy)}
             onEdit={() => onEdit(event)}
             onDelete={() => onDelete(event.id)}
             onManageParticipants={() => onManageParticipants(event)}

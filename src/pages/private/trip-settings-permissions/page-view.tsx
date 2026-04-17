@@ -3,12 +3,11 @@ import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import { TripSettingsPermissionsPageLoading } from './_components/trip-settings-permissions-page-loading'
 import type { useTripSettingsPermissionsPageModel } from './page-model'
 
@@ -106,27 +105,12 @@ export const TripSettingsPermissionsPageView = ({
                 {!applyToAllParticipants && (
                   <div className="flex flex-col gap-2" data-testid="participant-selection-list">
                     {participants.map(participant => (
-                      <label
+                      <ParticipantToggle
                         key={participant.userId}
-                        htmlFor={participant.userId}
-                        className="px-3 py-2 grid grid-cols-[20px_36px_1fr] items-center gap-3 rounded-lg border border-border"
-                      >
-                        <Checkbox
-                          id={participant.userId}
-                          checked={selectedParticipantIds.includes(participant.userId)}
-                          onCheckedChange={() => toggleParticipant(participant.userId)}
-                          data-testid={`participant-checkbox-${participant.userId}`}
-                        />
-
-                        <Avatar className="size-9 text-xs">
-                          <AvatarImage src={resolveMediaUrl(participant.avatar.url)} alt={participant.name} />
-                          <AvatarFallback style={{ backgroundColor: participant.avatar.color }}>
-                            {participant.avatar.initials}
-                          </AvatarFallback>
-                        </Avatar>
-
-                        <span className="text-sm truncate">{participant.name}</span>
-                      </label>
+                        participant={participant}
+                        isSelected={selectedParticipantIds.includes(participant.userId)}
+                        onToggle={() => toggleParticipant(participant.userId)}
+                      />
                     ))}
                   </div>
                 )}

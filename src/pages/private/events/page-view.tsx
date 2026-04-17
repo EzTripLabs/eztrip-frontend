@@ -11,6 +11,8 @@ import type { useEventsPageModel } from './page-model'
 
 export const EventsPageView = ({
   events,
+  canAddEvent,
+  canManageEvent,
   isEventsLoading,
   eventsGroupedByDay,
   generateEvents,
@@ -43,14 +45,21 @@ export const EventsPageView = ({
       <PageHeader
         title={t('Events')}
         rightComponent={
-          <Button size="icon-lg" variant="ghost" onClick={openAddDrawer}>
-            <PlusIcon className="size-6" />
-          </Button>
+          canAddEvent ? (
+            <Button size="icon-lg" variant="ghost" onClick={openAddDrawer}>
+              <PlusIcon className="size-6" />
+            </Button>
+          ) : undefined
         }
       />
 
       {!hasEvent && (
-        <EventsEmptyState onGenerate={generateEvents} isGenerating={isGenerating} onAddManually={openAddDrawer} />
+        <EventsEmptyState
+          onGenerate={generateEvents}
+          isGenerating={isGenerating}
+          onAddManually={openAddDrawer}
+          showActions={canAddEvent}
+        />
       )}
 
       {hasEvent && (
@@ -61,6 +70,7 @@ export const EventsPageView = ({
                 key={day.date}
                 day={day}
                 participants={participants}
+                canManageEvent={canManageEvent}
                 onEdit={openEditDrawer}
                 onDelete={deleteEvent}
                 onManageParticipants={setManagingParticipantsItem}

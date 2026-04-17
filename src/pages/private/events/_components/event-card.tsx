@@ -29,12 +29,21 @@ type EventCardProps = {
   event: EventSummary
   index: number
   participants: ParticipantSummary[]
+  canManage: boolean
   onEdit: () => void
   onDelete: () => void
   onManageParticipants: () => void
 }
 
-export const EventCard = ({ event, index, participants, onEdit, onDelete, onManageParticipants }: EventCardProps) => {
+export const EventCard = ({
+  event,
+  index,
+  participants,
+  canManage,
+  onEdit,
+  onDelete,
+  onManageParticipants,
+}: EventCardProps) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
 
@@ -62,49 +71,51 @@ export const EventCard = ({ event, index, participants, onEdit, onDelete, onMana
                 <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full', cost.className)}>{cost.label}</span>
               )}
 
-              <Popover>
-                <PopoverTrigger asChild>
-                  <EllipsisVerticalIcon className="size-5" />
-                </PopoverTrigger>
+              {canManage && (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <EllipsisVerticalIcon className="size-5" />
+                  </PopoverTrigger>
 
-                <PopoverContent side="bottom" align="end" className="z-100 bg-secondary rounded-md w-auto min-w-36">
-                  <PopoverClose asChild>
-                    <Item onClick={onEdit}>
-                      <ItemMedia>
-                        <PencilIcon className="size-5" />
-                      </ItemMedia>
+                  <PopoverContent side="bottom" align="end" className="z-100 bg-secondary rounded-md w-auto min-w-36">
+                    <PopoverClose asChild>
+                      <Item onClick={onEdit}>
+                        <ItemMedia>
+                          <PencilIcon className="size-5" />
+                        </ItemMedia>
 
-                      <ItemContent>
-                        <ItemTitle>{t('Edit')}</ItemTitle>
-                      </ItemContent>
-                    </Item>
-                  </PopoverClose>
+                        <ItemContent>
+                          <ItemTitle>{t('Edit')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </PopoverClose>
 
-                  <PopoverClose asChild>
-                    <Item onClick={onManageParticipants}>
-                      <ItemMedia>
-                        <UsersIcon className="size-5" />
-                      </ItemMedia>
+                    <PopoverClose asChild>
+                      <Item onClick={onManageParticipants}>
+                        <ItemMedia>
+                          <UsersIcon className="size-5" />
+                        </ItemMedia>
 
-                      <ItemContent>
-                        <ItemTitle>{t('Participants')}</ItemTitle>
-                      </ItemContent>
-                    </Item>
-                  </PopoverClose>
+                        <ItemContent>
+                          <ItemTitle>{t('Participants')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </PopoverClose>
 
-                  <PopoverClose asChild>
-                    <Item onClick={onDelete}>
-                      <ItemMedia>
-                        <Trash2Icon className="size-5 text-destructive" />
-                      </ItemMedia>
+                    <PopoverClose asChild>
+                      <Item onClick={onDelete}>
+                        <ItemMedia>
+                          <Trash2Icon className="size-5 text-destructive" />
+                        </ItemMedia>
 
-                      <ItemContent>
-                        <ItemTitle className="text-destructive">{t('Delete')}</ItemTitle>
-                      </ItemContent>
-                    </Item>
-                  </PopoverClose>
-                </PopoverContent>
-              </Popover>
+                        <ItemContent>
+                          <ItemTitle className="text-destructive">{t('Delete')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </PopoverClose>
+                  </PopoverContent>
+                </Popover>
+              )}
             </div>
           </div>
 

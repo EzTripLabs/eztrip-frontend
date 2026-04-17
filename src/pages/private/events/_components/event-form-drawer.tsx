@@ -1,9 +1,8 @@
-import { CheckIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { DatePicker } from '@/components/date-picker'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -13,7 +12,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import type { AvgCost } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useEventsPageModel } from '../page-model'
 
 export const EventFormDrawer = ({
@@ -77,7 +75,7 @@ export const EventFormDrawer = ({
               <FieldLabel htmlFor={addressId}>
                 {t('Address')} <span className="text-xs text-muted-foreground font-normal">({t('optional')})</span>
               </FieldLabel>
-              <Input id={addressId} type="text" placeholder={t('e.g. Av. Paulista, 1000')} {...register('address')} />
+              <Textarea id={addressId} placeholder={t('e.g. Av. Paulista, 1000')} {...register('address')} />
             </Field>
 
             <Field>
@@ -144,20 +142,26 @@ export const EventFormDrawer = ({
                   control={control}
                   name="participantIds"
                   render={({ field: { value, onChange } }) => (
-                    <ParticipantToggleList
-                      participants={participants}
-                      selectedIds={value ?? []}
-                      onToggle={userId => {
-                        const current = value ?? []
-                        onChange(
-                          current.includes(userId)
-                            ? current.filter((id: string) => id !== userId)
-                            : [...current, userId],
-                        )
-                      }}
-                    />
+                    <div className="flex flex-col gap-2">
+                      {participants.map(participant => (
+                        <ParticipantToggle
+                          key={participant.userId}
+                          participant={participant}
+                          isSelected={value?.includes(participant.userId)}
+                          onToggle={() => {
+                            const current = value ?? []
+                            onChange(
+                              current.includes(participant.userId)
+                                ? current.filter((id: string) => id !== participant.userId)
+                                : [...current, participant.userId],
+                            )
+                          }}
+                        />
+                      ))}
+                    </div>
                   )}
                 />
+                <FieldError>{t(errors.participantIds?.message ?? '')}</FieldError>
               </Field>
             )}
           </FieldGroup>
@@ -176,45 +180,6 @@ export const EventFormDrawer = ({
         </form>
       </DrawerContent>
     </Drawer>
-  )
-}
-
-const ParticipantToggleList = ({
-  participants,
-  selectedIds,
-  onToggle,
-}: {
-  participants: ParticipantSummary[]
-  selectedIds: string[]
-  onToggle: (userId: string) => void
-}) => {
-  return (
-    <div className="flex flex-col gap-1">
-      {participants.map(p => {
-        const isSelected = selectedIds.includes(p.userId)
-
-        return (
-          <button
-            key={p.userId}
-            type="button"
-            className={cn(
-              'flex items-center gap-3 px-3 py-2 rounded-lg transition-colors',
-              isSelected ? 'bg-primary/10' : 'hover:bg-accent',
-            )}
-            onClick={() => onToggle(p.userId)}
-          >
-            <Avatar className="size-8 text-xs">
-              <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
-              <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
-            </Avatar>
-
-            <span className="flex-1 text-sm text-left">{p.name}</span>
-
-            {isSelected && <CheckIcon className="size-5 text-primary" />}
-          </button>
-        )
-      })}
-    </div>
   )
 }
 

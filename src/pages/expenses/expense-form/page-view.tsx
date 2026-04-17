@@ -11,17 +11,14 @@ import { useId } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
-import type { ParticipantSummary } from '@/types/participant-types'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useExpenseFormPageModel } from './page-model'
 
 const EXPENSE_CATEGORIES: {
@@ -231,7 +228,7 @@ export const ExpenseFormPageView = ({
                     key={participant.userId}
                     participant={participant}
                     isSelected={selectedParticipantIds.includes(participant.userId)}
-                    isLocked={participant.userId === lockedParticipantId}
+                    isDisabled={participant.userId === lockedParticipantId}
                     onToggle={() => toggleParticipant(participant.userId)}
                   />
                 ))}
@@ -250,43 +247,5 @@ export const ExpenseFormPageView = ({
         </section>
       </form>
     </div>
-  )
-}
-
-const ParticipantToggle = ({
-  participant,
-  isSelected,
-  isLocked,
-  onToggle,
-}: {
-  participant: ParticipantSummary
-  isSelected: boolean
-  isLocked: boolean
-  onToggle: () => void
-}) => {
-  return (
-    <label
-      key={participant.userId}
-      htmlFor={participant.userId}
-      className="px-3 py-2 grid grid-cols-[20px_36px_1fr] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
-      aria-disabled={isLocked}
-    >
-      <Checkbox
-        id={participant.userId}
-        disabled={isLocked}
-        checked={isSelected}
-        onCheckedChange={onToggle}
-        data-testid={`participant-checkbox-${participant.userId}`}
-      />
-
-      <Avatar className="size-9 text-xs">
-        <AvatarImage src={resolveMediaUrl(participant.avatar.url)} alt={participant.name} />
-        <AvatarFallback style={{ backgroundColor: participant.avatar.color }}>
-          {participant.avatar.initials}
-        </AvatarFallback>
-      </Avatar>
-
-      <span className="text-sm truncate">{participant.name}</span>
-    </label>
   )
 }
