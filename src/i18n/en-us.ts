@@ -342,4 +342,5 @@ export const translationEnUs: TranslationContract = {
   'Apply default permissions': 'Apply default permissions',
   'Overwrite all current participants': 'Overwrite all current participants',
   'Trip permissions updated successfully': 'Trip permissions updated successfully',
+  'Settings': 'Settings',
 }

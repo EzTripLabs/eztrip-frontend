@@ -342,4 +342,5 @@ export const translationPtBr: TranslationContract = {
     'Defina as permissões padrão para participantes atuais e futuros',
   'Overwrite all current participants': 'Sobrescrever de todos os participantes atuais',
   'Trip permissions updated successfully': 'Permissões da viagem atualizadas com sucesso',
+  'Settings': 'Configurações',
 }

@@ -318,4 +318,5 @@
   'Apply default permissions': string
   'Overwrite all current participants': string
   'Trip permissions updated successfully': string
+  'Settings': string
 }
