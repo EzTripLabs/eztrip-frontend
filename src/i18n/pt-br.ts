@@ -334,7 +334,7 @@ export const translationPtBr: TranslationContract = {
   'Trip settings': 'Configurações da viagem',
   'Trip details': 'Detalhes da viagem',
   'Edit the name, destination and dates': 'Edite o nome, o destino e as datas',
-  'Participant settings': 'Configurações do participante',
+  'Participant permissions': 'Permissões do participante',
   'Participant permissions updated successfully': 'Permissões do participante atualizadas com sucesso',
   'Apply default permissions': 'Aplicar permissões padrão',
   'Trip permissions': 'Permissões da viagem',

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import { ParticipantPermissionsPageLoading } from './_components/participant-permissions-page-loading'
 import type { useParticipantPermissionsPageModel } from './page-model'
 
 export const ParticipantPermissionsPageView = ({
@@ -19,14 +19,7 @@ export const ParticipantPermissionsPageView = ({
   const { t } = useTranslation()
 
   if (isLoading) {
-    return (
-      <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-        <PageHeader title={t('Participant settings')} goBackTo="/trips/$tripId/participants" />
-        <div className="w-full p-4">
-          <Skeleton className="h-56 w-full rounded-xl" />
-        </div>
-      </div>
-    )
+    return <ParticipantPermissionsPageLoading />
   }
 
   if (!participant) {
@@ -35,7 +28,7 @@ export const ParticipantPermissionsPageView = ({
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <PageHeader title={t('Participant settings')} goBackTo="/trips/$tripId/participants" />
+      <PageHeader title={t('Participant permissions')} goBackTo="/trips/$tripId/participants" />
 
       <div className="w-full h-full py-4 md:p-2 px-4 flex flex-col gap-6 overflow-y-auto">
         <form className="flex-1 flex flex-col gap-10" onSubmit={handleSubmit}>

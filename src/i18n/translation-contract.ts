@@ -311,7 +311,7 @@
   'Trip settings': string
   'Trip details': string
   'Edit the name, destination and dates': string
-  'Participant settings': string
+  'Participant permissions': string
   'Participant permissions updated successfully': string
   'Trip permissions': string
   'Define the default permissions for current and future participants': string
