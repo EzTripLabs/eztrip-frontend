@@ -177,7 +177,7 @@
   }
   
   body { 
-    @apply bg-background text-foreground tracking-normal;
+    @apply bg-background text-foreground tracking-normal overflow-hidden;
   }
   
   #root {

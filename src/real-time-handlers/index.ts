@@ -19,11 +19,13 @@ import {
 } from './notifications/notification-created-handler'
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
+import { type PermissionsUpdatedMessage, permissionsUpdatedHandler } from './permissions/permissions-updated-handler'
 
 enum RealTimeMessageType {
   NotificationCreated = 'NotificationCreated',
   ParticipantJoined = 'ParticipantJoined',
   ParticipantRemoved = 'ParticipantRemoved',
+  PermissionsUpdated = 'PermissionsUpdated',
   AccessRequested = 'AccessRequested',
   AccessRequestAccepted = 'AccessRequestAccepted',
   AccessRequestRejected = 'AccessRequestRejected',
@@ -45,6 +47,7 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.NotificationCreated]: NotificationCreatedMessage
   [RealTimeMessageType.ParticipantJoined]: ParticipantJoinedMessage
   [RealTimeMessageType.ParticipantRemoved]: ParticipantRemovedMessage
+  [RealTimeMessageType.PermissionsUpdated]: PermissionsUpdatedMessage
   [RealTimeMessageType.AccessRequested]: AccessRequestedMessage
   [RealTimeMessageType.AccessRequestAccepted]: AccessRequestAcceptedMessage
   [RealTimeMessageType.AccessRequestRejected]: AccessRequestRejectedMessage
@@ -60,6 +63,7 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.NotificationCreated]: notificationCreatedHandler,
   [RealTimeMessageType.ParticipantJoined]: participantJoinedHandler,
   [RealTimeMessageType.ParticipantRemoved]: participantRemovedHandler,
+  [RealTimeMessageType.PermissionsUpdated]: permissionsUpdatedHandler,
   [RealTimeMessageType.AccessRequested]: accessRequestedHandler,
   [RealTimeMessageType.AccessRequestAccepted]: accessRequestAcceptedHandler,
   [RealTimeMessageType.AccessRequestRejected]: accessRequestRejectedHandler,

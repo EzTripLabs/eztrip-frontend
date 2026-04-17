@@ -1,6 +1,6 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
 import { useSearch } from '@tanstack/react-router'
-import { EllipsisVerticalIcon, ShareIcon, UserXIcon } from 'lucide-react'
+import { EllipsisVerticalIcon, Settings2Icon, ShareIcon, UserXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AccessRequestsDrawer } from '@/components/access-requests-drawer'
 import { PageHeader } from '@/components/page-header'
@@ -24,6 +24,7 @@ export const ParticipantsPageView = ({
   shareInvitationLink,
   participants,
   removeParticipant,
+  openParticipantPermissions,
 }: ReturnType<typeof useParticipantsPageModel>) => {
   const { t } = useTranslation()
   const { showAccessRequests } = useSearch({ from: '/private/trips/$tripId/participants' })
@@ -31,6 +32,8 @@ export const ParticipantsPageView = ({
   const isCurrentUser = (userId: string) => userId === userSummary?.id
 
   const { isAdmin, hasPermission } = usePermissions({ tripId })
+
+  const canManageParticipants = isAdmin
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -65,9 +68,10 @@ export const ParticipantsPageView = ({
           {participants.map(participant => (
             <ParticipantListItem
               key={participant.userId}
-              isAdmin={isAdmin}
+              canManageParticipants={canManageParticipants}
               isCurrentUser={isCurrentUser(participant.userId)}
               participant={participant}
+              onOpenSettings={() => openParticipantPermissions(participant.userId)}
               onRemove={() => removeParticipant({ tripId: participant.tripId, participantId: participant.userId })}
             />
           ))}
@@ -78,14 +82,16 @@ export const ParticipantsPageView = ({
 }
 
 const ParticipantListItem = ({
-  isAdmin,
+  canManageParticipants,
   isCurrentUser,
   participant,
+  onOpenSettings,
   onRemove,
 }: {
-  isAdmin: boolean
+  canManageParticipants: boolean
   isCurrentUser: boolean
   participant: ParticipantSummary
+  onOpenSettings: () => void
   onRemove: () => void
 }) => {
   const { t } = useTranslation()
@@ -106,13 +112,25 @@ const ParticipantListItem = ({
         <span className="text-xs text-muted-foreground">{participant.isAdmin ? t('Admin') : t('Member')}</span>
       </div>
 
-      {!isCurrentUser && isAdmin && (
+      {!isCurrentUser && canManageParticipants && (
         <Popover>
           <PopoverTrigger>
             <EllipsisVerticalIcon className="size-5" />
           </PopoverTrigger>
 
           <PopoverContent align="end" className="bg-secondary rounded-md">
+            <PopoverClose asChild>
+              <Item onClick={onOpenSettings}>
+                <ItemMedia>
+                  <Settings2Icon className="size-5" />
+                </ItemMedia>
+
+                <ItemContent>
+                  <ItemTitle>{t('Permissions')}</ItemTitle>
+                </ItemContent>
+              </Item>
+            </PopoverClose>
+
             <PopoverClose asChild>
               <Item onClick={onRemove}>
                 <ItemMedia>

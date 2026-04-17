@@ -113,6 +113,8 @@ export const useParticipantsPageModel = ({
     tripId,
     userSummary,
     navigate,
+    openParticipantPermissions: (participantId: string) =>
+      navigate({ to: '/trips/$tripId/participants/$participantId/permissions', params: { tripId, participantId } }),
     onShareInvitationLinkDrawerOpenChange: (isOpen: boolean) => setMustGenerateInvitationLink(isOpen),
     invitationLink: data?.invitationUrl,
     isInvitationLinkLoading: isLoading,

@@ -14,9 +14,13 @@ import { RouteNotFoundPage } from './pages/not-found/page'
 import { ParticipantsPage } from './pages/participants/page'
 import { EventsPage } from './pages/private/events/page'
 import { PackingPage } from './pages/private/packing-list/page'
+import { ParticipantPermissionsPage } from './pages/private/participant-permissions/page'
 import { TripNotFoundPage } from './pages/private/trip-not-found'
+import { TripPermissionsPage } from './pages/private/trip-permissions/page'
+import { TripSettingsPage } from './pages/private/trip-settings/page'
 import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
+import { TripDetailsSettingsPage } from './pages/trip-details-settings/page'
 import { TripsPage } from './pages/trips/page'
 import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
@@ -209,6 +213,12 @@ const participantsRoute = createRoute({
   validateSearch: participantsRouteSearchSchema,
 })
 
+const participantPermissionsRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/participants/$participantId/permissions',
+  component: () => <ParticipantPermissionsPage />,
+})
+
 const eventRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/events',
@@ -239,6 +249,24 @@ const packingListRoute = createRoute({
   component: () => <PackingPage />,
 })
 
+const tripSettingsRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/settings',
+  component: () => <TripSettingsPage />,
+})
+
+const tripDetailsSettingsRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/settings/details',
+  component: () => <TripDetailsSettingsPage />,
+})
+
+const tripPermissionsSettingsRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/settings/permissions',
+  component: () => <TripPermissionsPage />,
+})
+
 const routeTree = rootRoute.addChildren([
   publicRoute.addChildren([
     indexRoute,
@@ -258,12 +286,16 @@ const routeTree = rootRoute.addChildren([
       createTripRoute,
       tripRoute,
       participantsRoute,
+      participantPermissionsRoute,
       eventRoute,
       expensesRoute,
       addExpenseRoute,
       editExpenseRoute,
       tripNotFoundRoute,
       packingListRoute,
+      tripSettingsRoute,
+      tripDetailsSettingsRoute,
+      tripPermissionsSettingsRoute,
     ]),
   ]),
 ])

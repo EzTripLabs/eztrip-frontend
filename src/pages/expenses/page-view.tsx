@@ -64,6 +64,8 @@ const formatCurrency = (amount: number, currency: string) => {
 
 export const ExpensesPageView = ({
   isExpensesLoading,
+  canAddExpense,
+  canManageExpense,
   expenses,
   filter,
   setFilter,
@@ -96,10 +98,12 @@ export const ExpensesPageView = ({
 
           <p className="text-base text-muted-foreground text-center">{t('No expenses registered yet')}</p>
 
-          <Button type="button" className="w-75" onClick={openAddExpense}>
-            <CirclePlusIcon className="size-4" />
-            {t('Add expense')}
-          </Button>
+          {canAddExpense && (
+            <Button type="button" className="w-75" onClick={openAddExpense}>
+              <CirclePlusIcon className="size-4" />
+              {t('Add expense')}
+            </Button>
+          )}
         </main>
       ) : (
         <main className="flex-1 w-full flex flex-col overflow-y-hidden">
@@ -146,12 +150,14 @@ export const ExpensesPageView = ({
             </div>
           </section>
 
-          <section className="w-full p-4">
-            <Button type="button" className="w-full" onClick={openAddExpense}>
-              <CirclePlusIcon className="size-4" />
-              {t('Add expense')}
-            </Button>
-          </section>
+          {canAddExpense && (
+            <section className="w-full p-4">
+              <Button type="button" className="w-full" onClick={openAddExpense}>
+                <CirclePlusIcon className="size-4" />
+                {t('Add expense')}
+              </Button>
+            </section>
+          )}
         </main>
       )}
 
@@ -171,6 +177,7 @@ export const ExpensesPageView = ({
             setExpenseToDelete(selectedExpense.id)
           }
         }}
+        canManage={selectedExpense ? canManageExpense(selectedExpense.paidByUserId) : false}
       />
 
       <DeleteExpenseDialog
@@ -346,12 +353,14 @@ const ExpenseDetailDialog = ({
   onClose,
   onEdit,
   onDelete,
+  canManage,
 }: {
   expense: ExpenseSummary | null
   participants: ParticipantSummary[]
   onClose: () => void
   onEdit: () => void
   onDelete: () => void
+  canManage: boolean
 }) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
@@ -439,16 +448,18 @@ const ExpenseDetailDialog = ({
           })}
         </div>
 
-        <DialogFooter className="flex-row gap-2">
-          <Button variant="outline" className="flex-1" onClick={onEdit}>
-            <PencilIcon className="size-4" />
-            {t('Edit Expense')}
-          </Button>
-          <Button variant="destructive" className="flex-1" onClick={onDelete}>
-            <Trash2Icon className="size-4" />
-            {t('Delete')}
-          </Button>
-        </DialogFooter>
+        {canManage && (
+          <DialogFooter className="flex-row gap-2">
+            <Button variant="outline" className="flex-1" onClick={onEdit}>
+              <PencilIcon className="size-4" />
+              {t('Edit Expense')}
+            </Button>
+            <Button variant="destructive" className="flex-1" onClick={onDelete}>
+              <Trash2Icon className="size-4" />
+              {t('Delete')}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   )

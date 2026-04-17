@@ -7,9 +7,10 @@ type EventsEmptyStateProps = {
   onGenerate: () => void
   isGenerating: boolean
   onAddManually: () => void
+  showActions: boolean
 }
 
-export const EventsEmptyState = ({ onGenerate, isGenerating, onAddManually }: EventsEmptyStateProps) => {
+export const EventsEmptyState = ({ onGenerate, isGenerating, onAddManually, showActions }: EventsEmptyStateProps) => {
   const { t } = useTranslation()
 
   return (
@@ -21,24 +22,28 @@ export const EventsEmptyState = ({ onGenerate, isGenerating, onAddManually }: Ev
 
         <h2 className="text-lg font-semibold text-center">{t('No event yet')}</h2>
 
-        <p className="text-sm text-muted-foreground text-center max-w-xs">
-          {t('Generate an event with AI or add places manually to start planning your trip.')}
-        </p>
+        {showActions && (
+          <p className="text-sm text-muted-foreground text-center max-w-xs">
+            {t('Generate an event with AI or add places manually to start planning your trip.')}
+          </p>
+        )}
       </div>
 
-      <div className="w-full max-w-xs flex flex-col gap-3">
-        <Button size="lg" className="w-full gap-2" onClick={onGenerate} disabled={isGenerating}>
-          {isGenerating ? <Spinner className="size-4" /> : <SparklesIcon className="size-4" />}
+      {showActions && (
+        <div className="w-full max-w-xs flex flex-col gap-3">
+          <Button size="lg" className="w-full gap-2" onClick={onGenerate} disabled={isGenerating}>
+            {isGenerating ? <Spinner className="size-4" /> : <SparklesIcon className="size-4" />}
 
-          <span>{isGenerating ? t('Generating...') : t('Generate with AI')}</span>
-        </Button>
+            <span>{isGenerating ? t('Generating...') : t('Generate with AI')}</span>
+          </Button>
 
-        <Button size="lg" variant="outline" className="w-full gap-2" onClick={onAddManually}>
-          <PlusIcon className="size-4" />
+          <Button size="lg" variant="outline" className="w-full gap-2" onClick={onAddManually}>
+            <PlusIcon className="size-4" />
 
-          <span>{t('Add event')}</span>
-        </Button>
-      </div>
+            <span>{t('Add event')}</span>
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

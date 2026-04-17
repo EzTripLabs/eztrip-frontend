@@ -14,7 +14,7 @@ export function PageHeader({ title, goBackTo = '..', rightComponent }: PageHeade
         <ArrowLeftIcon className="size-6 shrink-0" />
       </Link>
 
-      <h1 className="text-center text-xl font-semibold truncate">{title}</h1>
+      <h1 className="text-center text-lg font-semibold truncate">{title}</h1>
 
       <div className="pr-4 flex items-center justify-center">{rightComponent}</div>
     </header>

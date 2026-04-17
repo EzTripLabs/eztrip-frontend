@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { CreateTripService } from '@/services/trips'
-import { DEFAULT_PERMISSIONS, type PermissionKey } from '@/types/permissions-types'
+import { DEFAULT_PERMISSIONS, type Permission, type PermissionKey } from '@/types/permissions-types'
 import { QueryKeys } from '@/types/query-keys'
 
 export const groupedPermissions: { groupLabel: string; permissions: { label: string; permission: PermissionKey }[] }[] =
@@ -24,18 +24,6 @@ export const groupedPermissions: { groupLabel: string; permissions: { label: str
     {
       groupLabel: 'Expenses',
       permissions: [{ label: 'Add expenses', permission: 'Expenses.Add' }],
-    },
-    {
-      groupLabel: 'Tasks',
-      permissions: [{ label: 'Add tasks', permission: 'Tasks.Add' }],
-    },
-    {
-      groupLabel: 'Memories',
-      permissions: [{ label: 'Add memories', permission: 'Memories.Add' }],
-    },
-    {
-      groupLabel: 'Polls',
-      permissions: [{ label: 'Add polls', permission: 'Polls.Add' }],
     },
   ]
 
@@ -121,7 +109,10 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
       destination: values.destination,
       startAt: values.period.startDate,
       endAt: values.period.endDate,
-      permissions: Object.entries(values.permissions).map(([key, value]) => ({ module: key, value: String(value) })),
+      permissions: Object.entries(values.permissions).map(([key, value]) => ({
+        module: key,
+        value: String(value),
+      })) as Permission[],
     })
   })
 
