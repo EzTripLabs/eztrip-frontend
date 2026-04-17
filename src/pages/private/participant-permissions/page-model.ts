@@ -6,7 +6,11 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import z from 'zod'
-import type { GetParticipantPermissionsService, UpdateParticipantPermissionsService } from '@/services/participants'
+import type {
+  GetParticipantPermissionsResponse,
+  GetParticipantPermissionsService,
+  UpdateParticipantPermissionsService,
+} from '@/services/participants'
 import type { GetTripByIdService } from '@/services/trips'
 import type { Permission } from '@/types/permissions-types'
 import { DEFAULT_PERMISSIONS } from '@/types/permissions-types'
@@ -74,12 +78,35 @@ export const useParticipantPermissionsPageModel = ({
 
   const { mutateAsync: savePermissions, isPending: isSaving } = useMutation({
     mutationFn: updateParticipantPermissionsService,
+    onMutate(variables, context) {
+      const queryKey = [QueryKeys.GetParticipantPermissions, variables.tripId, variables.participantId]
+
+      const previousData = context.client.getQueryData<GetParticipantPermissionsResponse | undefined>(queryKey)
+
+      context.client.setQueryData<GetParticipantPermissionsResponse>(queryKey, oldData => {
+        return {
+          isAdmin: oldData?.isAdmin ?? false,
+          permissions: variables.permissions,
+        }
+      })
+
+      return { queryKey, previousData }
+    },
     onSuccess: async () => {
       navigate({ to: '/trips/$tripId/participants', params: { tripId: tripId ?? '' } })
       toast.success(t('Participant permissions updated successfully'))
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetParticipantPermissions, tripId, participantId] })
     },
-    onError: errorHandler,
+    onError: (error, _variables, onMutateResult, context) => {
+      if (onMutateResult) {
+        context.client.setQueryData<GetParticipantPermissionsResponse | undefined>(
+          onMutateResult?.queryKey,
+          onMutateResult?.previousData,
+        )
+      }
+
+      errorHandler(error)
+    },
   })
 
   const participant = tripSummary?.participants.find(item => item.userId === participantId) ?? null

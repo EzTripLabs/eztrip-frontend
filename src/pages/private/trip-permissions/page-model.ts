@@ -3,11 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { groupedPermissions } from '@/pages/create-trip/page-model'
 import {
   type GetTripByIdService,
+  type GetTripPermissionsResponse,
   type GetTripPermissionsService,
   type UpdateTripPermissionsService,
 } from '@/services/trips'
@@ -32,6 +34,7 @@ export const useTripPermissionsPageModel = ({
   getTripPermissionsService,
   updateTripPermissionsService,
 }: UseTripPermissionsPageModelProps) => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { tripId } = useParams({ strict: false })
   const { errorHandler } = useErrorHandler()
@@ -78,12 +81,34 @@ export const useTripPermissionsPageModel = ({
 
   const { mutateAsync: savePermissions, isPending: isSaving } = useMutation({
     mutationFn: updateTripPermissionsService,
+    onMutate(variables, context) {
+      const queryKey = [QueryKeys.GetTripPermissions, variables.tripId]
+
+      const previousData = context.client.getQueryData<GetTripPermissionsResponse | undefined>(queryKey)
+
+      context.client.setQueryData<GetTripPermissionsResponse>(queryKey, () => {
+        return {
+          permissions: variables.permissions,
+        }
+      })
+
+      return { queryKey, previousData }
+    },
     onSuccess: async () => {
       navigate({ to: '/trips/$tripId/settings', params: { tripId: tripId ?? '' } })
-      toast.success('Trip permissions updated successfully')
+      toast.success(t('Trip permissions updated successfully'))
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetTripPermissions, tripId] })
     },
-    onError: errorHandler,
+    onError: (error, _variables, onMutateResult, context) => {
+      if (onMutateResult) {
+        context.client.setQueryData<GetTripPermissionsResponse | undefined>(
+          onMutateResult?.queryKey,
+          onMutateResult?.previousData,
+        )
+      }
+
+      errorHandler(error)
+    },
   })
 
   const participants = (tripSummary?.participants ?? []).filter(participant => !participant.isAdmin)
