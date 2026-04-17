@@ -7,8 +7,8 @@ import type { Permission } from '@/types/permissions-types'
 import type { TripSummary } from '@/types/trip-types'
 import { sleep } from '@/utils/sleep'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
-import { useTripSettingsPermissionsPageModel } from './page-model'
-import { TripSettingsPermissionsPageView } from './page-view'
+import { useTripPermissionsPageModel } from './page-model'
+import { TripPermissionsPageView } from './page-view'
 
 const createDeferred = <T,>() => {
   let resolve!: (value: T) => void
@@ -53,7 +53,7 @@ const tripSummaryMock: TripSummary = {
   ],
 }
 
-describe('<TripSettingsPermissionsPage />', () => {
+describe('<TripPermissionsPage />', () => {
   const getTripByIdServiceMock = vi.fn<GetTripByIdService>()
   const getTripPermissionsServiceMock = vi.fn<GetTripPermissionsService>()
   const updateTripPermissionsServiceMock = vi.fn<UpdateTripPermissionsService>()
@@ -84,13 +84,13 @@ describe('<TripSettingsPermissionsPage />', () => {
   }
 
   const ComponentToRender = () => {
-    const props = useTripSettingsPermissionsPageModel({
+    const props = useTripPermissionsPageModel({
       getTripByIdService: getTripByIdServiceMock,
       getTripPermissionsService: getTripPermissionsServiceMock,
       updateTripPermissionsService: updateTripPermissionsServiceMock,
     })
 
-    return <TripSettingsPermissionsPageView {...props} />
+    return <TripPermissionsPageView {...props} />
   }
 
   const setup = async () =>

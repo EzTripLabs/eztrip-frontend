@@ -8,10 +8,10 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
-import { TripSettingsPermissionsPageLoading } from './_components/trip-settings-permissions-page-loading'
-import type { useTripSettingsPermissionsPageModel } from './page-model'
+import { TripPermissionsPageLoading } from './_components/trip-permissions-page-loading'
+import type { useTripPermissionsPageModel } from './page-model'
 
-export const TripSettingsPermissionsPageView = ({
+export const TripPermissionsPageView = ({
   form,
   handleSubmit,
   groupedPermissions,
@@ -21,12 +21,12 @@ export const TripSettingsPermissionsPageView = ({
   toggleParticipant,
   isLoading,
   isSaving,
-}: ReturnType<typeof useTripSettingsPermissionsPageModel>) => {
+}: ReturnType<typeof useTripPermissionsPageModel>) => {
   const { t } = useTranslation()
   const applyAllId = useId()
 
   if (isLoading) {
-    return <TripSettingsPermissionsPageLoading />
+    return <TripPermissionsPageLoading />
   }
 
   return (

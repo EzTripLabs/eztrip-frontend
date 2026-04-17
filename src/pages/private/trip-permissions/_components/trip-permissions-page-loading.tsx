@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
 
-export function TripSettingsPermissionsPageLoading() {
+export function TripPermissionsPageLoading() {
   const { t } = useTranslation()
 
   return (

@@ -1,13 +1,13 @@
 import { useParams } from '@tanstack/react-router'
 import { PermissionGuard } from '@/components/permission-guard'
 import { getTripByIdService, getTripPermissionsService, updateTripPermissionsService } from '@/services/trips'
-import { useTripSettingsPermissionsPageModel } from './page-model'
-import { TripSettingsPermissionsPageView } from './page-view'
+import { useTripPermissionsPageModel } from './page-model'
+import { TripPermissionsPageView } from './page-view'
 
-export const TripSettingsPermissionsPage = () => {
+export const TripPermissionsPage = () => {
   const { tripId } = useParams({ from: '/private/trips/$tripId/settings/permissions' })
 
-  const props = useTripSettingsPermissionsPageModel({
+  const props = useTripPermissionsPageModel({
     getTripByIdService,
     getTripPermissionsService,
     updateTripPermissionsService,
@@ -21,7 +21,7 @@ export const TripSettingsPermissionsPage = () => {
         params: { tripId },
       }}
     >
-      <TripSettingsPermissionsPageView {...props} />
+      <TripPermissionsPageView {...props} />
     </PermissionGuard>
   )
 }

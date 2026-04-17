@@ -16,8 +16,8 @@ import { EventsPage } from './pages/private/events/page'
 import { PackingPage } from './pages/private/packing-list/page'
 import { ParticipantPermissionsPage } from './pages/private/participant-permissions/page'
 import { TripNotFoundPage } from './pages/private/trip-not-found'
+import { TripPermissionsPage } from './pages/private/trip-permissions/page'
 import { TripSettingsPage } from './pages/private/trip-settings/page'
-import { TripSettingsPermissionsPage } from './pages/private/trip-settings-permissions/page'
 import { InvitationPage } from './pages/public/invitation/page'
 import { TripPage } from './pages/trip/page'
 import { TripDetailsSettingsPage } from './pages/trip-details-settings/page'
@@ -264,7 +264,7 @@ const tripDetailsSettingsRoute = createRoute({
 const tripPermissionsSettingsRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/settings/permissions',
-  component: () => <TripSettingsPermissionsPage />,
+  component: () => <TripPermissionsPage />,
 })
 
 const routeTree = rootRoute.addChildren([

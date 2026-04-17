@@ -21,17 +21,17 @@ const permissionsFormSchema = z.object({
   selectedParticipantIds: z.array(z.string()),
 })
 
-type UseTripSettingsPermissionsPageModelProps = {
+type UseTripPermissionsPageModelProps = {
   getTripByIdService: GetTripByIdService
   getTripPermissionsService: GetTripPermissionsService
   updateTripPermissionsService: UpdateTripPermissionsService
 }
 
-export const useTripSettingsPermissionsPageModel = ({
+export const useTripPermissionsPageModel = ({
   getTripByIdService,
   getTripPermissionsService,
   updateTripPermissionsService,
-}: UseTripSettingsPermissionsPageModelProps) => {
+}: UseTripPermissionsPageModelProps) => {
   const navigate = useNavigate()
   const { tripId } = useParams({ strict: false })
   const { errorHandler } = useErrorHandler()
