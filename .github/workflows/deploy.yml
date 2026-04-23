@@ -1,0 +1,75 @@
+name: Deploy Frontend to AWS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+env:
+  S3_BUCKET: eztrip-frontend
+  CLOUDFRONT_DISTRIBUTION_ID: E3G1O7SB2ALENJ
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      # 📥 Checkout
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 📦 PNPM
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10
+
+      # 🟢 Node
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+
+      # 📥 Install
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 🏗️ Build
+      - name: Build
+        run: pnpm build
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+
+      # 🔐 AWS
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # ⚡ Upload assets com cache longo
+      - name: Upload static assets
+        run: |
+          aws s3 sync dist/ s3://${{ env.S3_BUCKET }} \
+            --delete \
+            --exclude "index.html" \
+            --cache-control "public, max-age=31536000, immutable"
+
+      # 📄 Upload index.html (SEM cache)
+      - name: Upload index.html
+        run: |
+          aws s3 cp dist/index.html s3://${{ env.S3_BUCKET }}/index.html \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+      # ⚡ Invalidate CloudFront
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ env.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/index.html"
