@@ -2,8 +2,12 @@ import axios from 'axios'
 import { useAuthStore } from '@/stores/auth-store'
 import { type AuthResponse, logoutService } from './auth'
 
+const rawApiUrl = import.meta.env.VITE_API_URL
+
+export const eztripApiUrl = rawApiUrl.endsWith('/') ? rawApiUrl.slice(0, -1) : rawApiUrl
+
 export const eztripApi = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: eztripApiUrl,
   withCredentials: true,
 })
 
@@ -22,11 +26,7 @@ eztripApi.interceptors.response.use(
   async error => {
     if (error.response?.status === 401) {
       try {
-        const response = await axios.post<AuthResponse>(
-          `${import.meta.env.VITE_API_URL}/auth/refresh`,
-          {},
-          { withCredentials: true },
-        )
+        const response = await axios.post<AuthResponse>(`${eztripApiUrl}/auth/refresh`, {}, { withCredentials: true })
 
         const { accessToken, userSummary } = response.data
 

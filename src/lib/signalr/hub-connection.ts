@@ -1,10 +1,11 @@
 import * as signalR from '@microsoft/signalr'
+import { eztripApiUrl } from '@/services/eztrip-api'
 
 let connection: signalR.HubConnection | null = null
 
 const createHubConnection = (accessToken: string) => {
   return new signalR.HubConnectionBuilder()
-    .withUrl(`${import.meta.env.VITE_API_URL}/hubs/user`, {
+    .withUrl(`${eztripApiUrl}/hubs/user`, {
       accessTokenFactory: () => accessToken,
     })
     .withAutomaticReconnect(Array.from({ length: 60 }, _ => 2000))

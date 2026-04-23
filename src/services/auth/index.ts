@@ -1,7 +1,7 @@
 ﻿import { defaultQueryClient } from '@/lib/query-client'
 import { browserStorage } from '@/stores/browser-storage'
 import type { UserSummary } from '@/types/user-types'
-import { eztripApi } from '../eztrip-api'
+import { eztripApi, eztripApiUrl } from '../eztrip-api'
 
 export type RegisterService = (body: {
   name: string
@@ -80,9 +80,7 @@ export const resetAuthenticatedSession = () => {
 export type RedirectToGoogleSignInService = (redirectTo?: string) => void
 
 export const redirectToGoogleSignInService: RedirectToGoogleSignInService = redirectTo => {
-  const baseUrl = import.meta.env.VITE_API_URL
-
-  let url = `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}auth/google/start`
+  let url = `${eztripApiUrl}/auth/google/start`
 
   if (redirectTo) {
     url += `?redirectTo=${encodeURIComponent(redirectTo)}`

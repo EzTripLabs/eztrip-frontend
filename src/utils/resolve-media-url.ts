@@ -1,3 +1,5 @@
+import { eztripApiUrl } from '@/services/eztrip-api'
+
 export const resolveMediaUrl = (path: string | undefined) => {
   if (!path) {
     return ''
@@ -7,5 +9,5 @@ export const resolveMediaUrl = (path: string | undefined) => {
     return path
   }
 
-  return `${import.meta.env.VITE_API_URL}/${path}`
+  return `${eztripApiUrl}/${path}`
 }

@@ -7,7 +7,7 @@
 		"dev": "vite",
 		"build": "tsc -b && vite build",
 		"preview": "vite preview",
-		"production": "pnpm check-types && pnpm lint && pnpm format && pnpm install && pnpm build && pnpm preview",
+		"production": "pnpm install && pnpm check-types && pnpm lint && pnpm format && pnpm build && pnpm preview",
 		"format": "biome format --write .",
 		"format:check": "biome format .",
 		"lint": "biome check .",
