@@ -1,35 +1,38 @@
 import { useNavigate } from '@tanstack/react-router'
-import {
-  BackpackIcon,
-  BanknoteArrowDownIcon,
-  CalendarDaysIcon,
-  CalendarHeartIcon,
-  type LucideProps,
-  MapPinIcon,
-  SettingsIcon,
-  UsersIcon,
-} from 'lucide-react'
-import type React from 'react'
+import { BackpackIcon, BanknoteArrowDownIcon, CalendarClockIcon, CheckCheckIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NotificationsDrawer } from '@/components/notifications-drawer'
 import { PageHeader } from '@/components/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
 import { UserSettingsSheet } from '@/components/user-settings-sheet'
+import type { EventSummary } from '@/types/event-types'
+import { formatCurrency } from '@/utils/format-currency'
 import { useFormatDate } from '@/utils/use-format-date'
 import { usePermissions } from '@/utils/use-permissions'
+import { NavShortcuts } from './_components/nav-shortcuts'
+import { TripFeedCard } from './_components/trip-feed-card'
+import { TripFeedHeroCard } from './_components/trip-feed-hero-card'
+import { TripOverviewCard } from './_components/trip-overview-card'
+import { TripPageLoading } from './_components/trip-page-loading'
 import type { useTripPageModel } from './page-model'
 
 export const TripPageView = ({
   userSummary,
   tripSummary,
   isTripLoading,
+  dynamicFeedHeroVariant,
+  nextEvent,
+  lastEvent,
+  latestExpense,
+  packingSummary,
+  remainingTimeLabel,
+  generateEvents,
+  isGeneratingEvents,
   changeLanguage,
   logout,
 }: ReturnType<typeof useTripPageModel>) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatDate } = useFormatDate()
-  const { isAdmin } = usePermissions({ tripId: tripSummary?.id ?? '' })
+  const { isAdmin, hasPermission } = usePermissions({ tripId: tripSummary?.id ?? '' })
 
   if (isTripLoading) {
     return <TripPageLoading />
@@ -40,44 +43,9 @@ export const TripPageView = ({
     return
   }
 
+  const canAddEvent = hasPermission('Events.Add')
+  const canAddExpense = hasPermission('Expenses.Add')
   const periodDisplayText = `${formatDate(tripSummary.startAt)} - ${formatDate(tripSummary.endAt)}`
-
-  const navShortcuts = [
-    {
-      title: t('Participants'),
-      icon: UsersIcon,
-      onClick: () =>
-        navigate({
-          to: '/trips/$tripId/participants',
-          params: { tripId: tripSummary.id },
-        }),
-    },
-    {
-      title: t('Events'),
-      icon: CalendarHeartIcon,
-      onClick: () => navigate({ to: '/trips/$tripId/events', params: { tripId: tripSummary.id } }),
-    },
-    {
-      title: t('Expenses'),
-      icon: BanknoteArrowDownIcon,
-      onClick: () =>
-        navigate({
-          to: '/trips/$tripId/expenses',
-          params: { tripId: tripSummary.id },
-        }),
-    },
-    {
-      title: t('Packing list'),
-      icon: BackpackIcon,
-      onClick: () => navigate({ to: '/trips/$tripId/packing-list', params: { tripId: tripSummary.id } }),
-    },
-    {
-      title: t('Settings'),
-      icon: SettingsIcon,
-      onClick: () => navigate({ to: '/trips/$tripId/settings', params: { tripId: tripSummary.id } }),
-      hide: !isAdmin,
-    },
-  ]
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -91,108 +59,197 @@ export const TripPageView = ({
         }
       />
 
-      <section className="w-full px-4 py-2 flex flex-col gap-2 border-b border-border">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg truncate">{tripSummary.name}</h2>
+      <main className="w-full flex-1 overflow-y-auto" data-testid="trip-dynamic-feed">
+        <TripOverviewCard
+          tripSummary={tripSummary}
+          periodDisplayText={periodDisplayText}
+          remainingTimeLabel={remainingTimeLabel}
+        />
 
-          <NotificationsDrawer tripId={tripSummary.id} />
-        </div>
+        <NavShortcuts isAdmin={isAdmin} />
 
-        <div className="flex items-center gap-1">
-          <CalendarDaysIcon className="size-4 text-muted-foreground" />
+        <section className="w-full px-4 pt-2 pb-4">
+          <TripFeedHeroCard
+            variant={dynamicFeedHeroVariant}
+            nextEvent={nextEvent}
+            lastEvent={lastEvent}
+            latestExpense={latestExpense}
+            checkedCount={packingSummary.checkedCount}
+            totalCount={packingSummary.totalCount}
+            canAddEvent={canAddEvent}
+            canAddExpense={canAddExpense}
+            onOpenEvents={() => navigate({ to: '/trips/$tripId/events', params: { tripId: tripSummary.id } })}
+            onOpenExpenses={() => navigate({ to: '/trips/$tripId/expenses', params: { tripId: tripSummary.id } })}
+            onOpenPackingList={() =>
+              navigate({
+                to: '/trips/$tripId/packing-list',
+                params: { tripId: tripSummary.id },
+              })
+            }
+            onAddExpense={() =>
+              navigate({
+                to: '/trips/$tripId/expenses/add',
+                params: { tripId: tripSummary.id },
+              })
+            }
+            onAddEvent={() => navigate({ to: '/trips/$tripId/events', params: { tripId: tripSummary.id } })}
+            onGenerateEvents={generateEvents}
+            isGeneratingEvents={isGeneratingEvents}
+          />
+        </section>
 
-          <span className="text-xs text-muted-foreground">{periodDisplayText}</span>
-        </div>
+        <section className="w-full px-4 pb-6">
+          <div className="grid gap-3" data-testid="trip-feed-cards">
+            <TripFeedCard
+              testId="trip-feed-card-event"
+              state={nextEvent ? 'upcoming' : lastEvent ? 'latest' : 'empty'}
+              icon={CalendarClockIcon}
+              label={nextEvent ? t('Next event') : lastEvent ? t('Latest event') : t('Events')}
+              title={nextEvent?.name ?? lastEvent?.name ?? t('No event yet')}
+              description={
+                nextEvent
+                  ? t('Your next planned moment starts {{date}} at {{time}}.', {
+                      date: formatDate(nextEvent.startAt, 'PPP'),
+                      time: formatDate(nextEvent.startAt, 'p'),
+                    })
+                  : lastEvent
+                    ? t('The latest planned event was {{date}} at {{time}}.', {
+                        date: formatDate(lastEvent.startAt, 'PPP'),
+                        time: formatDate(lastEvent.startAt, 'p'),
+                      })
+                    : t('Generate an event with AI or add places manually to start planning your trip.')
+              }
+              meta={
+                nextEvent || lastEvent ? formatEventMeta(nextEvent ?? lastEvent, formatDate) : t('No upcoming events')
+              }
+              primaryAction={{
+                label: !nextEvent && !lastEvent && canAddEvent ? t('Add event') : t('Open events'),
+                onClick: () =>
+                  navigate({
+                    to: '/trips/$tripId/events',
+                    params: { tripId: tripSummary.id },
+                  }),
+                testId: 'trip-feed-card-event-primary-action',
+              }}
+              secondaryAction={
+                !nextEvent && !lastEvent && canAddEvent
+                  ? {
+                      label: isGeneratingEvents ? t('Generating...') : t('Generate with AI'),
+                      onClick: generateEvents,
+                      testId: 'trip-feed-card-event-secondary-action',
+                      disabled: isGeneratingEvents,
+                    }
+                  : undefined
+              }
+            />
 
-        <div className="flex items-center gap-1">
-          <MapPinIcon className="size-4 text-muted-foreground" />
+            <TripFeedCard
+              testId="trip-feed-card-expense"
+              state={latestExpense ? 'latest' : 'empty'}
+              icon={BanknoteArrowDownIcon}
+              label={latestExpense ? t('Latest expense') : t('Expenses')}
+              title={latestExpense?.title ?? t('No expenses registered yet')}
+              description={
+                latestExpense
+                  ? t('The latest expense was created on {{date}}.', {
+                      date: formatDate(latestExpense.createdAt, 'PPP'),
+                    })
+                  : t('No expenses yet. Register the first one to start tracking the budget.')
+              }
+              meta={
+                latestExpense
+                  ? `${formatCurrency(latestExpense.totalAmount, latestExpense.currency)} - ${latestExpense.category}`
+                  : t('Track the latest spending from this trip.')
+              }
+              primaryAction={{
+                label: canAddExpense ? t('Add expense') : t('Open expenses'),
+                onClick: () =>
+                  navigate({
+                    to: canAddExpense ? '/trips/$tripId/expenses/add' : '/trips/$tripId/expenses',
+                    params: { tripId: tripSummary.id },
+                  }),
+                testId: 'trip-feed-card-expense-primary-action',
+              }}
+              secondaryAction={
+                latestExpense && canAddExpense
+                  ? {
+                      label: t('Open expenses'),
+                      onClick: () =>
+                        navigate({
+                          to: '/trips/$tripId/expenses',
+                          params: { tripId: tripSummary.id },
+                        }),
+                      testId: 'trip-feed-card-expense-secondary-action',
+                    }
+                  : undefined
+              }
+            />
 
-          <span className="text-xs text-muted-foreground">{tripSummary.destination}</span>
-        </div>
-      </section>
-
-      <section className="w-full px-4 py-2 border-b border-border overflow-x-auto max-sm:scrollbar-hidden">
-        <div className="w-max grid auto-cols-fr grid-flow-col gap-4">
-          {navShortcuts
-            .filter(ns => !ns.hide)
-            .map(navShortcut => (
-              <NavShortcut
-                key={navShortcut.title}
-                title={navShortcut.title}
-                Icon={navShortcut.icon}
-                onClick={navShortcut.onClick}
-              />
-            ))}
-        </div>
-      </section>
+            <TripFeedCard
+              testId="trip-feed-card-packing"
+              state={packingSummary.isCompleted ? 'complete' : packingSummary.hasStarted ? 'progress' : 'empty'}
+              icon={packingSummary.isCompleted ? CheckCheckIcon : BackpackIcon}
+              label={
+                packingSummary.isCompleted
+                  ? t('Checklist complete')
+                  : packingSummary.hasStarted
+                    ? t('Packing progress')
+                    : t('Packing list')
+              }
+              title={
+                packingSummary.isCompleted
+                  ? t('Your packing checklist is complete.')
+                  : packingSummary.hasStarted
+                    ? t('{{checkedCount}}/{{totalCount}} items packed', {
+                        checkedCount: packingSummary.checkedCount,
+                        totalCount: packingSummary.totalCount,
+                      })
+                    : t('Start your packing checklist')
+              }
+              description={
+                packingSummary.isCompleted
+                  ? t('Everything packed')
+                  : packingSummary.hasStarted
+                    ? t('You already have {{count}}/{{total}} items packed.', {
+                        count: packingSummary.checkedCount,
+                        total: packingSummary.totalCount,
+                      })
+                    : t('Add your first category to organize what you need for the trip')
+              }
+              meta={
+                packingSummary.isCompleted
+                  ? remainingTimeLabel
+                  : packingSummary.hasStarted
+                    ? t('{{count}} items left', {
+                        count: packingSummary.remainingCount,
+                      })
+                    : t('Open packing list')
+              }
+              primaryAction={{
+                label: packingSummary.hasStarted ? t('Open packing list') : t('Create first category'),
+                onClick: () =>
+                  navigate({
+                    to: '/trips/$tripId/packing-list',
+                    params: { tripId: tripSummary.id },
+                  }),
+                testId: 'trip-feed-card-packing-primary-action',
+              }}
+            />
+          </div>
+        </section>
+      </main>
     </div>
   )
 }
 
-const NavShortcut = ({
-  title,
-  Icon,
-  onClick,
-}: {
-  title: string
-  Icon: React.ElementType<LucideProps>
-  onClick: () => void
-}) => {
-  return (
-    <button type="button" className="max-sm:flex-1 flex flex-col items-center gap-1" onClick={onClick}>
-      <div className="p-3 bg-secondary rounded-full">
-        <Icon className="size-6 text-primary" />
-      </div>
+const formatEventMeta = (event: EventSummary | null, formatDate: ReturnType<typeof useFormatDate>['formatDate']) => {
+  if (!event) {
+    return ''
+  }
 
-      <span className="text-xs">{title}</span>
-    </button>
-  )
-}
+  const timeRange = event.endAt
+    ? `${formatDate(event.startAt, 'p')} - ${formatDate(event.endAt, 'p')}`
+    : formatDate(event.startAt, 'p')
 
-const TripPageLoading = () => {
-  return (
-    <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <PageHeader rightComponent={<Skeleton className="size-12 rounded-full shrink-0" />} />
-
-      <section className="w-full px-4 py-2 flex flex-col gap-2 border-b border-border">
-        <div className="flex items-center justify-between gap-2">
-          <Skeleton className="my-1.5 h-4 w-full max-w-7/10" />
-
-          <Skeleton className="size-6 rounded shrink-0" />
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Skeleton className="size-4 rounded shrink-0" />
-
-          <Skeleton className="h-2 w-full max-w-56" />
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Skeleton className="size-4 rounded shrink-0" />
-
-          <Skeleton className="h-2 w-full max-w-64" />
-        </div>
-      </section>
-
-      <section className="min-h-20 w-full px-4 py-2 border-b border-border overflow-x-auto max-sm:scrollbar-hidden">
-        <div className="h-16 w-max grid auto-cols-fr grid-flow-col gap-6">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i.toString()} className="h-16 max-sm:flex-1 flex flex-col items-center gap-1">
-              <Skeleton className="size-12 rounded-full shrink-0" />
-
-              <Skeleton className="h-2 w-full max-w-12" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="w-full px-4 py-4 flex flex-col gap-2 border-b border-border">
-        <Skeleton className="h-44 w-full" />
-      </section>
-
-      <section className="w-full px-4 py-4 flex flex-col gap-2 border-b border-border">
-        <Skeleton className="h-44 w-full" />
-      </section>
-    </div>
-  )
+  return event.address ? `${timeRange} - ${event.address}` : timeRange
 }

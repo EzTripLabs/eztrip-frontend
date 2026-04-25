@@ -24,6 +24,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
+import { formatCurrency } from '@/utils/format-currency'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import { useFormatDate } from '@/utils/use-format-date'
 import type { useExpensesPageModel } from './page-model'
@@ -47,20 +48,6 @@ const categoryColors: Record<string, string> = {
 }
 
 const fallbackColor = 'oklch(0.66 0.18 200)'
-
-const CURRENCY_LOCALE_MAP: Record<string, string> = {
-  BRL: 'pt-BR',
-  USD: 'en-US',
-  EUR: 'en-US',
-}
-
-const formatCurrency = (amount: number, currency: string) => {
-  const locale = CURRENCY_LOCALE_MAP[currency] ?? 'en-US'
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-  }).format(amount)
-}
 
 export const ExpensesPageView = ({
   isExpensesLoading,
