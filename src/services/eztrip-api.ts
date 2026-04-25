@@ -2,9 +2,9 @@ import axios from 'axios'
 import { useAuthStore } from '@/stores/auth-store'
 import { type AuthResponse, logoutService } from './auth'
 
-const rawApiUrl = import.meta.env.VITE_API_URL
+const rawApiUrl = import.meta.env.VITE_API_URL ?? ''
 
-export const eztripApiUrl = rawApiUrl.endsWith('/') ? rawApiUrl.slice(0, -1) : rawApiUrl
+export const eztripApiUrl = rawApiUrl?.endsWith('/') ? rawApiUrl?.slice(0, -1) : rawApiUrl
 
 export const eztripApi = axios.create({
   baseURL: eztripApiUrl,
