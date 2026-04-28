@@ -36,7 +36,7 @@ vi.mock('sonner', () => ({
   },
 }))
 
-vi.mock('@/utils/use-permissions', () => ({
+vi.mock('@/hooks/helpers/use-permissions', () => ({
   usePermissions: () => ({
     isAdmin: permissionsState.isAdmin,
     permissions: permissionsState.permissions,
