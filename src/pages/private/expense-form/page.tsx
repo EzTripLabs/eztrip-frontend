@@ -1,4 +1,10 @@
-import { addExpenseService, getExpensesService, updateExpenseService } from '@/services/expenses'
+import { getEventsService } from '@/services/event'
+import {
+  addExpenseFromEventService,
+  addExpenseService,
+  getExpensesService,
+  updateExpenseService,
+} from '@/services/expenses'
 import { getTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
 import { useExpenseFormPageModel } from './page-model'
@@ -11,7 +17,9 @@ export const ExpenseFormPage = () => {
     userSummary,
     getTripByIdService,
     getExpensesService,
+    getEventsService,
     addExpenseService,
+    addExpenseFromEventService,
     updateExpenseService,
   })
 

@@ -241,6 +241,7 @@
   'Brief description of the place': string
   'Average cost': string
   'Edit': string
+  'Change': string
   'Close': string
   'In this event': string
   'Add participants': string
@@ -280,6 +281,9 @@
   'Total trip expense': string
   'Total': string
   'Expense added successfully': string
+  'Link event': string
+  'Search events...': string
+  'No events found': string
   'Transport': string
   'Food': string
   'Accommodation': string

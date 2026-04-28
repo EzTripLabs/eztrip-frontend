@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
+import type { GetEventsService } from '@/services/event'
 import type { DeleteExpenseService, GetExpensesService } from '@/services/expenses'
 import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
@@ -14,6 +15,7 @@ type UseExpensesPageModelProps = {
   userSummary: UserSummary | undefined
   getTripByIdService: GetTripByIdService
   getExpensesService: GetExpensesService
+  getEventsService: GetEventsService
   deleteExpenseService: DeleteExpenseService
 }
 
@@ -21,6 +23,7 @@ export const useExpensesPageModel = ({
   userSummary,
   getTripByIdService,
   getExpensesService,
+  getEventsService,
   deleteExpenseService,
 }: UseExpensesPageModelProps) => {
   const navigate = useNavigate()
@@ -42,6 +45,12 @@ export const useExpensesPageModel = ({
   const { data: expenses = [], isLoading: isExpensesLoading } = useQuery({
     queryKey: [QueryKeys.GetExpenses, tripId],
     queryFn: ({ signal }) => getExpensesService({ tripId }, signal),
+    enabled: !!tripId,
+  })
+
+  const { data: availableEvents = [] } = useQuery({
+    queryKey: [QueryKeys.GetEvents, tripId],
+    queryFn: ({ signal }) => getEventsService(tripId, signal),
     enabled: !!tripId,
   })
 
@@ -118,6 +127,7 @@ export const useExpensesPageModel = ({
     setFilter,
     currencyGroups,
     openAddExpense,
+    availableEvents,
     participants,
     expenseToDelete,
     setExpenseToDelete,

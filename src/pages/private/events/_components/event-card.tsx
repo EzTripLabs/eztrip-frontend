@@ -1,5 +1,12 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
-import { ClockIcon, EllipsisVerticalIcon, MapPinIcon, PencilIcon, Trash2Icon, UsersIcon } from 'lucide-react'
+import {
+  ClockIcon,
+  EllipsisVerticalIcon,
+  MapPinIcon,
+  PencilIcon,
+  Trash2Icon,
+  UsersIcon,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
@@ -78,41 +85,47 @@ export const EventCard = ({
                   </PopoverTrigger>
 
                   <PopoverContent side="bottom" align="end" className="z-100 bg-secondary rounded-md w-auto min-w-36">
-                    <PopoverClose asChild>
-                      <Item onClick={onEdit}>
-                        <ItemMedia>
-                          <PencilIcon className="size-5" />
-                        </ItemMedia>
+                    {canManage && (
+                      <PopoverClose asChild>
+                        <Item onClick={onEdit}>
+                          <ItemMedia>
+                            <PencilIcon className="size-5" />
+                          </ItemMedia>
 
-                        <ItemContent>
-                          <ItemTitle>{t('Edit')}</ItemTitle>
-                        </ItemContent>
-                      </Item>
-                    </PopoverClose>
+                          <ItemContent>
+                            <ItemTitle>{t('Edit')}</ItemTitle>
+                          </ItemContent>
+                        </Item>
+                      </PopoverClose>
+                    )}
 
-                    <PopoverClose asChild>
-                      <Item onClick={onManageParticipants}>
-                        <ItemMedia>
-                          <UsersIcon className="size-5" />
-                        </ItemMedia>
+                    {canManage && (
+                      <PopoverClose asChild>
+                        <Item onClick={onManageParticipants}>
+                          <ItemMedia>
+                            <UsersIcon className="size-5" />
+                          </ItemMedia>
 
-                        <ItemContent>
-                          <ItemTitle>{t('Participants')}</ItemTitle>
-                        </ItemContent>
-                      </Item>
-                    </PopoverClose>
+                          <ItemContent>
+                            <ItemTitle>{t('Participants')}</ItemTitle>
+                          </ItemContent>
+                        </Item>
+                      </PopoverClose>
+                    )}
 
-                    <PopoverClose asChild>
-                      <Item onClick={onDelete}>
-                        <ItemMedia>
-                          <Trash2Icon className="size-5 text-destructive" />
-                        </ItemMedia>
+                    {canManage && (
+                      <PopoverClose asChild>
+                        <Item onClick={onDelete}>
+                          <ItemMedia>
+                            <Trash2Icon className="size-5 text-destructive" />
+                          </ItemMedia>
 
-                        <ItemContent>
-                          <ItemTitle className="text-destructive">{t('Delete')}</ItemTitle>
-                        </ItemContent>
-                      </Item>
-                    </PopoverClose>
+                          <ItemContent>
+                            <ItemTitle className="text-destructive">{t('Delete')}</ItemTitle>
+                          </ItemContent>
+                        </Item>
+                      </PopoverClose>
+                    )}
                   </PopoverContent>
                 </Popover>
               )}

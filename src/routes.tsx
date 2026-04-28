@@ -231,16 +231,22 @@ const expensesRoute = createRoute({
   component: () => <ExpensesPage />,
 })
 
+const expenseFormRouteSearchSchema = z.object({
+  eventId: z.string().optional().catch(undefined),
+})
+
 const addExpenseRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/expenses/add',
   component: () => <ExpenseFormPage />,
+  validateSearch: expenseFormRouteSearchSchema,
 })
 
 const editExpenseRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/expenses/$expenseId/edit',
   component: () => <ExpenseFormPage />,
+  validateSearch: expenseFormRouteSearchSchema,
 })
 
 const packingListRoute = createRoute({

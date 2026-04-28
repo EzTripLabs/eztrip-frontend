@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
@@ -78,15 +79,25 @@ export const ExpenseFormPageView = ({
   errors,
   handleSubmitExpense,
   isAddingExpense,
+  isAddingExpenseFromEvent,
   isUpdatingExpense,
   isExpenseLoading,
   participants,
+  tripEvents,
   selectedParticipantIds,
   toggleParticipant,
   lockedParticipantId,
   navigate,
   canAddExpense,
   canManageExpense,
+  hasLinkedEvent,
+  linkedEvent,
+  isEventPickerOpen,
+  setIsEventPickerOpen,
+  eventSearch,
+  setEventSearch,
+  handleLinkEvent,
+  handleClearLinkedEvent,
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
 
@@ -224,8 +235,47 @@ export const ExpenseFormPageView = ({
               </Field>
             </div>
 
+            {!isEditMode && (
+              <Field>
+                <div className="flex items-center justify-between gap-3">
+                  <FieldLabel>{t('Related event')}</FieldLabel>
+
+                  {hasLinkedEvent && (
+                    <Button type="button" variant="ghost" size="sm" onClick={handleClearLinkedEvent}>
+                      {t('Remove')}
+                    </Button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="w-full rounded-md border border-border bg-card px-3 py-3 text-left"
+                  onClick={() => setIsEventPickerOpen(true)}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{linkedEvent?.name ?? t('Link event')}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {linkedEvent
+                          ? t('Participants from event')
+                          : t('Choose an event to use its participants in this expense.')}
+                      </p>
+                    </div>
+
+                    <span className="text-xs text-muted-foreground">{t(linkedEvent ? 'Change' : 'Add')}</span>
+                  </div>
+                </button>
+              </Field>
+            )}
+
             <Field>
               <FieldLabel>{t('Participants')}</FieldLabel>
+
+              {linkedEvent && (
+                <p className="text-xs text-muted-foreground">
+                  {t('Inherited from event: {{eventName}}', { eventName: linkedEvent.name })}
+                </p>
+              )}
 
               <div className="flex flex-col gap-2">
                 {participants.map(participant => (
@@ -245,12 +295,56 @@ export const ExpenseFormPageView = ({
         </main>
 
         <section className="w-full p-4">
-          <Button type="submit" className="w-full" disabled={isAddingExpense || isUpdatingExpense}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={isAddingExpense || isAddingExpenseFromEvent || isUpdatingExpense}
+          >
             {!isEditMode && <CirclePlusIcon className="size-4" />}
             {t(isEditMode ? 'Save' : 'Add expense')}
           </Button>
         </section>
       </form>
+
+      <Dialog open={isEventPickerOpen} onOpenChange={setIsEventPickerOpen}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>{t('Link event')}</DialogTitle>
+          </DialogHeader>
+
+          <p className="text-sm text-muted-foreground">{t('Choose an event to use its participants in this expense.')}</p>
+
+          <Input value={eventSearch} onChange={e => setEventSearch(e.target.value)} placeholder={t('Search events...')} />
+
+          <div className="max-h-72 overflow-y-auto">
+            <div className="flex flex-col gap-2">
+              {isExpenseLoading ? null : tripEvents.length > 0 ? (
+                tripEvents.map(event => (
+                  <button
+                    key={event.id}
+                    type="button"
+                    className="w-full rounded-md border border-border bg-card px-3 py-3 text-left hover:bg-accent/50"
+                    onClick={() => handleLinkEvent(event)}
+                  >
+                    <p className="text-sm font-medium">{event.name}</p>
+                    {event.description && <p className="text-xs text-muted-foreground line-clamp-2">{event.description}</p>}
+                  </button>
+                ))
+              ) : (
+                <p className="py-4 text-sm text-center text-muted-foreground">
+                  {eventSearch ? t('No events found') : t('No events registered in this trip yet.')}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setIsEventPickerOpen(false)}>
+              {t('Cancel')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
