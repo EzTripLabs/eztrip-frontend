@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router'
 import {
   BanknoteArrowDownIcon,
   BusIcon,
@@ -63,6 +64,7 @@ const formatCurrency = (amount: number, currency: string) => {
 }
 
 export const ExpensesPageView = ({
+  tripSummary,
   isExpensesLoading,
   canAddExpense,
   canManageExpense,
@@ -81,9 +83,15 @@ export const ExpensesPageView = ({
   participants,
 }: ReturnType<typeof useExpensesPageModel>) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   if (isExpensesLoading) {
     return <ExpensesPageLoading />
+  }
+
+  if (!tripSummary) {
+    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/expenses' })
+    return
   }
 
   return (

@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
@@ -9,6 +9,7 @@ import { ParticipantPermissionsPageLoading } from './_components/participant-per
 import type { useParticipantPermissionsPageModel } from './page-model'
 
 export const ParticipantPermissionsPageView = ({
+  tripSummary,
   participant,
   form,
   handleSubmit,
@@ -17,9 +18,19 @@ export const ParticipantPermissionsPageView = ({
   isSaving,
 }: ReturnType<typeof useParticipantPermissionsPageModel>) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   if (isLoading) {
     return <ParticipantPermissionsPageLoading />
+  }
+
+  if (!tripSummary) {
+    navigate({
+      to: '/trips/$tripId/not-found',
+      params: params => params,
+      from: '/trips/$tripId/participants/$participantId/permissions',
+    })
+    return
   }
 
   if (!participant) {

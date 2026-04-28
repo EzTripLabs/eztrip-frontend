@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +12,7 @@ import { TripPermissionsPageLoading } from './_components/trip-permissions-page-
 import type { useTripPermissionsPageModel } from './page-model'
 
 export const TripPermissionsPageView = ({
+  tripSummary,
   form,
   handleSubmit,
   groupedPermissions,
@@ -23,10 +24,16 @@ export const TripPermissionsPageView = ({
   isSaving,
 }: ReturnType<typeof useTripPermissionsPageModel>) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const applyAllId = useId()
 
   if (isLoading) {
     return <TripPermissionsPageLoading />
+  }
+
+  if (!tripSummary) {
+    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/settings/permissions' })
+    return
   }
 
   return (

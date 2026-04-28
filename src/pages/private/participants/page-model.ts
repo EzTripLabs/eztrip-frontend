@@ -36,7 +36,7 @@ export const useParticipantsPageModel = ({
 
   const [mustGenerateInvitationLink, setMustGenerateInvitationLink] = useState(false)
 
-  const { data: tripSummary } = useQuery({
+  const { data: tripSummary, isLoading: isTripLoading } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
     queryFn: ({ signal }) => getTripByIdService(tripId, signal),
     enabled: !!tripId,
@@ -110,7 +110,8 @@ export const useParticipantsPageModel = ({
   })
 
   return {
-    tripId,
+    tripSummary,
+    isTripLoading,
     userSummary,
     navigate,
     openParticipantPermissions: (participantId: string) =>

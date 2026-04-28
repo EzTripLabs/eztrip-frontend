@@ -82,7 +82,7 @@ export const useEventsPageModel = ({
 
   const canAddEvent = hasPermission('Events.Add')
 
-  const { data: tripSummary } = useQuery({
+  const { data: tripSummary, isLoading: isTripLoading } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
     queryFn: ({ signal }) => getTripByIdService(tripId, signal),
     enabled: !!tripId,
@@ -268,7 +268,8 @@ export const useEventsPageModel = ({
   const eventsGroupedByDay = groupEventsByDay(events ?? [])
 
   return {
-    tripId,
+    tripSummary,
+    isTripLoading,
     events: events ?? [],
     canAddEvent,
     canManageEvent,

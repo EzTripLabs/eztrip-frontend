@@ -123,7 +123,7 @@ export const useParticipantPermissionsPageModel = ({
   })
 
   return {
-    tripId,
+    tripSummary,
     participant,
     form,
     handleSubmit,
