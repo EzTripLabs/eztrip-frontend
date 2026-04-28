@@ -1,5 +1,5 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
-import { useSearch } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { EllipsisVerticalIcon, Settings2Icon, ShareIcon, UserXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AccessRequestsDrawer } from '@/components/access-requests-drawer'
@@ -15,7 +15,8 @@ import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useParticipantsPageModel } from './page-model'
 
 export const ParticipantsPageView = ({
-  tripId,
+  tripSummary,
+  isTripLoading,
   userSummary,
   invitationLink,
   isInvitationLinkLoading,
@@ -27,13 +28,19 @@ export const ParticipantsPageView = ({
   openParticipantPermissions,
 }: ReturnType<typeof useParticipantsPageModel>) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { showAccessRequests } = useSearch({ from: '/private/trips/$tripId/participants' })
 
   const isCurrentUser = (userId: string) => userId === userSummary?.id
 
-  const { isAdmin, hasPermission } = usePermissions({ tripId })
+  const { isAdmin, hasPermission } = usePermissions({ tripId: tripSummary?.id ?? '' })
 
   const canManageParticipants = isAdmin
+
+  if (!tripSummary && !isTripLoading) {
+    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/participants' })
+    return
+  }
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
@@ -61,7 +68,7 @@ export const ParticipantsPageView = ({
         )}
 
         {hasPermission('Invitations.AcceptInvitations') && (
-          <AccessRequestsDrawer tripId={tripId} defaultOpen={showAccessRequests} />
+          <AccessRequestsDrawer tripId={tripSummary?.id ?? ''} defaultOpen={showAccessRequests} />
         )}
 
         <section className="flex flex-col gap-2 overflow-y-auto">

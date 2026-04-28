@@ -137,7 +137,7 @@ export const useTripPermissionsPageModel = ({
   })
 
   return {
-    tripId,
+    tripSummary,
     form,
     handleSubmit,
     groupedPermissions,

@@ -13,10 +13,11 @@ export const ParticipantPermissionsPage = () => {
 
   return (
     <PermissionGuard
-      tripId={props.tripId}
+      tripId={props?.tripSummary?.id ?? ''}
       redirectOptions={{
         to: '/trips/$tripId/participants',
-        params: { tripId: props.tripId },
+        params: true,
+        from: '/trips/$tripId/participants/$participantId/permissions',
       }}
     >
       <ParticipantPermissionsPageView {...props} />

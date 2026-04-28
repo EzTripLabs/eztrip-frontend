@@ -109,6 +109,7 @@ export const useExpensesPageModel = ({
   const selectedExpense = selectedExpenseId ? (expenses.find(e => e.id === selectedExpenseId) ?? null) : null
 
   return {
+    tripSummary,
     isExpensesLoading,
     canAddExpense: hasPermission('Expenses.Add'),
     canManageExpense,

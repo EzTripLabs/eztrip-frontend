@@ -47,7 +47,7 @@ export function PackingListPageView({
   }
 
   if (!tripSummary) {
-    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId' })
+    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/packing-list' })
     return
   }
 

@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router'
 import { PlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
@@ -10,6 +11,8 @@ import { EventsPageLoading } from './_components/events-page-loading'
 import type { useEventsPageModel } from './page-model'
 
 export const EventsPageView = ({
+  tripSummary,
+  isTripLoading,
   events,
   canAddEvent,
   canManageEvent,
@@ -33,9 +36,15 @@ export const EventsPageView = ({
   removeParticipant,
 }: ReturnType<typeof useEventsPageModel>) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   if (isEventsLoading) {
     return <EventsPageLoading />
+  }
+
+  if (!tripSummary && !isTripLoading) {
+    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/events' })
+    return
   }
 
   const hasEvent = events.length > 0

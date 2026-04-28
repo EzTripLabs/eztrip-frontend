@@ -70,7 +70,8 @@ const CURRENCIES = [
 ]
 
 export const ExpenseFormPageView = ({
-  tripId,
+  tripSummary,
+  isTripLoading,
   isEditMode,
   register,
   control,
@@ -97,6 +98,11 @@ export const ExpenseFormPageView = ({
   const selectedCurrency = useWatch({ control, name: 'currency' })
   const placeholders = categoryPlaceholders[selectedCategory] ?? defaultPlaceholder
 
+  if (!tripSummary && !isTripLoading) {
+    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/expenses/add' })
+    return
+  }
+
   const showAccessDeniedOnAddMode = !isEditMode && !canAddExpense
   const showAccessDeniedOnEditMode = isEditMode && !isExpenseLoading && !canManageExpense
 
@@ -106,9 +112,8 @@ export const ExpenseFormPageView = ({
         onReachingZero={() =>
           navigate({
             to: '/trips/$tripId/expenses',
-            params: {
-              tripId,
-            },
+            params: params => params,
+            from: '/trips/$tripId/expenses/add',
           })
         }
       />
