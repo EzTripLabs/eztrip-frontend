@@ -260,11 +260,7 @@ describe('<TripPage />', () => {
       expect(expenseCard).toHaveAttribute('data-state', 'empty')
       expect(within(expenseCard).getByTestId('trip-feed-card-expense-primary-action')).toHaveTextContent('Add expense')
 
-      const packingCard = screen.getByTestId('trip-feed-card-packing')
-      expect(packingCard).toHaveAttribute('data-state', 'empty')
-      expect(within(packingCard).getByTestId('trip-feed-card-packing-primary-action')).toHaveTextContent(
-        'Create first category',
-      )
+      expect(screen.queryByTestId('trip-feed-card-packing')).not.toBeInTheDocument()
     })
 
     it('should render the upcoming event, latest expense and packing progress states', async () => {
@@ -282,7 +278,7 @@ describe('<TripPage />', () => {
       expect(await screen.findByTestId('trip-feed-hero')).toHaveAttribute('data-hero-variant', 'event-upcoming')
       expect(screen.getByTestId('trip-feed-hero-title')).toHaveTextContent('Next event: Dinner in Trastevere')
 
-      expect(screen.getByTestId('trip-feed-card-event')).toHaveAttribute('data-state', 'upcoming')
+      expect(screen.queryByTestId('trip-feed-card-event')).not.toBeInTheDocument()
       expect(screen.getByTestId('trip-feed-card-expense')).toHaveAttribute('data-state', 'latest')
       expect(screen.getByTestId('trip-feed-card-packing')).toHaveAttribute('data-state', 'progress')
       expect(screen.getByTestId('trip-feed-card-packing-meta')).toHaveTextContent('1 items left')
@@ -306,8 +302,24 @@ describe('<TripPage />', () => {
       await setup()
 
       expect(await screen.findByTestId('trip-feed-hero')).toHaveAttribute('data-hero-variant', 'event-latest')
-      expect(screen.getByTestId('trip-feed-card-event')).toHaveAttribute('data-state', 'latest')
+      expect(screen.queryByTestId('trip-feed-card-event')).not.toBeInTheDocument()
       expect(screen.getByTestId('trip-feed-hero-title')).toHaveTextContent('Latest event: Sunset walk')
+    })
+
+    it('should hide the default expense card when the hero is showing the latest expense', async () => {
+      getTripByIdServiceMock.mockImplementationOnce(async () =>
+        createTripSummary({
+          startAt: new Date(Date.now() + DAY_IN_MS * 60),
+          endAt: new Date(Date.now() + DAY_IN_MS * 70),
+        }),
+      )
+      getExpensesServiceMock.mockImplementationOnce(async () => [createExpense({ title: 'Museum tickets' })])
+
+      await setup()
+
+      expect(await screen.findByTestId('trip-feed-hero')).toHaveAttribute('data-hero-variant', 'expense-latest')
+      expect(screen.getByTestId('trip-feed-hero-title')).toHaveTextContent('Latest expense: Museum tickets')
+      expect(screen.queryByTestId('trip-feed-card-expense')).not.toBeInTheDocument()
     })
 
     it('should hide add and generate CTAs when the user lacks event and expense permissions', async () => {
@@ -325,15 +337,11 @@ describe('<TripPage />', () => {
       expect(await screen.findByTestId('trip-feed-hero')).toHaveAttribute('data-hero-variant', 'expense-empty')
       expect(screen.getByTestId('trip-feed-hero-primary-action')).toHaveTextContent('Open expenses')
       expect(screen.queryByTestId('trip-feed-hero-secondary-action')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('trip-feed-card-expense')).not.toBeInTheDocument()
 
       const eventCard = screen.getByTestId('trip-feed-card-event')
       expect(within(eventCard).getByTestId('trip-feed-card-event-primary-action')).toHaveTextContent('Open events')
       expect(within(eventCard).queryByTestId('trip-feed-card-event-secondary-action')).not.toBeInTheDocument()
-
-      const expenseCard = screen.getByTestId('trip-feed-card-expense')
-      expect(within(expenseCard).getByTestId('trip-feed-card-expense-primary-action')).toHaveTextContent(
-        'Open expenses',
-      )
 
       await user.click(within(eventCard).getByTestId('trip-feed-card-event-primary-action'))
       expect(await screen.findByText('Events route')).toBeInTheDocument()
@@ -358,8 +366,7 @@ describe('<TripPage />', () => {
 
       expect(await screen.findByTestId('trip-feed-hero')).toHaveAttribute('data-hero-variant', 'packing-progress')
       expect(screen.getByTestId('trip-feed-hero-title')).toHaveTextContent('Packing progress')
-      expect(screen.getByTestId('trip-feed-card-packing')).toHaveAttribute('data-state', 'progress')
-      expect(screen.getByTestId('trip-feed-card-packing-meta')).toHaveTextContent('2 items left')
+      expect(screen.queryByTestId('trip-feed-card-packing')).not.toBeInTheDocument()
     })
 
     it('should render the packing complete state when all items are checked', async () => {
@@ -379,8 +386,7 @@ describe('<TripPage />', () => {
       await setup()
 
       expect(await screen.findByTestId('trip-feed-hero')).toHaveAttribute('data-hero-variant', 'packing-complete')
-      expect(screen.getByTestId('trip-feed-card-packing')).toHaveAttribute('data-state', 'complete')
-      expect(screen.getByTestId('trip-feed-card-packing')).toHaveTextContent('Your packing checklist is complete.')
+      expect(screen.queryByTestId('trip-feed-card-packing')).not.toBeInTheDocument()
     })
 
     it('should call generate events from the empty event card CTA', async () => {
