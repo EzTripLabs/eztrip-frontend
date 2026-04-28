@@ -24,9 +24,9 @@ import {
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { useCountdown } from '@/hooks/helpers/use-countdown'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import { useCountdown } from '@/utils/use-countdown'
-import { useFormatDate } from '@/utils/use-format-date'
 import type { useInvitationPageModel } from './page-model'
 
 const MAX_AVATARS_TO_SHOW = 7

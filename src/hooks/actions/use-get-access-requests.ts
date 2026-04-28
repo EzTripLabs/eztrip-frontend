@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { getAccessRequestsService } from '@/services/access-requests'
 import { QueryKeys } from '@/types/query-keys'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 type UseGetAccessRequestsProps = {
   tripId: string

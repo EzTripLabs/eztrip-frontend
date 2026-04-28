@@ -1,8 +1,8 @@
 import { type RegisteredRouter, useNavigate, type ValidateNavigateOptions } from '@tanstack/react-router'
 import type React from 'react'
+import { usePermissions } from '@/hooks/helpers/use-permissions'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
 import type { PermissionKey } from '@/types/permissions-types'
-import { usePermissions } from '@/utils/use-permissions'
 
 export const PermissionGuard = <TOptions, TRouter extends RegisteredRouter = RegisteredRouter>({
   tripId,

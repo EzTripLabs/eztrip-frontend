@@ -7,6 +7,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTrigger } from '@/components/ui/drawer'
 import { Separator } from '@/components/ui/separator'
 import { useGetNotifications } from '@/hooks/actions/use-get-notifications'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { useHasVerticalScrollbar } from '@/hooks/helpers/use-has-vertical-scrollbar'
 import { cn } from '@/lib/utils'
 import {
   type GetNotificationsServiceResponse,
@@ -16,8 +18,6 @@ import {
 import { type Notification, NotificationStatus, NotificationType } from '@/types/notification-types'
 import { QueryKeys } from '@/types/query-keys'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import { useErrorHandler } from '@/utils/use-error-handler'
-import { useHasVerticalScrollbar } from '@/utils/use-has-vertical-scrollbar'
 import { InfiniteScroll } from '../infinite-scroll'
 import { Item, ItemContent, ItemTitle } from '../ui/item'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { RouteFeedbackLayout } from '@/components/route-feedback-layout'
-import { useCountdown } from '@/utils/use-countdown'
+import { useCountdown } from '@/hooks/helpers/use-countdown'
 
 export const AccessDeniedPage = ({ onReachingZero }: { onReachingZero: () => void }) => {
   const { t } = useTranslation()

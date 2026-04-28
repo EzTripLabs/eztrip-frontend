@@ -3,10 +3,10 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod/v4'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { type LoginService, type RedirectToGoogleSignInService } from '@/services/auth'
 import { useAuthStore } from '@/stores/auth-store'
 import { hasBackendMessage } from '@/utils/has-backend-message'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 const loginFormSchema = z.object({
   email: z.email({ message: 'Invalid email' }),

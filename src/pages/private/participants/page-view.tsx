@@ -9,9 +9,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import { usePermissions } from '@/utils/use-permissions'
 import type { useParticipantsPageModel } from './page-model'
 
 export const ParticipantsPageView = ({

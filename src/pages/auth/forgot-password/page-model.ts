@@ -3,8 +3,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod/v4'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import type { ForgotPasswordService } from '@/services/auth'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 const forgotPasswordFormSchema = z.object({
   email: z.email({ message: 'Invalid email' }),

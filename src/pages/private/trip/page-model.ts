@@ -3,6 +3,7 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { type LogoutService } from '@/services/auth'
 import type { GenerateEventsService, GetEventsService } from '@/services/event'
 import type { GetExpensesService } from '@/services/expenses'
@@ -16,7 +17,6 @@ import { QueryKeys } from '@/types/query-keys'
 import type { TripSummary } from '@/types/trip-types'
 import type { UserSummary } from '@/types/user-types'
 import { getRemainingTimeLabel } from '@/utils/get-remaining-time-label'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 export type TripPhase = 'pre_trip' | 'in_trip' | 'post_trip'
 
@@ -37,6 +37,15 @@ export type PackingFeedSummary = {
   remainingCount: number
   isCompleted: boolean
 }
+// import { useMutation, useQuery } from '@tanstack/react-query'
+// import { useNavigate, useParams } from '@tanstack/react-router'
+// import { useTranslation } from 'react-i18next'
+// import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+// import { type LogoutService } from '@/services/auth'
+// import type { GetTripByIdService } from '@/services/trips'
+// import type { ChangeLanguageService } from '@/services/users'
+// import { QueryKeys } from '@/types/query-keys'
+// import type { UserSummary } from '@/types/user-types'
 
 type UseTripPageModelProps = {
   userSummary: UserSummary

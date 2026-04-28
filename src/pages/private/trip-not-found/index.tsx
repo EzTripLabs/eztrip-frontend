@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { MapPinnedIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/ui/spinner'
-import { useCountdown } from '@/utils/use-countdown'
+import { useCountdown } from '@/hooks/helpers/use-countdown'
 
 export const TripNotFoundPage = () => {
   const { t } = useTranslation()

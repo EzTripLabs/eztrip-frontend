@@ -2,13 +2,13 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { useSearchItems } from '@/hooks/helpers/use-search-items'
 import { type LogoutService } from '@/services/auth'
 import type { GetTripsService } from '@/services/trips'
 import type { ChangeLanguageService } from '@/services/users'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
-import { useErrorHandler } from '@/utils/use-error-handler'
-import { useSearchItems } from '@/utils/use-search-items'
 
 type UseTripsPageModelProps = {
   userSummary: UserSummary

@@ -3,12 +3,12 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type { DeleteExpenseService, GetExpensesService } from '@/services/expenses'
 import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
-import { useErrorHandler } from '@/utils/use-error-handler'
-import { usePermissions } from '@/utils/use-permissions'
 
 type UseExpensesPageModelProps = {
   userSummary: UserSummary | undefined

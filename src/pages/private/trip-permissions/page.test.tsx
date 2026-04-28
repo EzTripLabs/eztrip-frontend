@@ -1,7 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { groupedPermissions } from '@/pages/create-trip/page-model'
+import { groupedPermissions } from '@/pages/private/create-trip/page-model'
 import type { GetTripByIdService, GetTripPermissionsService, UpdateTripPermissionsService } from '@/services/trips'
 import type { Permission } from '@/types/permissions-types'
 import type { TripSummary } from '@/types/trip-types'

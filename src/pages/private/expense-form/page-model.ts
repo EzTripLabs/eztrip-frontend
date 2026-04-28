@@ -6,12 +6,12 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type { AddExpenseService, GetExpensesService, UpdateExpenseService } from '@/services/expenses'
 import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
-import { useErrorHandler } from '@/utils/use-error-handler'
-import { usePermissions } from '@/utils/use-permissions'
 
 type UseExpenseFormPageModelProps = {
   userSummary: UserSummary | undefined

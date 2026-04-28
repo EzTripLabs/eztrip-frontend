@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod/v4'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import type { ResetPasswordService } from '@/services/auth'
 import { passwordPattern } from '@/utils/password-regex'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 const resetPasswordFormSchema = z
   .object({

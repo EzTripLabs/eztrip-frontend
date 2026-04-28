@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useFormatDate } from '@/utils/use-format-date'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 
 type DatePickerProps = {
   placeholder?: string
