@@ -7,6 +7,8 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type {
   AddEventParticipantsService,
   AddEventService,
@@ -20,8 +22,6 @@ import type { GetTripByIdService } from '@/services/trips'
 import type { AvgCost, EventSummary, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
-import { useErrorHandler } from '@/utils/use-error-handler'
-import { usePermissions } from '@/utils/use-permissions'
 
 type UseEventsPageModelProps = {
   getTripByIdService: GetTripByIdService

@@ -1,9 +1,9 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { getNotificationsService } from '@/services/notifications'
 import type { NotificationStatus } from '@/types/notification-types'
 import { QueryKeys } from '@/types/query-keys'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 type Params = {
   tripId: string

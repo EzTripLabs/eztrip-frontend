@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { cn } from '@/lib/utils'
 import type { EventSummary } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import { useFormatDate } from '@/utils/use-format-date'
 
 const costConfig: Record<string, { label: string; className: string }> = {
   low: {

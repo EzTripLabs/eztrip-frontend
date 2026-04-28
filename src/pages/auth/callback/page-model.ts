@@ -1,8 +1,8 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useLayoutEffect } from 'react'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { type RefreshService, resetAuthenticatedSession } from '@/services/auth'
 import { useAuthStore } from '@/stores/auth-store'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 export const useAuthCallbackPageModel = ({ refreshService }: { refreshService: RefreshService }) => {
   const navigate = useNavigate()

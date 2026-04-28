@@ -22,10 +22,10 @@ import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import { useFormatDate } from '@/utils/use-format-date'
 import type { useExpensesPageModel } from './page-model'
 
 const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {

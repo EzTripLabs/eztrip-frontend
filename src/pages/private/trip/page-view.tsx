@@ -15,8 +15,8 @@ import { NotificationsDrawer } from '@/components/notifications-drawer'
 import { PageHeader } from '@/components/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserSettingsSheet } from '@/components/user-settings-sheet'
-import { useFormatDate } from '@/utils/use-format-date'
-import { usePermissions } from '@/utils/use-permissions'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
+import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type { useTripPageModel } from './page-model'
 
 export const TripPageView = ({

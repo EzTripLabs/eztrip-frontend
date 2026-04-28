@@ -3,15 +3,15 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useClipboard } from '@/hooks/helpers/use-clipboard'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { useShare } from '@/hooks/helpers/use-share'
 import type { RemoveParticipantService } from '@/services/participants'
 import type { GenerateInvitationLinkService } from '@/services/trip-invitations'
 import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { TripSummary } from '@/types/trip-types'
 import type { UserSummary } from '@/types/user-types'
-import { useClipboard } from '@/utils/use-clipboard'
-import { useErrorHandler } from '@/utils/use-error-handler'
-import { useShare } from '@/utils/use-share'
 
 type UseParticipantsPageModelProps = {
   userSummary: UserSummary | undefined

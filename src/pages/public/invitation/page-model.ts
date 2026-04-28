@@ -3,10 +3,10 @@ import { useLocation, useNavigate, useParams } from '@tanstack/react-router'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import type { RequestAccessService, ValidateInvitationLinkService } from '@/services/invitation-links'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 type UseInvitationPageModelProps = {
   userSummary: UserSummary | undefined

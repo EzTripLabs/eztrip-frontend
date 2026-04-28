@@ -2,8 +2,8 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react
 import * as React from 'react'
 import { DayButton, DayPicker, getDefaultClassNames } from 'react-day-picker'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { useGetLocale } from '@/hooks/helpers/use-get-locale'
 import { cn } from '@/lib/utils'
-import { useGetLocale } from '@/utils/use-get-locale'
 
 function Calendar({
   className,

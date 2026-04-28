@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserSettingsSheet } from '@/components/user-settings-sheet'
+import { useHasVerticalScrollbar } from '@/hooks/helpers/use-has-vertical-scrollbar'
 import { cn } from '@/lib/utils'
-import { useHasVerticalScrollbar } from '@/utils/use-has-vertical-scrollbar'
-import { TripCard } from './components/trip-card'
+import { TripCard } from './_components/trip-card'
 import { type useTripsPageModel } from './page-model'
 
 export const TripsPageView = ({

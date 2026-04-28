@@ -3,8 +3,8 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import type { ConfirmEmailService, ResendVerificationEmailService } from '@/services/auth'
-import { useErrorHandler } from '@/utils/use-error-handler'
 
 type VerifyEmailPageModelProps = {
   confirmEmailService: ConfirmEmailService

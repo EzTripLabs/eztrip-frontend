@@ -1,7 +1,7 @@
 import { CalendarDaysIcon } from 'lucide-react'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { EventSummary, EventsGroupedByDate } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { useFormatDate } from '@/utils/use-format-date'
 import { EventCard } from './event-card'
 
 type EventDaySectionProps = {

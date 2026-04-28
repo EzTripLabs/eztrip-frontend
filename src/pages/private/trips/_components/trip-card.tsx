@@ -1,8 +1,8 @@
 import { CalendarDaysIcon, MapPinIcon } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { TripSummary } from '@/types/trip-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import { useFormatDate } from '@/utils/use-format-date'
 
 type TripCardProps = {
   trip: TripSummary

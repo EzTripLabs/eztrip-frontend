@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { FormStepsIndicator } from './components/form-steps-indicator'
+import { FormStepsIndicator } from './_components/form-steps-indicator'
 import type { useCreateTripModel } from './page-model'
 
 export const CreateTripPageView = ({

@@ -6,6 +6,8 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import z from 'zod'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { groupedPermissions } from '@/pages/private/create-trip/page-model'
 import type {
   GetParticipantPermissionsResponse,
   GetParticipantPermissionsService,
@@ -15,8 +17,6 @@ import type { GetTripByIdService } from '@/services/trips'
 import type { Permission } from '@/types/permissions-types'
 import { DEFAULT_PERMISSIONS } from '@/types/permissions-types'
 import { QueryKeys } from '@/types/query-keys'
-import { useErrorHandler } from '@/utils/use-error-handler'
-import { groupedPermissions } from '../../create-trip/page-model'
 
 const permissionsFormSchema = z.object({
   permissions: z.record(z.string(), z.boolean()),
