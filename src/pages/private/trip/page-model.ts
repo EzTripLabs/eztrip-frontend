@@ -37,15 +37,6 @@ export type PackingFeedSummary = {
   remainingCount: number
   isCompleted: boolean
 }
-// import { useMutation, useQuery } from '@tanstack/react-query'
-// import { useNavigate, useParams } from '@tanstack/react-router'
-// import { useTranslation } from 'react-i18next'
-// import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
-// import { type LogoutService } from '@/services/auth'
-// import type { GetTripByIdService } from '@/services/trips'
-// import type { ChangeLanguageService } from '@/services/users'
-// import { QueryKeys } from '@/types/query-keys'
-// import type { UserSummary } from '@/types/user-types'
 
 type UseTripPageModelProps = {
   userSummary: UserSummary
