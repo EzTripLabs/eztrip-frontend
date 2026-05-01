@@ -8,6 +8,7 @@ type ParticipantToggleProps = {
   isSelected?: boolean
   isDisabled?: boolean
   onToggle: () => void
+  amountPreview?: string | null
 }
 
 export const ParticipantToggle = ({
@@ -15,12 +16,13 @@ export const ParticipantToggle = ({
   isSelected = false,
   isDisabled = false,
   onToggle,
+  amountPreview,
 }: ParticipantToggleProps) => {
   return (
     <label
       key={participant.userId}
       htmlFor={participant.userId}
-      className="px-3 py-2 grid grid-cols-[20px_36px_1fr] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
+      className="px-3 py-2 grid grid-cols-[20px_36px_1fr_auto] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
       aria-disabled={isDisabled}
     >
       <Checkbox
@@ -39,6 +41,10 @@ export const ParticipantToggle = ({
       </Avatar>
 
       <span className="text-sm truncate">{participant.name}</span>
+
+      {amountPreview && (
+        <span className="text-sm font-medium text-primary tabular-nums">{amountPreview}</span>
+      )}
     </label>
   )
 }

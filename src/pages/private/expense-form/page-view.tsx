@@ -1,8 +1,10 @@
 import {
   BusIcon,
+  CalendarHeartIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
+  SearchIcon,
   ShoppingBagIcon,
   TicketIcon,
   UtensilsIcon,
@@ -10,8 +12,10 @@ import {
 import { useId } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -20,6 +24,7 @@ import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
+import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useExpenseFormPageModel } from './page-model'
 
 const EXPENSE_CATEGORIES: {
@@ -40,7 +45,9 @@ const categoryPlaceholders: Record<string, { title: string; description: string 
     title: 'e.g. Grocery store',
     description: 'e.g. Chocolate, fruits, water',
   },
-  Transport: { title: 'e.g. Uber ride', description: 'e.g. Airport to hotel' },
+  Transport: { title: 'e.g. Uber ride', 
+    description: 'e.g. Airport to hotel' 
+  },
   Accommodation: {
     title: 'e.g. Hotel booking',
     description: 'e.g. 3 nights at downtown hotel',
@@ -100,6 +107,7 @@ export const ExpenseFormPageView = ({
   handleClearLinkedEvent,
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
+  const { formatDate } = useFormatDate()
 
   const titleId = useId()
   const descriptionId = useId()
@@ -107,7 +115,17 @@ export const ExpenseFormPageView = ({
 
   const selectedCategory = useWatch({ control, name: 'category' })
   const selectedCurrency = useWatch({ control, name: 'currency' })
+  const totalAmountWatched = useWatch({ control, name: 'totalAmount' })
   const placeholders = categoryPlaceholders[selectedCategory] ?? defaultPlaceholder
+
+  const numericAmount = Number(totalAmountWatched) || 0
+  const perParticipantAmount = selectedParticipantIds.length > 0 ? numericAmount / selectedParticipantIds.length : 0
+  const amountPreviewFormatter = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: selectedCurrency || 'BRL',
+    minimumFractionDigits: 2,
+  })
+  const formatAmountPreview = (amount: number) => (amount > 0 ? amountPreviewFormatter.format(amount) : null)
 
   if (!tripSummary && !isTripLoading) {
     navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/expenses/add' })
@@ -278,15 +296,19 @@ export const ExpenseFormPageView = ({
               )}
 
               <div className="flex flex-col gap-2">
-                {participants.map(participant => (
-                  <ParticipantToggle
-                    key={participant.userId}
-                    participant={participant}
-                    isSelected={selectedParticipantIds.includes(participant.userId)}
-                    isDisabled={participant.userId === lockedParticipantId}
-                    onToggle={() => toggleParticipant(participant.userId)}
-                  />
-                ))}
+                {participants.map(participant => {
+                  const isSelected = selectedParticipantIds.includes(participant.userId)
+                  return (
+                    <ParticipantToggle
+                      key={participant.userId}
+                      participant={participant}
+                      isSelected={isSelected}
+                      isDisabled={participant.userId === lockedParticipantId}
+                      onToggle={() => toggleParticipant(participant.userId)}
+                      amountPreview={isSelected ? formatAmountPreview(perParticipantAmount) : null}
+                    />
+                  )
+                })}
               </div>
 
               <FieldError>{t(errors.participantIds?.message ?? '')}</FieldError>
@@ -314,22 +336,60 @@ export const ExpenseFormPageView = ({
 
           <p className="text-sm text-muted-foreground">{t('Choose an event to use its participants in this expense.')}</p>
 
-          <Input value={eventSearch} onChange={e => setEventSearch(e.target.value)} placeholder={t('Search events...')} />
+          <div className="relative">
+            <Input
+              value={eventSearch}
+              onChange={e => setEventSearch(e.target.value)}
+              placeholder={t('Search events...')}
+              className="pr-14"
+            />
+            <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center">
+              <div className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <SearchIcon className="size-4" />
+              </div>
+            </div>
+          </div>
 
           <div className="max-h-72 overflow-y-auto">
             <div className="flex flex-col gap-2">
               {isExpenseLoading ? null : tripEvents.length > 0 ? (
-                tripEvents.map(event => (
-                  <button
-                    key={event.id}
-                    type="button"
-                    className="w-full rounded-md border border-border bg-card px-3 py-3 text-left hover:bg-accent/50"
-                    onClick={() => handleLinkEvent(event)}
-                  >
-                    <p className="text-sm font-medium">{event.name}</p>
-                    {event.description && <p className="text-xs text-muted-foreground line-clamp-2">{event.description}</p>}
-                  </button>
-                ))
+                tripEvents.map(event => {
+                  const eventParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
+                  const visibleParticipants = eventParticipants.slice(0, 5)
+                  const remainingCount = eventParticipants.length - visibleParticipants.length
+
+                  return (
+                    <button
+                      key={event.id}
+                      type="button"
+                      className="w-full rounded-md border border-border bg-card px-3 py-3 text-left hover:bg-accent/50"
+                      onClick={() => handleLinkEvent(event)}
+                    >
+                      <div className="flex items-center gap-2">
+                        <CalendarHeartIcon className="size-4 shrink-0 text-primary" />
+                        <p className="text-sm font-medium">{event.name}</p>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {formatDate(new Date(event.startAt), 'dd/MM/yyyy - HH:mm')}
+                      </p>
+                      {eventParticipants.length > 0 && (
+                        <div className="flex -space-x-2 mt-2">
+                          {visibleParticipants.map(p => (
+                            <Avatar key={p.userId} className="size-6 text-xs">
+                              <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
+                              <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
+                            </Avatar>
+                          ))}
+                          {remainingCount > 0 && (
+                            <Avatar className="size-6 text-xs">
+                              <AvatarFallback className="bg-muted text-muted-foreground">+{remainingCount}</AvatarFallback>
+                            </Avatar>
+                          )}
+                        </div>
+                      )}
+                    </button>
+                  )
+                })
               ) : (
                 <p className="py-4 text-sm text-center text-muted-foreground">
                   {eventSearch ? t('No events found') : t('No events registered in this trip yet.')}

@@ -9,6 +9,14 @@ export const getExpensesService: GetExpensesService = async ({ tripId }, signal)
   return data
 }
 
+export type GetExpenseByIdService = (params: { tripId: string; expenseId: string }, signal: AbortSignal) => Promise<ExpenseSummary>
+
+export const getExpenseByIdService: GetExpenseByIdService = async ({ tripId, expenseId }, signal) => {
+  const { data } = await eztripApi.get(`/trips/${tripId}/expenses/${expenseId}`, { signal })
+
+  return data
+}
+
 type AddExpenseRequest = {
   tripId: string
   title: string

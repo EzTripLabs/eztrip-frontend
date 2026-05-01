@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   BanknoteArrowDownIcon,
   BusIcon,
+  CalendarHeartIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
@@ -166,7 +167,7 @@ export const ExpensesPageView = ({
                   <ExpenseItem
                     key={expense.id}
                     expense={expense}
-                    relatedEventName={getRelatedEventName(expense, availableEvents)}
+                    hasRelatedEvent={hasRelatedEvent(expense, availableEvents)}
                     onClick={() => setSelectedExpenseId(expense.id)}
                   />
                 ))
@@ -230,6 +231,8 @@ const getRelatedEventName = (expense: ExpenseSummary, events: EventSummary[]) =>
 
   return events.find(event => event.id === expenseEventId)?.name ?? null
 }
+
+const hasRelatedEvent = (expense: ExpenseSummary, events: EventSummary[]) => getRelatedEventName(expense, events) !== null
 
 const DeleteExpenseDialog = ({
   open,
@@ -360,11 +363,11 @@ const ExpensesDonutChart = ({
 
 const ExpenseItem = ({
   expense,
-  relatedEventName,
+  hasRelatedEvent,
   onClick,
 }: {
   expense: ExpenseSummary
-  relatedEventName: string | null
+  hasRelatedEvent: boolean
   onClick: () => void
 }) => {
   const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
@@ -383,22 +386,16 @@ const ExpenseItem = ({
       <div className="flex-1 min-w-0 flex flex-col">
         <span className="text-sm font-medium truncate">{expense.title}</span>
         <span className="text-xs text-muted-foreground">{formatDate(new Date(expense.createdAt), 'EEEE, HH:mm')}</span>
-
-        {relatedEventName && (
-          <div className="mt-1">
-            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">
-              <LinkIcon className="size-3 shrink-0" />
-              <span className="truncate">{relatedEventName}</span>
-            </span>
-          </div>
-        )}
       </div>
 
       <div className="flex flex-col items-end shrink-0">
         <span className="text-sm font-semibold">{formatCurrency(expense.totalAmount, expense.currency)}</span>
-        <div className="flex items-center gap-0.5 text-muted-foreground">
-          <UsersIcon className="size-3" />
-          <span className="text-xs">{expense.participantsCount}</span>
+        <div className="flex items-center gap-1 text-muted-foreground">
+          {hasRelatedEvent && <CalendarHeartIcon className="size-3.5 text-primary" />}
+          <div className="flex items-center gap-0.5">
+            <UsersIcon className="size-3" />
+            <span className="text-xs">{expense.participantsCount}</span>
+          </div>
         </div>
       </div>
     </button>

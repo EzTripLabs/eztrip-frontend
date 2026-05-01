@@ -1,18 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
+import { useSearchItems } from '@/hooks/helpers/use-search-items'
 import type { GetEventsService } from '@/services/event'
 import type {
   AddExpenseFromEventService,
   AddExpenseService,
-  GetExpensesService,
+  GetExpenseByIdService,
   UpdateExpenseService,
 } from '@/services/expenses'
 import type { GetTripByIdService } from '@/services/trips'
@@ -24,11 +25,20 @@ import type { UserSummary } from '@/types/user-types'
 type UseExpenseFormPageModelProps = {
   userSummary: UserSummary | undefined
   getTripByIdService: GetTripByIdService
-  getExpensesService: GetExpensesService
+  getExpenseByIdService: GetExpenseByIdService
   getEventsService: GetEventsService
   addExpenseService: AddExpenseService
   addExpenseFromEventService: AddExpenseFromEventService
   updateExpenseService: UpdateExpenseService
+}
+
+const emptyFormValues = {
+  title: '',
+  description: '',
+  category: '',
+  totalAmount: '',
+  currency: 'BRL',
+  participantIds: [] as string[],
 }
 
 const buildExpenseFormSchema = (isEditMode: boolean, hasLinkedEvent: boolean) =>
@@ -59,7 +69,7 @@ type ExpenseFormOutput = z.output<typeof expenseFormSchema>
 export const useExpenseFormPageModel = ({
   userSummary,
   getTripByIdService,
-  getExpensesService,
+  getExpenseByIdService,
   getEventsService,
   addExpenseService,
   addExpenseFromEventService,
@@ -86,10 +96,10 @@ export const useExpenseFormPageModel = ({
     enabled: !!tripId,
   })
 
-  const { data: expenses = [], isLoading: isExpenseLoading } = useQuery({
-    queryKey: [QueryKeys.GetExpenses, tripId],
-    queryFn: ({ signal }) => getExpensesService({ tripId }, signal),
-    enabled: !!tripId && isEditMode,
+  const { data: editingExpense = null, isLoading: isExpenseLoading } = useQuery({
+    queryKey: [QueryKeys.GetExpenseById, tripId, expenseId],
+    queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId: expenseId! }, signal),
+    enabled: !!tripId && !!expenseId && isEditMode,
   })
 
   const {
@@ -101,7 +111,6 @@ export const useExpenseFormPageModel = ({
     enabled: !!tripId && !isEditMode,
   })
 
-  const editingExpense = isEditMode ? (expenses.find(e => e.id === expenseId) ?? null) : null
   const linkedEvent = hasLinkedEvent ? (tripEvents.find(event => event.id === linkedEventId) ?? null) : null
   const navigateToExpenses = useCallback(() => {
     return navigate({
@@ -112,41 +121,36 @@ export const useExpenseFormPageModel = ({
     })
   }, [isEditMode, navigate, tripId])
 
-  const filteredEvents = useMemo(() => {
-    const search = eventSearch.trim().toLowerCase()
-
-    if (!search) {
-      return tripEvents
-    }
-
-    return tripEvents.filter(event => event.name.toLowerCase().includes(search))
-  }, [eventSearch, tripEvents])
+  const { filteredItems: filteredEvents } = useSearchItems({
+    search: eventSearch,
+    items: tripEvents,
+    extractors: [event => event.name],
+  })
 
   const form = useForm<ExpenseFormInput, unknown, ExpenseFormOutput>({
     resolver: zodResolver(buildExpenseFormSchema(isEditMode, hasLinkedEvent)),
     mode: 'onTouched',
-    defaultValues: {
-      title: '',
-      description: '',
-      category: '',
-      totalAmount: '',
-      currency: 'BRL',
-      participantIds: [],
-    },
+    defaultValues: isEditMode && expenseId
+      ? async () => {
+          try {
+            const expense = await queryClient.ensureQueryData({
+              queryKey: [QueryKeys.GetExpenseById, tripId, expenseId],
+              queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId }, signal),
+            })
+            return {
+              title: expense.title,
+              description: expense.description ?? '',
+              category: normalizeCategory(expense.category),
+              totalAmount: expense.totalAmount.toFixed(2),
+              currency: expense.currency,
+              participantIds: expense.assignments.map(a => a.userId),
+            }
+          } catch {
+            return emptyFormValues
+          }
+        }
+      : emptyFormValues,
   })
-
-  useEffect(() => {
-    if (editingExpense) {
-      form.reset({
-        title: editingExpense.title,
-        description: editingExpense.description ?? '',
-        category: editingExpense.category,
-        totalAmount: editingExpense.totalAmount.toFixed(2),
-        currency: editingExpense.currency,
-        participantIds: editingExpense.assignments.map(a => a.userId),
-      })
-    }
-  }, [editingExpense, form])
 
   const { mutateAsync: addExpense, isPending: isAddingExpense } = useMutation({
     mutationFn: addExpenseService,
@@ -164,8 +168,9 @@ export const useExpenseFormPageModel = ({
 
   const { mutateAsync: updateExpense, isPending: isUpdatingExpense } = useMutation({
     mutationFn: updateExpenseService,
-    onSuccess(_data, _variables, _onMutateResult, context) {
+    onSuccess(_data, variables, _onMutateResult, context) {
       context.client.invalidateQueries({ queryKey: [QueryKeys.GetExpenses, tripId] })
+      context.client.removeQueries({ queryKey: [QueryKeys.GetExpenseById, tripId, variables.expenseId] })
       toast.success(t('Expense updated successfully'))
     },
     onError: errorHandler,
@@ -218,7 +223,7 @@ export const useExpenseFormPageModel = ({
     }
   })
 
-  const selectedParticipantIds: string[] = form.watch('participantIds')
+  const selectedParticipantIds: string[] = form.watch('participantIds') ?? []
 
   const toggleParticipant = useCallback(
     (userId: string) => {
@@ -283,6 +288,11 @@ export const useExpenseFormPageModel = ({
     handleLinkEvent,
     handleClearLinkedEvent,
   }
+}
+
+const normalizeCategory = (value: string | undefined): string => {
+  if (!value) return ''
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
 }
 
 const hasSameParticipants = (participantIds: string[], eventParticipantIds: string[]) => {

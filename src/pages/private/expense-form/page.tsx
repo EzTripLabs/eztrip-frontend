@@ -2,7 +2,7 @@ import { getEventsService } from '@/services/event'
 import {
   addExpenseFromEventService,
   addExpenseService,
-  getExpensesService,
+  getExpenseByIdService,
   updateExpenseService,
 } from '@/services/expenses'
 import { getTripByIdService } from '@/services/trips'
@@ -16,7 +16,7 @@ export const ExpenseFormPage = () => {
   const props = useExpenseFormPageModel({
     userSummary,
     getTripByIdService,
-    getExpensesService,
+    getExpenseByIdService,
     getEventsService,
     addExpenseService,
     addExpenseFromEventService,
