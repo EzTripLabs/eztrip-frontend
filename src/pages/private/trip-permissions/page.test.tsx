@@ -226,7 +226,7 @@ describe('<TripPermissionsPage />', () => {
   })
 
   it('disables save button while saving', async () => {
-    updateTripPermissionsServiceMock.mockImplementation(() => sleep(100))
+    updateTripPermissionsServiceMock.mockImplementation(() => sleep(200))
 
     await setup()
 
