@@ -84,7 +84,6 @@ export const ExpenseFormPageView = ({
   errors,
   handleSubmitExpense,
   isAddingExpense,
-  isAddingExpenseFromEvent,
   isUpdatingExpense,
   isExpenseLoading,
   participants,
@@ -318,7 +317,7 @@ export const ExpenseFormPageView = ({
           <Button
             type="submit"
             className="w-full"
-            disabled={isAddingExpense || isAddingExpenseFromEvent || isUpdatingExpense}
+            disabled={isAddingExpense || isUpdatingExpense}
           >
             {!isEditMode && <CirclePlusIcon className="size-4" />}
             {t(isEditMode ? 'Save' : 'Add expense')}

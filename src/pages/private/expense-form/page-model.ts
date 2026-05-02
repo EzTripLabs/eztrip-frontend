@@ -11,7 +11,6 @@ import { usePermissions } from '@/hooks/helpers/use-permissions'
 import { useSearchItems } from '@/hooks/helpers/use-search-items'
 import type { GetEventsService } from '@/services/event'
 import type {
-  AddExpenseFromEventService,
   AddExpenseService,
   GetExpenseByIdService,
   UpdateExpenseService,
@@ -27,7 +26,6 @@ type UseExpenseFormPageModelProps = {
   getExpenseByIdService: GetExpenseByIdService
   getEventsService: GetEventsService
   addExpenseService: AddExpenseService
-  addExpenseFromEventService: AddExpenseFromEventService
   updateExpenseService: UpdateExpenseService
 }
 
@@ -71,7 +69,6 @@ export const useExpenseFormPageModel = ({
   getExpenseByIdService,
   getEventsService,
   addExpenseService,
-  addExpenseFromEventService,
   updateExpenseService,
 }: UseExpenseFormPageModelProps) => {
   const queryClient = useQueryClient()
@@ -158,11 +155,6 @@ export const useExpenseFormPageModel = ({
     onError: errorHandler,
   })
 
-  const { mutateAsync: addExpenseFromEvent, isPending: isAddingExpenseFromEvent } = useMutation({
-    mutationFn: addExpenseFromEventService,
-    onError: errorHandler,
-  })
-
   const { mutateAsync: updateExpense, isPending: isUpdatingExpense } = useMutation({
     mutationFn: updateExpenseService,
     onSuccess(_data, variables, _onMutateResult, context) {
@@ -191,30 +183,11 @@ export const useExpenseFormPageModel = ({
         participantIds: values.participantIds,
       })
       await navigateToExpenses()
-    } else if (hasLinkedEvent && linkedEvent) {
-      const { expenseId: createdExpenseId } = await addExpenseFromEvent({
-        ...commonFields,
-        eventId: linkedEvent.id,
-        title: values.title.trim() || null,
-        description: values.description.trim() || null,
-      })
-
-      if (!hasSameParticipants(values.participantIds, linkedEvent.participantsIds)) {
-        await updateExpenseService({
-          ...commonFields,
-          expenseId: createdExpenseId,
-          paidByUserId: userSummary?.id ?? '',
-          participantIds: values.participantIds,
-        })
-      }
-
-      await queryClient.invalidateQueries({ queryKey: [QueryKeys.GetExpenses, tripId] })
-      toast.success(t('Expense added successfully'))
-      await navigateToExpenses()
     } else {
       await addExpense({
         ...commonFields,
         participantIds: values.participantIds,
+        ...(hasLinkedEvent && linkedEvent ? { eventId: linkedEvent.id } : {}),
       })
       await navigateToExpenses()
     }
@@ -266,7 +239,6 @@ export const useExpenseFormPageModel = ({
     errors: form.formState.errors,
     handleSubmitExpense,
     isAddingExpense,
-    isAddingExpenseFromEvent,
     isUpdatingExpense,
     isExpenseLoading,
     participants,
@@ -294,12 +266,3 @@ const normalizeCategory = (value: string | undefined): string => {
   return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
 }
 
-const hasSameParticipants = (participantIds: string[], eventParticipantIds: string[]) => {
-  if (participantIds.length !== eventParticipantIds.length) {
-    return false
-  }
-
-  const eventParticipantsSet = new Set(eventParticipantIds)
-
-  return participantIds.every(participantId => eventParticipantsSet.has(participantId))
-}
