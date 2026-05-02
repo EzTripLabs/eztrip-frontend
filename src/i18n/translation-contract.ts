@@ -323,4 +323,8 @@
   'Overwrite all current participants': string
   'Trip permissions updated successfully': string
   'Settings': string
+  'Join event': string
+  'Leave event': string
+  'You joined the event': string
+  'You left the event': string
 }

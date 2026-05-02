@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
+import { useAuthStore } from '@/stores/auth-store'
 import type {
   AddEventParticipantsService,
   AddEventService,
@@ -79,6 +80,7 @@ export const useEventsPageModel = ({
   const { errorHandler } = useErrorHandler()
   const queryClient = useQueryClient()
   const { hasPermission, canManageEvent } = usePermissions({ tripId })
+  const currentUserId = useAuthStore(state => state.userSummary?.id)
 
   const canAddEvent = hasPermission('Events.Add')
 
@@ -216,6 +218,30 @@ export const useEventsPageModel = ({
     },
   })
 
+  const { mutate: joinEvent, isPending: isJoiningEvent } = useMutation({
+    mutationFn: (eventId: string) =>
+      addEventParticipantsService(tripId, eventId, { userIds: [currentUserId!] }),
+    onSuccess() {
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
+      toast.success(t('You joined the event'))
+    },
+    onError(error) {
+      errorHandler(error)
+    },
+  })
+
+  const { mutate: leaveEvent, isPending: isLeavingEvent } = useMutation({
+    mutationFn: (eventId: string) =>
+      removeEventParticipantService(tripId, eventId, currentUserId!),
+    onSuccess() {
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
+      toast.success(t('You left the event'))
+    },
+    onError(error) {
+      errorHandler(error)
+    },
+  })
+
   const openAddDrawer = () => {
     if (!canAddEvent) {
       return
@@ -291,5 +317,10 @@ export const useEventsPageModel = ({
     setManagingParticipantsItem: (item: EventSummary | null) => setManagingParticipantsItemId(item?.id ?? null),
     addParticipants,
     removeParticipant,
+    currentUserId,
+    joinEvent,
+    leaveEvent,
+    isJoiningEvent,
+    isLeavingEvent,
   }
 }

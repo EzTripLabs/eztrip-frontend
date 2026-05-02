@@ -1,7 +1,8 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
-import { ClockIcon, EllipsisVerticalIcon, MapPinIcon, PencilIcon, Trash2Icon, UsersIcon } from 'lucide-react'
+import { ClockIcon, EllipsisVerticalIcon, LoaderCircleIcon, LogOutIcon, MapPinIcon, PencilIcon, Trash2Icon, UserPlusIcon, UsersIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
@@ -33,6 +34,11 @@ type EventCardProps = {
   onEdit: () => void
   onDelete: () => void
   onManageParticipants: () => void
+  currentUserId: string | undefined
+  onJoin: () => void
+  onLeave: () => void
+  isJoiningEvent: boolean
+  isLeavingEvent: boolean
 }
 
 export const EventCard = ({
@@ -43,6 +49,11 @@ export const EventCard = ({
   onEdit,
   onDelete,
   onManageParticipants,
+  currentUserId,
+  onJoin,
+  onLeave,
+  isJoiningEvent,
+  isLeavingEvent,
 }: EventCardProps) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
@@ -50,6 +61,8 @@ export const EventCard = ({
   const cost = costConfig?.[event?.metadata?.avgCost]
 
   const itemParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
+  const isCurrentUserParticipant = !!currentUserId && event.participantsIds.includes(currentUserId)
+  const isSelfActionPending = isJoiningEvent || isLeavingEvent
 
   return (
     <div className="relative flex gap-3">
@@ -151,6 +164,44 @@ export const EventCard = ({
                   <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
                 </Avatar>
               ))}
+            </div>
+          )}
+
+          {currentUserId && (
+            <div className="pt-1 border-t border-border">
+              {isCurrentUserParticipant ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                  disabled={isSelfActionPending}
+                  onClick={onLeave}
+                >
+                  {isLeavingEvent ? (
+                    <LoaderCircleIcon className="size-4 animate-spin" />
+                  ) : (
+                    <LogOutIcon className="size-4" />
+                  )}
+                  {t('Leave event')}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  disabled={isSelfActionPending}
+                  onClick={onJoin}
+                >
+                  {isJoiningEvent ? (
+                    <LoaderCircleIcon className="size-4 animate-spin" />
+                  ) : (
+                    <UserPlusIcon className="size-4" />
+                  )}
+                  {t('Join event')}
+                </Button>
+              )}
             </div>
           )}
         </div>

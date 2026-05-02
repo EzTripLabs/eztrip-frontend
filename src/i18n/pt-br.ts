@@ -357,4 +357,8 @@ export const translationPtBr: TranslationContract = {
   'Overwrite all current participants': 'Sobrescrever de todos os participantes atuais',
   'Trip permissions updated successfully': 'Permissões da viagem atualizadas com sucesso',
   'Settings': 'Configurações',
+  'Join event': 'Participar do evento',
+  'Leave event': 'Sair do evento',
+  'You joined the event': 'Você entrou no evento',
+  'You left the event': 'Você saiu do evento',
 }

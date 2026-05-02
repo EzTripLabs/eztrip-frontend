@@ -357,4 +357,8 @@ export const translationEnUs: TranslationContract = {
   'Overwrite all current participants': 'Overwrite all current participants',
   'Trip permissions updated successfully': 'Trip permissions updated successfully',
   'Settings': 'Settings',
+  'Join event': 'Join event',
+  'Leave event': 'Leave event',
+  'You joined the event': 'You joined the event',
+  'You left the event': 'You left the event',
 }

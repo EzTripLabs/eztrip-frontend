@@ -11,6 +11,11 @@ type EventDaySectionProps = {
   onEdit: (event: EventSummary) => void
   onDelete: (eventId: string) => void
   onManageParticipants: (event: EventSummary) => void
+  currentUserId: string | undefined
+  onJoin: (eventId: string) => void
+  onLeave: (eventId: string) => void
+  isJoiningEvent: boolean
+  isLeavingEvent: boolean
 }
 
 export const EventDaySection = ({
@@ -20,6 +25,11 @@ export const EventDaySection = ({
   onEdit,
   onDelete,
   onManageParticipants,
+  currentUserId,
+  onJoin,
+  onLeave,
+  isJoiningEvent,
+  isLeavingEvent,
 }: EventDaySectionProps) => {
   const { formatDate } = useFormatDate()
 
@@ -46,6 +56,11 @@ export const EventDaySection = ({
             onEdit={() => onEdit(event)}
             onDelete={() => onDelete(event.id)}
             onManageParticipants={() => onManageParticipants(event)}
+            currentUserId={currentUserId}
+            onJoin={() => onJoin(event.id)}
+            onLeave={() => onLeave(event.id)}
+            isJoiningEvent={isJoiningEvent}
+            isLeavingEvent={isLeavingEvent}
           />
         ))}
       </div>

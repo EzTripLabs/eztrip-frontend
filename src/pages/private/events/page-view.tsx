@@ -34,6 +34,11 @@ export const EventsPageView = ({
   setManagingParticipantsItem,
   addParticipants,
   removeParticipant,
+  currentUserId,
+  joinEvent,
+  leaveEvent,
+  isJoiningEvent,
+  isLeavingEvent,
 }: ReturnType<typeof useEventsPageModel>) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -83,6 +88,11 @@ export const EventsPageView = ({
                 onEdit={openEditDrawer}
                 onDelete={deleteEvent}
                 onManageParticipants={setManagingParticipantsItem}
+                currentUserId={currentUserId}
+                onJoin={joinEvent}
+                onLeave={leaveEvent}
+                isJoiningEvent={isJoiningEvent}
+                isLeavingEvent={isLeavingEvent}
               />
             ))}
           </div>
