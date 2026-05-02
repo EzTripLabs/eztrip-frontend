@@ -18,7 +18,6 @@ import type {
 } from '@/services/expenses'
 import type { GetTripByIdService } from '@/services/trips'
 import type { EventSummary } from '@/types/event-types'
-import type { ParticipantSummary } from '@/types/participant-types'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 
@@ -102,10 +101,7 @@ export const useExpenseFormPageModel = ({
     enabled: !!tripId && !!expenseId && isEditMode,
   })
 
-  const {
-    data: tripEvents = [],
-    isLoading: isEventLoading,
-  } = useQuery({
+  const { data: tripEvents = [], isLoading: isEventLoading } = useQuery({
     queryKey: [QueryKeys.GetEvents, tripId],
     queryFn: ({ signal }) => getEventsService(tripId, signal),
     enabled: !!tripId && !isEditMode,
@@ -130,26 +126,27 @@ export const useExpenseFormPageModel = ({
   const form = useForm<ExpenseFormInput, unknown, ExpenseFormOutput>({
     resolver: zodResolver(buildExpenseFormSchema(isEditMode, hasLinkedEvent)),
     mode: 'onTouched',
-    defaultValues: isEditMode && expenseId
-      ? async () => {
-          try {
-            const expense = await queryClient.ensureQueryData({
-              queryKey: [QueryKeys.GetExpenseById, tripId, expenseId],
-              queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId }, signal),
-            })
-            return {
-              title: expense.title,
-              description: expense.description ?? '',
-              category: normalizeCategory(expense.category),
-              totalAmount: expense.totalAmount.toFixed(2),
-              currency: expense.currency,
-              participantIds: expense.assignments.map(a => a.userId),
+    defaultValues:
+      isEditMode && expenseId
+        ? async () => {
+            try {
+              const expense = await queryClient.ensureQueryData({
+                queryKey: [QueryKeys.GetExpenseById, tripId, expenseId],
+                queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId }, signal),
+              })
+              return {
+                title: expense.title,
+                description: expense.description ?? '',
+                category: normalizeCategory(expense.category),
+                totalAmount: expense.totalAmount.toFixed(2),
+                currency: expense.currency,
+                participantIds: expense.assignments.map(a => a.userId),
+              }
+            } catch {
+              return emptyFormValues
             }
-          } catch {
-            return emptyFormValues
           }
-        }
-      : emptyFormValues,
+        : emptyFormValues,
   })
 
   const { mutateAsync: addExpense, isPending: isAddingExpense } = useMutation({
@@ -291,7 +288,9 @@ export const useExpenseFormPageModel = ({
 }
 
 const normalizeCategory = (value: string | undefined): string => {
-  if (!value) return ''
+  if (!value) {
+    return ''
+  }
   return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
 }
 

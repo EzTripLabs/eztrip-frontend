@@ -12,7 +12,6 @@ import {
 import { useId } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -23,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useExpenseFormPageModel } from './page-model'
@@ -45,9 +45,7 @@ const categoryPlaceholders: Record<string, { title: string; description: string 
     title: 'e.g. Grocery store',
     description: 'e.g. Chocolate, fruits, water',
   },
-  Transport: { title: 'e.g. Uber ride', 
-    description: 'e.g. Airport to hotel' 
-  },
+  Transport: { title: 'e.g. Uber ride', description: 'e.g. Airport to hotel' },
   Accommodation: {
     title: 'e.g. Hotel booking',
     description: 'e.g. 3 nights at downtown hotel',
@@ -334,7 +332,9 @@ export const ExpenseFormPageView = ({
             <DialogTitle>{t('Link event')}</DialogTitle>
           </DialogHeader>
 
-          <p className="text-sm text-muted-foreground">{t('Choose an event to use its participants in this expense.')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t('Choose an event to use its participants in this expense.')}
+          </p>
 
           <div className="relative">
             <Input
@@ -377,12 +377,16 @@ export const ExpenseFormPageView = ({
                           {visibleParticipants.map(p => (
                             <Avatar key={p.userId} className="size-6 text-xs">
                               <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
-                              <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
+                              <AvatarFallback style={{ backgroundColor: p.avatar.color }}>
+                                {p.avatar.initials}
+                              </AvatarFallback>
                             </Avatar>
                           ))}
                           {remainingCount > 0 && (
                             <Avatar className="size-6 text-xs">
-                              <AvatarFallback className="bg-muted text-muted-foreground">+{remainingCount}</AvatarFallback>
+                              <AvatarFallback className="bg-muted text-muted-foreground">
+                                +{remainingCount}
+                              </AvatarFallback>
                             </Avatar>
                           )}
                         </div>

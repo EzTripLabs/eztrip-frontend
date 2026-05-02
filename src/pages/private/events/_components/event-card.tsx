@@ -1,12 +1,5 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
-import {
-  ClockIcon,
-  EllipsisVerticalIcon,
-  MapPinIcon,
-  PencilIcon,
-  Trash2Icon,
-  UsersIcon,
-} from 'lucide-react'
+import { ClockIcon, EllipsisVerticalIcon, MapPinIcon, PencilIcon, Trash2Icon, UsersIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'

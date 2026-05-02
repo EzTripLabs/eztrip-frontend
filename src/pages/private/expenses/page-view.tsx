@@ -1,3 +1,4 @@
+import { differenceInDays } from 'date-fns'
 import { useNavigate } from '@tanstack/react-router'
 import {
   BanknoteArrowDownIcon,
@@ -22,13 +23,7 @@ import { PageHeader } from '@/components/page-header'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
@@ -232,7 +227,8 @@ const getRelatedEventName = (expense: ExpenseSummary, events: EventSummary[]) =>
   return events.find(event => event.id === expenseEventId)?.name ?? null
 }
 
-const hasRelatedEvent = (expense: ExpenseSummary, events: EventSummary[]) => getRelatedEventName(expense, events) !== null
+const hasRelatedEvent = (expense: ExpenseSummary, events: EventSummary[]) =>
+  getRelatedEventName(expense, events) !== null
 
 const DeleteExpenseDialog = ({
   open,
@@ -385,7 +381,14 @@ const ExpenseItem = ({
 
       <div className="flex-1 min-w-0 flex flex-col">
         <span className="text-sm font-medium truncate">{expense.title}</span>
-        <span className="text-xs text-muted-foreground">{formatDate(new Date(expense.createdAt), 'EEEE, HH:mm')}</span>
+        <span className="text-xs text-muted-foreground">
+          {formatDate(
+            new Date(expense.createdAt),
+            differenceInDays(new Date(), new Date(expense.createdAt)) > 7
+              ? 'dd/MM/yyyy'
+              : 'EEEE, HH:mm',
+          )}
+        </span>
       </div>
 
       <div className="flex flex-col items-end shrink-0">

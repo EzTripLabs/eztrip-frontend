@@ -9,7 +9,10 @@ export const getExpensesService: GetExpensesService = async ({ tripId }, signal)
   return data
 }
 
-export type GetExpenseByIdService = (params: { tripId: string; expenseId: string }, signal: AbortSignal) => Promise<ExpenseSummary>
+export type GetExpenseByIdService = (
+  params: { tripId: string; expenseId: string },
+  signal: AbortSignal,
+) => Promise<ExpenseSummary>
 
 export const getExpenseByIdService: GetExpenseByIdService = async ({ tripId, expenseId }, signal) => {
   const { data } = await eztripApi.get(`/trips/${tripId}/expenses/${expenseId}`, { signal })
@@ -50,7 +53,7 @@ type AddExpenseFromEventResponse = {
 export type AddExpenseFromEventService = (body: AddExpenseFromEventRequest) => Promise<AddExpenseFromEventResponse>
 
 export const addExpenseFromEventService: AddExpenseFromEventService = async ({ tripId, eventId, ...body }) => {
-  const { data } = await eztripApi.post(`/trips/${tripId}/expenses/from-event`, {
+  const { data } = await eztripApi.post(`/trips/${tripId}/expenses`, {
     ...body,
     eventId,
   })
