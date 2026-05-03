@@ -10,11 +10,7 @@ import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
 import { useSearchItems } from '@/hooks/helpers/use-search-items'
 import type { GetEventsService } from '@/services/event'
-import type {
-  AddExpenseService,
-  GetExpenseByIdService,
-  UpdateExpenseService,
-} from '@/services/expenses'
+import type { AddExpenseService, GetExpenseByIdService, UpdateExpenseService } from '@/services/expenses'
 import type { GetTripByIdService } from '@/services/trips'
 import type { EventSummary } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'

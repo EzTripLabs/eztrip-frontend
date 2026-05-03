@@ -9,7 +9,6 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
-import { useAuthStore } from '@/stores/auth-store'
 import type {
   AddEventParticipantsService,
   AddEventService,
@@ -20,6 +19,7 @@ import type {
   UpdateEventService,
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
+import { useAuthStore } from '@/stores/auth-store'
 import type { AvgCost, EventSummary, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
@@ -219,8 +219,7 @@ export const useEventsPageModel = ({
   })
 
   const { mutate: joinEvent, isPending: isJoiningEvent } = useMutation({
-    mutationFn: (eventId: string) =>
-      addEventParticipantsService(tripId, eventId, { userIds: [currentUserId!] }),
+    mutationFn: (eventId: string) => addEventParticipantsService(tripId, eventId, { userIds: [currentUserId!] }),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('You joined the event'))
@@ -231,8 +230,7 @@ export const useEventsPageModel = ({
   })
 
   const { mutate: leaveEvent, isPending: isLeavingEvent } = useMutation({
-    mutationFn: (eventId: string) =>
-      removeEventParticipantService(tripId, eventId, currentUserId!),
+    mutationFn: (eventId: string) => removeEventParticipantService(tripId, eventId, currentUserId!),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('You left the event'))

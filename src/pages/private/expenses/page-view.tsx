@@ -1,5 +1,5 @@
-import { differenceInDays } from 'date-fns'
 import { useNavigate } from '@tanstack/react-router'
+import { differenceInDays } from 'date-fns'
 import {
   BanknoteArrowDownIcon,
   BusIcon,
@@ -383,9 +383,7 @@ const ExpenseItem = ({
         <span className="text-xs text-muted-foreground">
           {formatDate(
             new Date(expense.createdAt),
-            differenceInDays(new Date(), new Date(expense.createdAt)) > 7
-              ? 'dd/MM/yyyy'
-              : 'EEEE, HH:mm',
+            differenceInDays(new Date(), new Date(expense.createdAt)) > 7 ? 'dd/MM/yyyy' : 'EEEE, HH:mm',
           )}
         </span>
       </div>

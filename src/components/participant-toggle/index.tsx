@@ -42,9 +42,7 @@ export const ParticipantToggle = ({
 
       <span className="text-sm truncate">{participant.name}</span>
 
-      {amountPreview && (
-        <span className="text-sm font-medium text-primary tabular-nums">{amountPreview}</span>
-      )}
+      {amountPreview && <span className="text-sm font-medium text-primary tabular-nums">{amountPreview}</span>}
     </label>
   )
 }

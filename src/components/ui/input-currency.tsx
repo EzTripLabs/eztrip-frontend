@@ -11,9 +11,13 @@ const CENTS_PER_UNIT = 100
 const MAX_AMOUNT_IN_CENTS = 100_000_000 // 1.000.000,00
 
 const decimalStringToCents = (decimalString: string | undefined): string => {
-  if (!decimalString) return ''
+  if (!decimalString) {
+    return ''
+  }
   const amount = Number.parseFloat(decimalString)
-  if (Number.isNaN(amount) || amount === 0) return ''
+  if (Number.isNaN(amount) || amount === 0) {
+    return ''
+  }
   return Math.round(amount * CENTS_PER_UNIT).toString()
 }
 
@@ -21,7 +25,9 @@ const centsToDecimalString = (centsDigits: string): string =>
   (Number.parseInt(centsDigits, 10) / CENTS_PER_UNIT).toFixed(2)
 
 const formatCentsAsDisplay = (centsDigits: string, symbol: string, decimal: string): string => {
-  if (!centsDigits) return ''
+  if (!centsDigits) {
+    return ''
+  }
   const paddedDigits = centsDigits.padStart(3, '0')
   const wholePart = Number.parseInt(paddedDigits.slice(0, -2), 10)
   const fractionalPart = paddedDigits.slice(-2)
@@ -48,8 +54,11 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
     const setRef = useCallback(
       (node: HTMLInputElement | null) => {
         internalRef.current = node
-        if (typeof ref === 'function') ref(node)
-        else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node
+        if (typeof ref === 'function') {
+          ref(node)
+        } else if (ref) {
+          ;(ref as React.MutableRefObject<HTMLInputElement | null>).current = node
+        }
       },
       [ref],
     )
@@ -66,7 +75,9 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
 
     const moveCursorToEnd = () => {
       const input = internalRef.current
-      if (!input) return
+      if (!input) {
+        return
+      }
       const len = input.value.length
       input.setSelectionRange(len, len)
     }
@@ -75,7 +86,9 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
       if (e.key >= '0' && e.key <= '9') {
         e.preventDefault()
         const newDigits = (centsDigits + e.key).replace(/^0+/, '') || e.key
-        if (Number.parseInt(newDigits, 10) > MAX_AMOUNT_IN_CENTS) return
+        if (Number.parseInt(newDigits, 10) > MAX_AMOUNT_IN_CENTS) {
+          return
+        }
         skipExternalSyncRef.current = true
         setCentsDigits(newDigits)
         onChange(centsToDecimalString(newDigits))
@@ -93,7 +106,9 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
       if (char && /^[0-9]$/.test(char)) {
         e.preventDefault()
         const newDigits = (centsDigits + char).replace(/^0+/, '') || char
-        if (Number.parseInt(newDigits, 10) > MAX_AMOUNT_IN_CENTS) return
+        if (Number.parseInt(newDigits, 10) > MAX_AMOUNT_IN_CENTS) {
+          return
+        }
         skipExternalSyncRef.current = true
         setCentsDigits(newDigits)
         onChange(centsToDecimalString(newDigits))

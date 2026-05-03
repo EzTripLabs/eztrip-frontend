@@ -312,11 +312,7 @@ export const ExpenseFormPageView = ({
         </main>
 
         <section className="w-full p-4">
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isAddingExpense || isUpdatingExpense}
-          >
+          <Button type="submit" className="w-full" disabled={isAddingExpense || isUpdatingExpense}>
             {!isEditMode && <CirclePlusIcon className="size-4" />}
             {t(isEditMode ? 'Save' : 'Add expense')}
           </Button>
