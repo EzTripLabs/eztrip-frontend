@@ -36,6 +36,7 @@ const emptyFormValues = {
   totalAmount: '',
   currency: 'BRL',
   participantIds: [] as string[],
+  eventId: null as string | null,
 }
 
 const buildExpenseFormSchema = (isEditMode: boolean, hasLinkedEvent: boolean) =>
@@ -57,6 +58,7 @@ const buildExpenseFormSchema = (isEditMode: boolean, hasLinkedEvent: boolean) =>
       .transform(val => Number(val)),
     currency: z.string().min(1),
     participantIds: z.array(z.string()).min(1, { message: 'Select at least one participant' }),
+    eventId: z.string().nullable().optional(),
   })
 
 const expenseFormSchema = buildExpenseFormSchema(false, false)
@@ -81,10 +83,8 @@ export const useExpenseFormPageModel = ({
   const { hasPermission, canManageExpense } = usePermissions({ tripId })
 
   const isEditMode = !!expenseId
-  const [linkedEventId, setLinkedEventId] = useState<string | null>(eventId ?? null)
   const [isEventPickerOpen, setIsEventPickerOpen] = useState(false)
   const [eventSearch, setEventSearch] = useState('')
-  const hasLinkedEvent = !!linkedEventId && !isEditMode
 
   const { data: tripSummary, isLoading: isTripLoading } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
@@ -101,27 +101,11 @@ export const useExpenseFormPageModel = ({
   const { data: tripEvents = [], isLoading: isEventLoading } = useQuery({
     queryKey: [QueryKeys.GetEvents, tripId],
     queryFn: ({ signal }) => getEventsService(tripId, signal),
-    enabled: !!tripId && !isEditMode,
-  })
-
-  const linkedEvent = hasLinkedEvent ? (tripEvents.find(event => event.id === linkedEventId) ?? null) : null
-  const navigateToExpenses = useCallback(() => {
-    return navigate({
-      to: '/trips/$tripId/expenses',
-      params: { tripId },
-      from: isEditMode ? '/trips/$tripId/expenses/$expenseId/edit' : '/trips/$tripId/expenses/add',
-      replace: true,
-    })
-  }, [isEditMode, navigate, tripId])
-
-  const { filteredItems: filteredEvents } = useSearchItems({
-    search: eventSearch,
-    items: tripEvents,
-    extractors: [event => event.name],
+    enabled: !!tripId,
   })
 
   const form = useForm<ExpenseFormInput, unknown, ExpenseFormOutput>({
-    resolver: zodResolver(buildExpenseFormSchema(isEditMode, hasLinkedEvent)),
+    resolver: zodResolver(buildExpenseFormSchema(isEditMode, false)),
     mode: 'onTouched',
     defaultValues:
       isEditMode && expenseId
@@ -138,12 +122,32 @@ export const useExpenseFormPageModel = ({
                 totalAmount: expense.totalAmount.toFixed(2),
                 currency: expense.currency,
                 participantIds: expense.assignments.map(a => a.userId),
+                eventId: expense.eventId ?? expense.event?.id ?? null,
               }
             } catch {
               return emptyFormValues
             }
           }
-        : emptyFormValues,
+        : { ...emptyFormValues, eventId: eventId ?? null },
+  })
+
+  const linkedEventId = form.watch('eventId') ?? null
+  const hasLinkedEvent = !!linkedEventId
+  const linkedEvent = hasLinkedEvent ? (tripEvents.find(event => event.id === linkedEventId) ?? null) : null
+
+  const navigateToExpenses = useCallback(() => {
+    return navigate({
+      to: '/trips/$tripId/expenses',
+      params: { tripId },
+      from: isEditMode ? '/trips/$tripId/expenses/$expenseId/edit' : '/trips/$tripId/expenses/add',
+      replace: true,
+    })
+  }, [isEditMode, navigate, tripId])
+
+  const { filteredItems: filteredEvents } = useSearchItems({
+    search: eventSearch,
+    items: tripEvents,
+    extractors: [event => event.name],
   })
 
   const { mutateAsync: addExpense, isPending: isAddingExpense } = useMutation({
@@ -181,13 +185,14 @@ export const useExpenseFormPageModel = ({
         expenseId,
         paidByUserId: editingExpense?.paidByUserId ?? userSummary?.id ?? '',
         participantIds: values.participantIds,
+        eventId: values.eventId ?? null,
       })
       await navigateToExpenses()
     } else {
       await addExpense({
         ...commonFields,
         participantIds: values.participantIds,
-        ...(hasLinkedEvent && linkedEvent ? { eventId: linkedEvent.id } : {}),
+        ...(values.eventId ? { eventId: values.eventId } : {}),
       })
       await navigateToExpenses()
     }
@@ -213,18 +218,20 @@ export const useExpenseFormPageModel = ({
 
   const handleLinkEvent = useCallback(
     (event: EventSummary) => {
-      setLinkedEventId(event.id)
-      form.setValue('participantIds', event.participantsIds, { shouldValidate: true })
+      form.setValue('eventId', event.id)
+      if (!isEditMode) {
+        form.setValue('participantIds', event.participantsIds, { shouldValidate: true })
+      }
       setIsEventPickerOpen(false)
       setEventSearch('')
     },
-    [form],
+    [form, isEditMode],
   )
 
   const handleClearLinkedEvent = useCallback(() => {
-    setLinkedEventId(null)
+    form.setValue('eventId', null)
     setEventSearch('')
-  }, [])
+  }, [form])
 
   const participants = tripSummary?.participants ?? []
 
@@ -265,4 +272,3 @@ const normalizeCategory = (value: string | undefined): string => {
   }
   return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
 }
-

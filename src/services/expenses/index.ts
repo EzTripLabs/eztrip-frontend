@@ -28,37 +28,13 @@ type AddExpenseRequest = {
   totalAmount: number
   currency: string
   participantIds: string[]
+  eventId?: string
 }
 
 export type AddExpenseService = (body: AddExpenseRequest) => Promise<void>
 
 export const addExpenseService: AddExpenseService = async ({ tripId, ...body }) => {
   await eztripApi.post(`/trips/${tripId}/expenses`, body)
-}
-
-type AddExpenseFromEventRequest = {
-  tripId: string
-  eventId: string
-  title: string
-  description: string
-  category: string
-  totalAmount: number
-  currency: string
-}
-
-type AddExpenseFromEventResponse = {
-  expenseId: string
-}
-
-export type AddExpenseFromEventService = (body: AddExpenseFromEventRequest) => Promise<AddExpenseFromEventResponse>
-
-export const addExpenseFromEventService: AddExpenseFromEventService = async ({ tripId, eventId, ...body }) => {
-  const { data } = await eztripApi.post(`/trips/${tripId}/expenses`, {
-    ...body,
-    eventId,
-  })
-
-  return data
 }
 
 type DeleteExpenseRequest = {
@@ -82,6 +58,7 @@ type UpdateExpenseRequest = {
   currency: string
   paidByUserId: string
   participantIds: string[]
+  eventId?: string | null
 }
 
 export type UpdateExpenseService = (body: UpdateExpenseRequest) => Promise<void>

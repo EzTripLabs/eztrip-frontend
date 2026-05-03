@@ -137,7 +137,7 @@ export const useEventsPageModel = ({
     let endDate = values.date
 
     if (values.endTime && isEndTimeNextDay(values.startTime, values.endTime)) {
-      endDate = addDays(values.date, 1).toISOString()
+      endDate = format(addDays(parse(values.date.split('T')[0], 'yyyy-MM-dd', new Date()), 1), 'yyyy-MM-dd')
     }
 
     return {
@@ -269,9 +269,9 @@ export const useEventsPageModel = ({
     setEditingEvent(event)
 
     form.reset({
-      date: event.startAt,
-      startTime: format(event.startAt, 'HH:mm'),
-      endTime: event.endAt ? format(event.endAt, 'HH:mm') : undefined,
+      date: event.startAt.split('T')[0],
+      startTime: getUTCTimeString(event.startAt),
+      endTime: event.endAt ? getUTCTimeString(event.endAt) : undefined,
       name: event.name,
       address: event.address ?? '',
       description: event.description ?? '',
@@ -323,4 +323,9 @@ export const useEventsPageModel = ({
     isJoiningEvent,
     isLeavingEvent,
   }
+}
+
+const getUTCTimeString = (isoString: string): string => {
+  const d = new Date(isoString)
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
 }

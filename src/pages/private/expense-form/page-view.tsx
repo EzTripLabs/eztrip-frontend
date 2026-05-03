@@ -250,38 +250,36 @@ export const ExpenseFormPageView = ({
               </Field>
             </div>
 
-            {!isEditMode && (
-              <Field>
+            <Field>
+              <div className="flex items-center justify-between gap-3">
+                <FieldLabel>{t('Related event')}</FieldLabel>
+
+                {hasLinkedEvent && (
+                  <Button type="button" variant="ghost" size="sm" onClick={handleClearLinkedEvent}>
+                    {t('Remove')}
+                  </Button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="w-full rounded-md border border-border bg-card px-3 py-3 text-left"
+                onClick={() => setIsEventPickerOpen(true)}
+              >
                 <div className="flex items-center justify-between gap-3">
-                  <FieldLabel>{t('Related event')}</FieldLabel>
-
-                  {hasLinkedEvent && (
-                    <Button type="button" variant="ghost" size="sm" onClick={handleClearLinkedEvent}>
-                      {t('Remove')}
-                    </Button>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  className="w-full rounded-md border border-border bg-card px-3 py-3 text-left"
-                  onClick={() => setIsEventPickerOpen(true)}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{linkedEvent?.name ?? t('Link event')}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {linkedEvent
-                          ? t('Participants from event')
-                          : t('Choose an event to use its participants in this expense.')}
-                      </p>
-                    </div>
-
-                    <span className="text-xs text-muted-foreground">{t(linkedEvent ? 'Change' : 'Add')}</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{linkedEvent?.name ?? t('Link event')}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {linkedEvent
+                        ? t('Participants from event')
+                        : t('Choose an event to use its participants in this expense.')}
+                    </p>
                   </div>
-                </button>
-              </Field>
-            )}
+
+                  <span className="text-xs text-muted-foreground">{t(linkedEvent ? 'Change' : 'Add')}</span>
+                </div>
+              </button>
+            </Field>
 
             <Field>
               <FieldLabel>{t('Participants')}</FieldLabel>

@@ -7,7 +7,6 @@ import {
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
-  LinkIcon,
   PencilIcon,
   ShoppingBagIcon,
   TicketIcon,
@@ -483,12 +482,7 @@ const ExpenseDetailDialog = ({
           {relatedEventName && (
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm text-muted-foreground shrink-0">{t('Related event')}</span>
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="rounded-full bg-secondary p-1.5 shrink-0">
-                  <LinkIcon className="size-3.5 text-primary" />
-                </div>
-                <span className="text-sm truncate">{relatedEventName}</span>
-              </div>
+              <span className="text-sm truncate">{relatedEventName}</span>
             </div>
           )}
         </div>

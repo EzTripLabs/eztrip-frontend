@@ -1,3 +1,4 @@
+import { parse } from 'date-fns'
 import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -86,8 +87,14 @@ export const EventFormDrawer = ({
                 render={({ field: { value, onChange } }) => (
                   <DatePicker
                     placeholder={t('Date')}
-                    value={value ? new Date(value) : undefined}
-                    onChange={value => onChange(value?.toISOString())}
+                    value={value ? parse(value.split('T')[0], 'yyyy-MM-dd', new Date()) : undefined}
+                    onChange={date =>
+                      onChange(
+                        date
+                          ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+                          : undefined,
+                      )
+                    }
                   />
                 )}
               />
