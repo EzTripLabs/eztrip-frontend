@@ -23,6 +23,8 @@ export const EventFormDrawer = ({
   isSubmitting,
   isEditing,
   participants,
+  tripStartAt,
+  tripEndAt,
 }: {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
@@ -31,6 +33,8 @@ export const EventFormDrawer = ({
   isSubmitting: boolean
   isEditing: boolean
   participants: ParticipantSummary[]
+  tripStartAt?: Date | string
+  tripEndAt?: Date | string
 }) => {
   const { t } = useTranslation()
   const {
@@ -45,6 +49,8 @@ export const EventFormDrawer = ({
   const dateId = useId()
   const startTimeId = useId()
   const endTimeId = useId()
+  const minDate = toCalendarDate(tripStartAt)
+  const maxDate = toCalendarDate(tripEndAt)
 
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange}>
@@ -88,6 +94,8 @@ export const EventFormDrawer = ({
                   <DatePicker
                     placeholder={t('Date')}
                     value={value ? parse(value.split('T')[0], 'yyyy-MM-dd', new Date()) : undefined}
+                    minDate={minDate}
+                    maxDate={maxDate}
                     onChange={date =>
                       onChange(
                         date
@@ -188,6 +196,18 @@ export const EventFormDrawer = ({
       </DrawerContent>
     </Drawer>
   )
+}
+
+const toCalendarDate = (date: Date | string | undefined) => {
+  if (!date) {
+    return undefined
+  }
+
+  if (date instanceof Date) {
+    return date
+  }
+
+  return parse(date.split('T')[0], 'yyyy-MM-dd', new Date())
 }
 
 const costOptions: { value: AvgCost; label: string; activeClassName: string }[] = [

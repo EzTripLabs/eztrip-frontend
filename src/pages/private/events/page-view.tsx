@@ -107,6 +107,8 @@ export const EventsPageView = ({
         isSubmitting={isSubmittingForm}
         isEditing={!!editingEvent}
         participants={participants}
+        tripStartAt={tripSummary?.startAt}
+        tripEndAt={tripSummary?.endAt}
       />
 
       <EventParticipantsManagerDrawer
