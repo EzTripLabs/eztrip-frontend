@@ -478,9 +478,11 @@ const ExpenseDetailDialog = ({
           </div>
 
           {relatedEventName && (
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
               <span className="text-sm text-muted-foreground shrink-0">{t('Related event')}</span>
-              <span className="text-sm truncate">{relatedEventName}</span>
+              <div className="flex-1 min-w-0 overflow-hidden text-right">
+                <p className="text-sm break-all line-clamp-1">{relatedEventName}</p>
+              </div>
             </div>
           )}
         </div>
