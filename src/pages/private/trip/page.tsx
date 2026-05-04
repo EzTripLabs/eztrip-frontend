@@ -1,4 +1,7 @@
 import { logoutService } from '@/services/auth'
+import { generateEventsService, getEventsService } from '@/services/event'
+import { getExpensesService } from '@/services/expenses'
+import { getPackingListService } from '@/services/packing-lists'
 import { getTripByIdService } from '@/services/trips'
 import { changeLanguageService } from '@/services/users'
 import { useAuthStore } from '@/stores/auth-store'
@@ -12,6 +15,10 @@ export const TripPage = () => {
   const props = useTripPageModel({
     userSummary: userSummary as UserSummary,
     getTripByIdService,
+    getExpensesService,
+    getEventsService,
+    getPackingListService,
+    generateEventsService,
     changeLanguageService,
     changeLanguageState,
     logoutService,

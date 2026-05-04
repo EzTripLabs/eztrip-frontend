@@ -193,6 +193,30 @@
   '{{time}} left': string
   'In progress · {{time}} to end': string
   'Trip ended': string
+  'Trip pulse': string
+  "What's next": string
+  'Shape your itinerary': string
+  'No events planned yet for this trip.': string
+  'Next event': string
+  'Latest event': string
+  'Latest expense': string
+  'Packing progress': string
+  'Checklist complete': string
+  'Track your trip spending': string
+  'Track the latest spending from this trip.': string
+  'No expenses yet. Register the first one to start tracking the budget.': string
+  'Open events': string
+  'Open expenses': string
+  'Open packing list': string
+  'Everything packed': string
+  'You already have {{count}}/{{total}} items packed.': string
+  'Your packing checklist is complete.': string
+  '{{count}} items left': string
+  'Your next planned moment starts {{date}} at {{time}}.': string
+  'The latest planned event was {{date}} at {{time}}.': string
+  'The latest expense was created on {{date}}.': string
+  'No upcoming events': string
+  'Start your checklist before the trip begins.': string
   'Documents': string
   'Clothing': string
   'Toiletries': string
