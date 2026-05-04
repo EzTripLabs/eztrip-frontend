@@ -12,7 +12,7 @@
 		"format:check": "biome format .",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
-		"check-types": "tsc --noEmit --pretty",
+		"check-types": "tsc -b",
 		"prepare-commit": "pnpm check-types && pnpm lint:fix && pnpm format",
 		"test": "vitest",
 		"prepare": "husky"
