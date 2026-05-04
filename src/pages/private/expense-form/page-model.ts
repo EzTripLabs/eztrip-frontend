@@ -247,7 +247,7 @@ export const useExpenseFormPageModel = ({
     participants,
     selectedParticipantIds,
     toggleParticipant,
-    lockedParticipantId: editingExpense?.paidByUserId ?? null,
+    lockedParticipantId: null,
     navigate,
     canManageExpense: canManageExpense(editingExpense?.paidByUserId),
     canAddExpense: hasPermission('Expenses.Add'),
