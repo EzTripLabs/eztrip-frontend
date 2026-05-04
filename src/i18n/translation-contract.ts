@@ -276,6 +276,7 @@
   'Event removed successfully': string
   'Participants added to event': string
   'Participant removed from event': string
+  'Register expense': string
   // #endregion
   'Delete expense': string
   'Are you sure you want to delete this expense? This action cannot be undone.': string
@@ -308,6 +309,14 @@
   'Link event': string
   'Search events...': string
   'No events found': string
+  'Register expense from event': string
+  'Choose an event to use its participants in this expense.': string
+  'Loading events...': string
+  'No events registered in this trip yet.': string
+  'Continue': string
+  'Participants from event': string
+  'Inherited from event: {{eventName}}': string
+  'Related event': string
   'Transport': string
   'Food': string
   'Accommodation': string

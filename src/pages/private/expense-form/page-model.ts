@@ -90,7 +90,7 @@ export const useExpenseFormPageModel = ({
 
   const { data: editingExpense = null, isLoading: isExpenseLoading } = useQuery({
     queryKey: [QueryKeys.GetExpenseById, tripId, expenseId],
-    queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId: expenseId! }, signal),
+    queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId: expenseId ?? '' }, signal),
     enabled: !!tripId && !!expenseId && isEditMode,
   })
 

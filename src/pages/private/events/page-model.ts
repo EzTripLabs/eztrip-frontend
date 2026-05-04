@@ -219,7 +219,7 @@ export const useEventsPageModel = ({
   })
 
   const { mutate: joinEvent, isPending: isJoiningEvent } = useMutation({
-    mutationFn: (eventId: string) => addEventParticipantsService(tripId, eventId, { userIds: [currentUserId!] }),
+    mutationFn: (eventId: string) => addEventParticipantsService(tripId, eventId, { userIds: [currentUserId ?? ''] }),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('You joined the event'))
@@ -230,7 +230,7 @@ export const useEventsPageModel = ({
   })
 
   const { mutate: leaveEvent, isPending: isLeavingEvent } = useMutation({
-    mutationFn: (eventId: string) => removeEventParticipantService(tripId, eventId, currentUserId!),
+    mutationFn: (eventId: string) => removeEventParticipantService(tripId, eventId, currentUserId ?? ''),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('You left the event'))
