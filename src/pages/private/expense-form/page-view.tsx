@@ -268,7 +268,7 @@ export const ExpenseFormPageView = ({
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">{linkedEvent?.name ?? t('Link event')}</p>
+                    <p className="text-sm font-medium truncate">{linkedEvent?.name ?? t('Link event')}</p>
                     <p className="text-xs text-muted-foreground">
                       {linkedEvent
                         ? t('Participants from event')
@@ -285,7 +285,7 @@ export const ExpenseFormPageView = ({
               <FieldLabel>{t('Participants')}</FieldLabel>
 
               {linkedEvent && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground truncate">
                   {t('Inherited from event: {{eventName}}', { eventName: linkedEvent.name })}
                 </p>
               )}
@@ -358,9 +358,9 @@ export const ExpenseFormPageView = ({
                       className="w-full rounded-md border border-border bg-card px-3 py-3 text-left hover:bg-accent/50"
                       onClick={() => handleLinkEvent(event)}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <CalendarHeartIcon className="size-4 shrink-0 text-primary" />
-                        <p className="text-sm font-medium">{event.name}</p>
+                        <p className="text-sm font-medium truncate">{event.name}</p>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {formatDate(new Date(event.startAt), 'dd/MM/yyyy - HH:mm')}
