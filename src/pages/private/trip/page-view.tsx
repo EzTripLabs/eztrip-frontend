@@ -47,6 +47,7 @@ export const TripPageView = ({
 
   const canAddEvent = hasPermission('Events.Add')
   const canAddExpense = hasPermission('Expenses.Add')
+  const canAccessSettings = isAdmin || hasPermission('Trip.Edit')
   const periodDisplayText = `${formatDate(tripSummary.startAt)} - ${formatDate(tripSummary.endAt)}`
   const hiddenFeedCardKey = getHiddenFeedCardKey(dynamicFeedHeroVariant)
 
@@ -69,7 +70,7 @@ export const TripPageView = ({
           remainingTimeLabel={remainingTimeLabel}
         />
 
-        <NavShortcuts isAdmin={isAdmin} />
+        <NavShortcuts canAccessSettings={canAccessSettings} />
 
         <section className="w-full px-4 pt-2 pb-4">
           <TripFeedHeroCard

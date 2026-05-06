@@ -34,6 +34,18 @@ export const createTripService: CreateTripService = async body => {
   return data
 }
 
+type UpdateTripRequest = {
+  tripId: string
+  name: string
+  destination: string
+  startAt: Date
+  endAt: Date
+}
+
+export type UpdateTripService = (body: UpdateTripRequest) => Promise<void>
+
+export const updateTripService: UpdateTripService = ({ tripId, ...body }) => eztripApi.put(`/trips/${tripId}`, body)
+
 export type GetTripPermissionsResponse = {
   permissions: Permission[]
 }

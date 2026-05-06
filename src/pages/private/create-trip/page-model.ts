@@ -11,6 +11,10 @@ import { QueryKeys } from '@/types/query-keys'
 export const groupedPermissions: { groupLabel: string; permissions: { label: string; permission: PermissionKey }[] }[] =
   [
     {
+      groupLabel: 'Trip',
+      permissions: [{ label: 'Edit trip details', permission: 'Trip.Edit' }],
+    },
+    {
       groupLabel: 'Invitations',
       permissions: [
         { label: 'Invite other participants', permission: 'Invitations.InviteOtherParticipants' },

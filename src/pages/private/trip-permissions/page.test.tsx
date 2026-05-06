@@ -156,6 +156,7 @@ describe('<TripPermissionsPage />', () => {
       'aria-checked',
       'true',
     )
+    expect(screen.getByTestId('Trip.Edit-permission-switch')).toHaveAttribute('aria-checked', 'false')
     expect(screen.getByTestId('Events.Add-permission-switch')).toHaveAttribute('aria-checked', 'false')
   })
 
@@ -186,6 +187,7 @@ describe('<TripPermissionsPage />', () => {
       expectLatestCallToMatch(
         expect.objectContaining({
           tripId: 'trip-1',
+          permissions: expect.arrayContaining([{ module: 'Trip.Edit', value: 'false' }]),
           applyToAllParticipants: false,
           participantIds: ['participant-1'],
         }),

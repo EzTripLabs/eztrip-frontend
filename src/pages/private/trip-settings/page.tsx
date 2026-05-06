@@ -4,14 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { PermissionGuard } from '@/components/permission-guard'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { usePermissions } from '@/hooks/helpers/use-permissions'
 
 export const TripSettingsPage = () => {
   const { t } = useTranslation()
   const { tripId } = useParams({ from: '/private/trips/$tripId/settings' })
+  const { isAdmin } = usePermissions({ tripId })
 
   return (
     <PermissionGuard
       tripId={tripId}
+      requiredPermission="Trip.Edit"
       redirectOptions={{
         to: '/trips/$tripId',
         params: { tripId },
@@ -36,23 +39,25 @@ export const TripSettingsPage = () => {
             </Item>
           </Link>
 
-          <Link to="/trips/$tripId/settings/permissions" params={{ tripId }}>
-            <Item variant="button" data-testid="trip-settings-permissions-link">
-              <ItemMedia>
-                <ShieldCheckIcon className="size-5" />
-              </ItemMedia>
+          {isAdmin && (
+            <Link to="/trips/$tripId/settings/permissions" params={{ tripId }}>
+              <Item variant="button" data-testid="trip-settings-permissions-link">
+                <ItemMedia>
+                  <ShieldCheckIcon className="size-5" />
+                </ItemMedia>
 
-              <ItemContent>
-                <ItemTitle>{t('Trip permissions')}</ItemTitle>
+                <ItemContent>
+                  <ItemTitle>{t('Trip permissions')}</ItemTitle>
 
-                <ItemDescription>
-                  {t('Define the default permissions for current and future participants')}
-                </ItemDescription>
-              </ItemContent>
+                  <ItemDescription>
+                    {t('Define the default permissions for current and future participants')}
+                  </ItemDescription>
+                </ItemContent>
 
-              <ChevronRightIcon className="size-5 text-muted-foreground" />
-            </Item>
-          </Link>
+                <ChevronRightIcon className="size-5 text-muted-foreground" />
+              </Item>
+            </Link>
+          )}
         </main>
       </div>
     </PermissionGuard>

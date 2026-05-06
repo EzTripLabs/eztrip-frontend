@@ -69,6 +69,7 @@
   'Permissions can be changed individually later': string
   'Finish': string
   'Next': string
+  'Edit trip details': string
   'Invitations': string
   'Events': string
   'Expenses': string
@@ -335,6 +336,7 @@
   'Trip settings': string
   'Trip details': string
   'Edit the name, destination and dates': string
+  'Trip details updated successfully': string
   'Participant permissions': string
   'Participant permissions updated successfully': string
   'Trip permissions': string
