@@ -32,8 +32,8 @@ export const groupedPermissions: { groupLabel: string; permissions: { label: str
   ]
 
 const createTripFormSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters' }).max(255),
-  destination: z.string().min(2, { message: 'Destination must be at least 2 characters' }).max(255),
+  name: z.string().min(2, { message: 'Name must be at least 2 characters' }).max(255).trim(),
+  destination: z.string().min(2, { message: 'Destination must be at least 2 characters' }).max(255).trim(),
   period: z
     .object({
       startDate: z.date({ error: 'Start date is required' }),

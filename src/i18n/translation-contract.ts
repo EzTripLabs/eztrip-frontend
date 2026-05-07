@@ -337,6 +337,14 @@
   'Trip details': string
   'Edit the name, destination and dates': string
   'Trip details updated successfully': string
+  'Remove trip': string
+  'Permanently delete this trip and all its data': string
+  'To confirm, type the exact trip name. This action cannot be undone.': string
+  'Type trip name to confirm': string
+  'Trip deleted successfully': string
+  'Trip name copied': string
+  'Could not copy trip name': string
+  'Trip {{tripName}} was deleted.': string
   'Participant permissions': string
   'Participant permissions updated successfully': string
   'Trip permissions': string

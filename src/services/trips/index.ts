@@ -46,6 +46,10 @@ export type UpdateTripService = (body: UpdateTripRequest) => Promise<void>
 
 export const updateTripService: UpdateTripService = ({ tripId, ...body }) => eztripApi.put(`/trips/${tripId}`, body)
 
+export type DeleteTripService = (tripId: string) => Promise<void>
+
+export const deleteTripService: DeleteTripService = tripId => eztripApi.delete(`/trips/${tripId}`)
+
 export type GetTripPermissionsResponse = {
   permissions: Permission[]
 }
