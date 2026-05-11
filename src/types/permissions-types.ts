@@ -1,6 +1,7 @@
 export type PermissionKey = keyof typeof DEFAULT_PERMISSIONS
 
 export const DEFAULT_PERMISSIONS = {
+  'Trip.Edit': false,
   'Invitations.InviteOtherParticipants': false,
   'Invitations.AcceptInvitations': false,
   'Events.Add': true,

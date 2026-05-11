@@ -3,10 +3,10 @@ import { BackpackIcon, BanknoteArrowDownIcon, CalendarHeartIcon, SettingsIcon, U
 import { useTranslation } from 'react-i18next'
 
 type NavShortcutsProps = {
-  isAdmin: boolean
+  canAccessSettings: boolean
 }
 
-export const NavShortcuts = ({ isAdmin }: NavShortcutsProps) => {
+export const NavShortcuts = ({ canAccessSettings }: NavShortcutsProps) => {
   const { t } = useTranslation()
 
   const navigate = useNavigate()
@@ -66,7 +66,7 @@ export const NavShortcuts = ({ isAdmin }: NavShortcutsProps) => {
           from: '/trips/$tripId',
           params: params => ({ tripId: params.tripId }),
         }),
-      hide: !isAdmin,
+      hide: !canAccessSettings,
     },
   ]
 
