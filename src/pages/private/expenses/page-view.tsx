@@ -200,17 +200,11 @@ export const ExpensesPageView = ({
 }
 
 const getRelatedEventName = (expense: ExpenseSummary, events: EventSummary[]) => {
-  if (expense.event?.name) {
-    return expense.event.name
-  }
-
-  const expenseEventId = expense.eventId ?? expense.event?.id
-
-  if (!expenseEventId) {
+  if (!expense.eventId) {
     return null
   }
 
-  return events.find(event => event.id === expenseEventId)?.name ?? null
+  return events.find(event => event.id === expense.eventId)?.name ?? null
 }
 
 const hasRelatedEvent = (expense: ExpenseSummary, events: EventSummary[]) =>

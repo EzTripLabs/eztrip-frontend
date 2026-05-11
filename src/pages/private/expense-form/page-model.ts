@@ -118,7 +118,7 @@ export const useExpenseFormPageModel = ({
                 totalAmount: expense.totalAmount.toFixed(2),
                 currency: expense.currency,
                 participantIds: expense.assignments.map(a => a.userId),
-                eventId: expense.eventId ?? expense.event?.id ?? null,
+                eventId: expense.eventId ?? null,
               }
             } catch {
               return emptyFormValues
