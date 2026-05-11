@@ -3,10 +3,10 @@ import { BackpackIcon, BanknoteArrowDownIcon, CalendarClockIcon, CheckCheckIcon 
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { UserSettingsSheet } from '@/components/user-settings-sheet'
+import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type { EventSummary } from '@/types/event-types'
-import { formatCurrency } from '@/utils/format-currency'
 import { NavShortcuts } from './_components/nav-shortcuts'
 import { TripFeedCard } from './_components/trip-feed-card'
 import { TripFeedHeroCard } from './_components/trip-feed-hero-card'
@@ -34,6 +34,7 @@ export const TripPageView = ({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
   const { isAdmin, hasPermission } = usePermissions({ tripId: tripSummary?.id ?? '' })
 
   if (isTripLoading) {

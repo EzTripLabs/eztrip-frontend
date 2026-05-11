@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
@@ -8,7 +9,7 @@ type ParticipantToggleProps = {
   isSelected?: boolean
   isDisabled?: boolean
   onToggle: () => void
-  amountPreview?: string | null
+  rightContent?: ReactNode
 }
 
 export const ParticipantToggle = ({
@@ -16,7 +17,7 @@ export const ParticipantToggle = ({
   isSelected = false,
   isDisabled = false,
   onToggle,
-  amountPreview,
+  rightContent,
 }: ParticipantToggleProps) => {
   return (
     <label
@@ -42,7 +43,7 @@ export const ParticipantToggle = ({
 
       <span className="text-sm truncate">{participant.name}</span>
 
-      {amountPreview && <span className="text-sm font-medium text-foreground">{amountPreview}</span>}
+      {rightContent}
     </label>
   )
 }

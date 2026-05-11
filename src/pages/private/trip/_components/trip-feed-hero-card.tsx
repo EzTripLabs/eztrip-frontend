@@ -2,10 +2,10 @@ import { BackpackIcon, BanknoteArrowDownIcon, CalendarClockIcon, CheckCheckIcon 
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { EventSummary } from '@/types/event-types'
 import type { ExpenseSummary } from '@/types/expense-types'
-import { formatCurrency } from '@/utils/format-currency'
 import type { useTripPageModel } from '../page-model'
 
 type TripFeedHeroCardProps = {
@@ -45,6 +45,7 @@ export const TripFeedHeroCard = ({
 }: TripFeedHeroCardProps) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
 
   const heroContent = (() => {
     switch (variant) {

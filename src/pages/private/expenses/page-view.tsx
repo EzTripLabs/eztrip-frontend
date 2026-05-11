@@ -25,11 +25,11 @@ import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { EventSummary } from '@/types/event-types'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { formatCurrency } from '@/utils/format-currency'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useExpensesPageModel } from './page-model'
 
@@ -253,6 +253,7 @@ const ExpensesDonutChart = ({
   currency: string
 }) => {
   const { t } = useTranslation()
+  const formatCurrency = useFormatCurrency()
 
   const { chartData, chartConfig } = useMemo(() => {
     const entries = Object.entries(categoryTotals)
@@ -348,6 +349,7 @@ const ExpenseItem = ({
 }) => {
   const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
   const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
 
   return (
     <button
@@ -402,6 +404,7 @@ const ExpenseDetailDialog = ({
 }) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
 
   if (!expense) {
     return null

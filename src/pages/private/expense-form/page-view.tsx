@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
@@ -105,6 +106,7 @@ export const ExpenseFormPageView = ({
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
 
   const titleId = useId()
   const descriptionId = useId()
@@ -115,14 +117,11 @@ export const ExpenseFormPageView = ({
   const totalAmountWatched = useWatch({ control, name: 'totalAmount' })
   const placeholders = categoryPlaceholders[selectedCategory] ?? defaultPlaceholder
 
-  const numericAmount = Number(totalAmountWatched) || 0
-  const perParticipantAmount = selectedParticipantIds.length > 0 ? numericAmount / selectedParticipantIds.length : 0
-  const amountPreviewFormatter = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency: selectedCurrency || 'BRL',
-    minimumFractionDigits: 2,
-  })
-  const formatAmountPreview = (amount: number) => (amount > 0 ? amountPreviewFormatter.format(amount) : null)
+  const totalCents = Math.round((Number(totalAmountWatched) || 0) * 100)
+  const perParticipantAmount =
+    selectedParticipantIds.length > 0 ? Math.floor(totalCents / selectedParticipantIds.length) / 100 : 0
+  const formatAmountPreview = (amount: number) =>
+    amount > 0 ? formatCurrency(amount, selectedCurrency || 'BRL') : null
 
   if (!tripSummary && !isTripLoading) {
     navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/expenses/add' })
@@ -293,6 +292,7 @@ export const ExpenseFormPageView = ({
               <div className="flex flex-col gap-2">
                 {participants.map(participant => {
                   const isSelected = selectedParticipantIds.includes(participant.userId)
+                  const previewLabel = isSelected ? formatAmountPreview(perParticipantAmount) : null
                   return (
                     <ParticipantToggle
                       key={participant.userId}
@@ -300,7 +300,11 @@ export const ExpenseFormPageView = ({
                       isSelected={isSelected}
                       isDisabled={participant.userId === lockedParticipantId}
                       onToggle={() => toggleParticipant(participant.userId)}
-                      amountPreview={isSelected ? formatAmountPreview(perParticipantAmount) : null}
+                      rightContent={
+                        previewLabel ? (
+                          <span className="text-sm font-medium text-foreground">{previewLabel}</span>
+                        ) : null
+                      }
                     />
                   )
                 })}
