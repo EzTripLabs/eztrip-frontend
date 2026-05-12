@@ -44,7 +44,7 @@ type EventCardProps = {
   onEdit: () => void
   onDelete: () => void
   onManageParticipants: () => void
-  currentUserId: string | undefined
+  isCurrentUserParticipant: boolean
   onJoin: () => void
   onLeave: () => void
   isJoiningEvent: boolean
@@ -59,7 +59,7 @@ export const EventCard = ({
   onEdit,
   onDelete,
   onManageParticipants,
-  currentUserId,
+  isCurrentUserParticipant,
   onJoin,
   onLeave,
   isJoiningEvent,
@@ -71,7 +71,6 @@ export const EventCard = ({
   const cost = costConfig?.[event?.metadata?.avgCost]
 
   const itemParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
-  const isCurrentUserParticipant = !!currentUserId && event.participantsIds.includes(currentUserId)
   const isSelfActionPending = isJoiningEvent || isLeavingEvent
 
   return (
@@ -101,47 +100,41 @@ export const EventCard = ({
                   </PopoverTrigger>
 
                   <PopoverContent side="bottom" align="end" className="z-100 bg-secondary rounded-md w-auto min-w-36">
-                    {canManage && (
-                      <PopoverClose asChild>
-                        <Item onClick={onEdit}>
-                          <ItemMedia>
-                            <PencilIcon className="size-5" />
-                          </ItemMedia>
+                    <PopoverClose asChild>
+                      <Item onClick={onEdit}>
+                        <ItemMedia>
+                          <PencilIcon className="size-5" />
+                        </ItemMedia>
 
-                          <ItemContent>
-                            <ItemTitle>{t('Edit')}</ItemTitle>
-                          </ItemContent>
-                        </Item>
-                      </PopoverClose>
-                    )}
+                        <ItemContent>
+                          <ItemTitle>{t('Edit')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </PopoverClose>
 
-                    {canManage && (
-                      <PopoverClose asChild>
-                        <Item onClick={onManageParticipants}>
-                          <ItemMedia>
-                            <UsersIcon className="size-5" />
-                          </ItemMedia>
+                    <PopoverClose asChild>
+                      <Item onClick={onManageParticipants}>
+                        <ItemMedia>
+                          <UsersIcon className="size-5" />
+                        </ItemMedia>
 
-                          <ItemContent>
-                            <ItemTitle>{t('Participants')}</ItemTitle>
-                          </ItemContent>
-                        </Item>
-                      </PopoverClose>
-                    )}
+                        <ItemContent>
+                          <ItemTitle>{t('Participants')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </PopoverClose>
 
-                    {canManage && (
-                      <PopoverClose asChild>
-                        <Item onClick={onDelete}>
-                          <ItemMedia>
-                            <Trash2Icon className="size-5 text-destructive" />
-                          </ItemMedia>
+                    <PopoverClose asChild>
+                      <Item onClick={onDelete}>
+                        <ItemMedia>
+                          <Trash2Icon className="size-5 text-destructive" />
+                        </ItemMedia>
 
-                          <ItemContent>
-                            <ItemTitle className="text-destructive">{t('Delete')}</ItemTitle>
-                          </ItemContent>
-                        </Item>
-                      </PopoverClose>
-                    )}
+                        <ItemContent>
+                          <ItemTitle className="text-destructive">{t('Delete')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </PopoverClose>
                   </PopoverContent>
                 </Popover>
               )}
@@ -177,43 +170,41 @@ export const EventCard = ({
             </div>
           )}
 
-          {currentUserId && (
-            <div className="pt-1 border-t border-border">
-              {isCurrentUserParticipant ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
-                  disabled={isSelfActionPending}
-                  onClick={onLeave}
-                >
-                  {isLeavingEvent ? (
-                    <LoaderCircleIcon className="size-4 animate-spin" />
-                  ) : (
-                    <LogOutIcon className="size-4" />
-                  )}
-                  {t('Leave event')}
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="w-full"
-                  disabled={isSelfActionPending}
-                  onClick={onJoin}
-                >
-                  {isJoiningEvent ? (
-                    <LoaderCircleIcon className="size-4 animate-spin" />
-                  ) : (
-                    <UserPlusIcon className="size-4" />
-                  )}
-                  {t('Join event')}
-                </Button>
-              )}
-            </div>
-          )}
+          <div className="pt-1 border-t border-border">
+            {isCurrentUserParticipant ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                disabled={isSelfActionPending}
+                onClick={onLeave}
+              >
+                {isLeavingEvent ? (
+                  <LoaderCircleIcon className="size-4 animate-spin" />
+                ) : (
+                  <LogOutIcon className="size-4" />
+                )}
+                {t('Leave event')}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={isSelfActionPending}
+                onClick={onJoin}
+              >
+                {isJoiningEvent ? (
+                  <LoaderCircleIcon className="size-4 animate-spin" />
+                ) : (
+                  <UserPlusIcon className="size-4" />
+                )}
+                {t('Join event')}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>

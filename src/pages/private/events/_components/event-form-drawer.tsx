@@ -1,4 +1,4 @@
-import { parse } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -93,16 +93,10 @@ export const EventFormDrawer = ({
                 render={({ field: { value, onChange } }) => (
                   <DatePicker
                     placeholder={t('Date')}
-                    value={value ? parse(value.split('T')[0], 'yyyy-MM-dd', new Date()) : undefined}
+                    value={value ? parseISO(value) : undefined}
                     minDate={minDate}
                     maxDate={maxDate}
-                    onChange={date =>
-                      onChange(
-                        date
-                          ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-                          : undefined,
-                      )
-                    }
+                    onChange={date => onChange(date ? format(date, 'yyyy-MM-dd') : undefined)}
                   />
                 )}
               />
@@ -198,7 +192,7 @@ export const EventFormDrawer = ({
   )
 }
 
-const toCalendarDate = (date: Date | string | undefined) => {
+const toCalendarDate = (date: Date | string | undefined): Date | undefined => {
   if (!date) {
     return undefined
   }
@@ -207,7 +201,7 @@ const toCalendarDate = (date: Date | string | undefined) => {
     return date
   }
 
-  return parse(date.split('T')[0], 'yyyy-MM-dd', new Date())
+  return parseISO(date.split('T')[0])
 }
 
 const costOptions: { value: AvgCost; label: string; activeClassName: string }[] = [

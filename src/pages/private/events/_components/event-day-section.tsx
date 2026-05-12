@@ -46,23 +46,26 @@ export const EventDaySection = ({
       </div>
 
       <div className="flex flex-col gap-3">
-        {day.events.map((event, index) => (
-          <EventCard
-            key={event.id}
-            event={event}
-            index={index}
-            participants={participants}
-            canManage={canManageEvent(event.createdBy)}
-            onEdit={() => onEdit(event)}
-            onDelete={() => onDelete(event.id)}
-            onManageParticipants={() => onManageParticipants(event)}
-            currentUserId={currentUserId}
-            onJoin={() => onJoin(event.id)}
-            onLeave={() => onLeave(event.id)}
-            isJoiningEvent={isJoiningEvent}
-            isLeavingEvent={isLeavingEvent}
-          />
-        ))}
+        {day.events.map((event, index) => {
+          const isCurrentUserParticipant = !!currentUserId && event.participantsIds.includes(currentUserId)
+          return (
+            <EventCard
+              key={event.id}
+              event={event}
+              index={index}
+              participants={participants}
+              canManage={canManageEvent(event.createdBy)}
+              onEdit={() => onEdit(event)}
+              onDelete={() => onDelete(event.id)}
+              onManageParticipants={() => onManageParticipants(event)}
+              isCurrentUserParticipant={isCurrentUserParticipant}
+              onJoin={() => onJoin(event.id)}
+              onLeave={() => onLeave(event.id)}
+              isJoiningEvent={isJoiningEvent}
+              isLeavingEvent={isLeavingEvent}
+            />
+          )
+        })}
       </div>
     </section>
   )

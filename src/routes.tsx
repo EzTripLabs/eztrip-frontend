@@ -10,7 +10,7 @@ import { RouteErrorPage } from '@/pages/error/page'
 import { RouteNotFoundPage } from '@/pages/not-found/page'
 import { CreateTripPage } from '@/pages/private/create-trip/page'
 import { EventsPage } from '@/pages/private/events/page'
-import { ExpenseFormPage } from '@/pages/private/expense-form/page'
+import { AddExpensePage, EditExpensePage } from '@/pages/private/expense-form/page'
 import { ExpensesPage } from '@/pages/private/expenses/page'
 import { PackingPage } from '@/pages/private/packing-list/page'
 import { ParticipantPermissionsPage } from '@/pages/private/participant-permissions/page'
@@ -238,14 +238,14 @@ const expenseFormRouteSearchSchema = z.object({
 const addExpenseRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/expenses/add',
-  component: () => <ExpenseFormPage />,
+  component: () => <AddExpensePage />,
   validateSearch: expenseFormRouteSearchSchema,
 })
 
 const editExpenseRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/expenses/$expenseId/edit',
-  component: () => <ExpenseFormPage />,
+  component: () => <EditExpensePage />,
   validateSearch: expenseFormRouteSearchSchema,
 })
 

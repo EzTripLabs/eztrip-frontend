@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,9 @@ import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 
 type UseExpenseFormPageModelProps = {
+  tripId: string
+  expenseId?: string
+  eventId?: string
   userSummary: UserSummary | undefined
   getTripByIdService: GetTripByIdService
   getExpenseByIdService: GetExpenseByIdService
@@ -35,33 +38,31 @@ const emptyFormValues = {
   eventId: null as string | null,
 }
 
-const buildExpenseFormSchema = (isEditMode: boolean, hasLinkedEvent: boolean) =>
-  z.object({
-    title:
-      !isEditMode && hasLinkedEvent
-        ? z.string().max(200, { message: 'Title must not exceed 200 characters' })
-        : z
-            .string()
-            .min(1, { message: 'Title is required' })
-            .max(200, { message: 'Title must not exceed 200 characters' }),
-    description: z.string().max(200, { message: 'Description must not exceed 200 characters' }),
-    category: z.string().min(1, { message: 'Category is required' }),
-    totalAmount: z
-      .string()
-      .min(1, { message: 'Amount must be greater than 0' })
-      .refine(val => Number(val) > 0, { message: 'Amount must be greater than 0' })
-      .refine(val => Number(val) <= 1000000, { message: 'Amount must be at most 1,000,000' })
-      .transform(val => Number(val)),
-    currency: z.string().min(1),
-    participantIds: z.array(z.string()).min(1, { message: 'Select at least one participant' }),
-    eventId: z.string().nullable().optional(),
-  })
+const expenseFormSchema = z.object({
+  title: z
+    .string()
+    .min(1, { message: 'Title is required' })
+    .max(200, { message: 'Title must not exceed 200 characters' }),
+  description: z.string().max(200, { message: 'Description must not exceed 200 characters' }),
+  category: z.string().min(1, { message: 'Category is required' }),
+  totalAmount: z
+    .string()
+    .min(1, { message: 'Amount must be greater than 0' })
+    .refine(val => Number(val) > 0, { message: 'Amount must be greater than 0' })
+    .refine(val => Number(val) <= 1000000, { message: 'Amount must be at most 1,000,000' })
+    .transform(val => Number(val)),
+  currency: z.string().min(1),
+  participantIds: z.array(z.string()).min(1, { message: 'Select at least one participant' }),
+  eventId: z.string().nullable().optional(),
+})
 
-const expenseFormSchema = buildExpenseFormSchema(false, false)
 type ExpenseFormInput = z.input<typeof expenseFormSchema>
 type ExpenseFormOutput = z.output<typeof expenseFormSchema>
 
 export const useExpenseFormPageModel = ({
+  tripId,
+  expenseId,
+  eventId,
   userSummary,
   getTripByIdService,
   getExpenseByIdService,
@@ -72,9 +73,6 @@ export const useExpenseFormPageModel = ({
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const params = useParams({ strict: false }) as { tripId: string; expenseId?: string }
-  const { eventId } = useSearch({ strict: false }) as { eventId?: string }
-  const { tripId, expenseId } = params
   const { errorHandler } = useErrorHandler()
   const { hasPermission, canManageExpense } = usePermissions({ tripId })
 
@@ -101,7 +99,7 @@ export const useExpenseFormPageModel = ({
   })
 
   const form = useForm<ExpenseFormInput, unknown, ExpenseFormOutput>({
-    resolver: zodResolver(buildExpenseFormSchema(isEditMode, false)),
+    resolver: zodResolver(expenseFormSchema),
     mode: 'onTouched',
     defaultValues:
       isEditMode && expenseId
@@ -217,6 +215,9 @@ export const useExpenseFormPageModel = ({
       form.setValue('eventId', event.id)
       if (!isEditMode) {
         form.setValue('participantIds', event.participantsIds, { shouldValidate: true })
+        if (!form.getValues('title')) {
+          form.setValue('title', event.name, { shouldValidate: true })
+        }
       }
       setIsEventPickerOpen(false)
       setEventSearch('')
