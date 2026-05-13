@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { LanguagesIcon, LogOutIcon, User2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -47,15 +48,17 @@ export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserS
         <Separator />
 
         <section className="flex-1 flex flex-col gap-2">
-          <Item variant="button" size="sm">
-            <ItemMedia>
-              <User2Icon className="size-5" />
-            </ItemMedia>
+          <Link to="/profile">
+            <Item variant="button" size="sm">
+              <ItemMedia>
+                <User2Icon className="size-5" />
+              </ItemMedia>
 
-            <ItemContent>
-              <ItemTitle>{t('Profile')}</ItemTitle>
-            </ItemContent>
-          </Item>
+              <ItemContent>
+                <ItemTitle>{t('Profile')}</ItemTitle>
+              </ItemContent>
+            </Item>
+          </Link>
 
           <LanguageSettingsDrawer language={userSummary.language} onSelect={changeLanguage}>
             <Item variant="button" size="sm">

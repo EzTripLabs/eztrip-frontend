@@ -1,3 +1,4 @@
+import type { UserSummary } from '@/types/user-types'
 import { eztripApi } from '../eztrip-api'
 
 type ChangeLanguageRequest = {
@@ -7,4 +8,20 @@ export type ChangeLanguageService = (body: ChangeLanguageRequest) => Promise<voi
 
 export const changeLanguageService: ChangeLanguageService = async body => {
   await eztripApi.post('/users/change-language', body)
+}
+
+type UpdateUserProfileRequest = {
+  name: string
+  avatar: {
+    imageTempPath?: string | null
+    color: string
+  }
+}
+
+export type UpdateUserProfileService = (body: UpdateUserProfileRequest) => Promise<UserSummary>
+
+export const updateUserProfileService: UpdateUserProfileService = async body => {
+  const { data } = await eztripApi.put('/users/profile', body)
+
+  return data
 }
