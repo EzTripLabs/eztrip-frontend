@@ -62,12 +62,4 @@ describe('<ProfilePage />', () => {
     expect(infoLink).toBeInTheDocument()
     expect(screen.getByTestId('profile-edit-link')).toHaveAttribute('href', '/profile/edit')
   })
-
-  it('renders remove account item', async () => {
-    await setup()
-
-    expect(screen.getByTestId('profile-settings-remove-link')).toBeInTheDocument()
-    expect(screen.getByText('Remove account')).toBeInTheDocument()
-    expect(screen.getByText('Permanently delete your account and all your data')).toBeInTheDocument()
-  })
 })

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRightIcon, Trash2Icon, User2Icon } from 'lucide-react'
+import { ChevronRightIcon, User2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -44,19 +44,6 @@ export const ProfilePageView = ({ userSummary }: ReturnType<typeof useProfilePag
               <ChevronRightIcon className="size-5 text-muted-foreground" />
             </Item>
           </Link>
-
-          <Item variant="button" data-testid="profile-settings-remove-link">
-            <ItemMedia>
-              <Trash2Icon className="size-5 text-destructive" />
-            </ItemMedia>
-
-            <ItemContent>
-              <ItemTitle className="text-destructive">{t('Remove account')}</ItemTitle>
-              <ItemDescription>{t('Permanently delete your account and all your data')}</ItemDescription>
-            </ItemContent>
-
-            <ChevronRightIcon className="size-5 text-muted-foreground" />
-          </Item>
         </section>
       </main>
     </div>
