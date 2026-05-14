@@ -17,11 +17,13 @@ import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
 } from './notifications/notification-created-handler'
+import { type AdminTransferredMessage, adminTransferredHandler } from './participants/admin-transferred-handler'
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
 import { type PermissionsUpdatedMessage, permissionsUpdatedHandler } from './permissions/permissions-updated-handler'
 import { type TripDeletedMessage, tripDeletedHandler } from './trips/trip-deleted-handler'
 import { type TripUpdatedMessage, tripUpdatedHandler } from './trips/trip-updated-handler'
+import { type ForceLogoutMessage, forceLogoutHandler } from './user/force-logout-handler'
 
 enum RealTimeMessageType {
   TripDeleted = 'TripDeleted',
@@ -33,6 +35,8 @@ enum RealTimeMessageType {
   AccessRequested = 'AccessRequested',
   AccessRequestAccepted = 'AccessRequestAccepted',
   AccessRequestRejected = 'AccessRequestRejected',
+  AdminTransferred = 'AdminTransferred',
+  ForceLogout = 'ForceLogout',
 }
 
 export type RealTimeHandlerResources = {
@@ -57,6 +61,8 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.AccessRequested]: AccessRequestedMessage
   [RealTimeMessageType.AccessRequestAccepted]: AccessRequestAcceptedMessage
   [RealTimeMessageType.AccessRequestRejected]: AccessRequestRejectedMessage
+  [RealTimeMessageType.AdminTransferred]: AdminTransferredMessage
+  [RealTimeMessageType.ForceLogout]: ForceLogoutMessage
 }
 
 type RealTimeHandlers = {
@@ -75,6 +81,8 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.AccessRequested]: accessRequestedHandler,
   [RealTimeMessageType.AccessRequestAccepted]: accessRequestAcceptedHandler,
   [RealTimeMessageType.AccessRequestRejected]: accessRequestRejectedHandler,
+  [RealTimeMessageType.AdminTransferred]: adminTransferredHandler,
+  [RealTimeMessageType.ForceLogout]: forceLogoutHandler,
 }
 
 const resourcesRef = {

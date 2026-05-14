@@ -25,3 +25,9 @@ export const updateUserProfileService: UpdateUserProfileService = async body => 
 
   return data
 }
+
+export type DeleteAccountService = () => Promise<void>
+
+export const deleteAccountService: DeleteAccountService = async () => {
+  await eztripApi.delete('/users/account')
+}

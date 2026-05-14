@@ -394,5 +394,17 @@ export const translationPtBr: TranslationContract = {
   'Remove account': 'Remover conta',
   'Settings': 'Configurações',
   'Your name': 'Seu nome',
+  'Your account has been permanently deleted.': 'Sua conta foi permanentemente removida.',
+  'Confirmation keyword': 'APAGAR',
+  'Delete account': 'Remover conta',
+  'New trip admin': 'Novo administrador da viagem',
+  'Since {{previousAdminName}} left, you are now the admin of this trip.':
+    'Como {{previousAdminName}} saiu, agora você é o administrador desta viagem.',
+  'To confirm, type {{keyword}}. This action cannot be undone.':
+    'Para confirmar, digite {{keyword}}. Esta ação não pode ser desfeita.',
+  'Type {{keyword}} to confirm': 'Digite {{keyword}} para confirmar',
+  'You are now the trip admin': 'Você é o novo administrador da viagem',
   'Zoom': 'Zoom',
+  '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.':
+    '{{previousAdminName}} saiu da viagem. {{newAdminName}} é o novo administrador.',
 }
