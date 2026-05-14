@@ -28,7 +28,7 @@ type AddExpenseRequest = {
   totalAmount: number
   currency: string
   participantIds: string[]
-  eventId?: string
+  eventId?: string | null
 }
 
 export type AddExpenseService = (body: AddExpenseRequest) => Promise<void>

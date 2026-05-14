@@ -1,4 +1,3 @@
-import { getEventsService } from '@/services/event'
 import { deleteExpenseService, getExpensesService } from '@/services/expenses'
 import { getTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
@@ -12,7 +11,6 @@ export const ExpensesPage = () => {
     userSummary,
     getTripByIdService,
     getExpensesService,
-    getEventsService,
     deleteExpenseService,
   })
 

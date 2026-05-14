@@ -246,7 +246,6 @@ const editExpenseRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/expenses/$expenseId/edit',
   component: () => <EditExpensePage />,
-  validateSearch: expenseFormRouteSearchSchema,
 })
 
 const packingListRoute = createRoute({

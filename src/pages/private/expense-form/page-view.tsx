@@ -1,10 +1,8 @@
 import {
   BusIcon,
-  CalendarHeartIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
-  SearchIcon,
   ShoppingBagIcon,
   TicketIcon,
   UtensilsIcon,
@@ -14,18 +12,15 @@ import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
-import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
+import { EventPickerDialog } from './_components/event-picker-dialog'
 import type { useExpenseFormPageModel } from './page-model'
 
 const EXPENSE_CATEGORIES: {
@@ -91,7 +86,6 @@ export const ExpenseFormPageView = ({
   tripEvents,
   selectedParticipantIds,
   toggleParticipant,
-  lockedParticipantId,
   navigate,
   canAddExpense,
   canManageExpense,
@@ -105,7 +99,6 @@ export const ExpenseFormPageView = ({
   handleClearLinkedEvent,
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
-  const { formatDate } = useFormatDate()
   const formatCurrency = useFormatCurrency()
 
   const titleId = useId()
@@ -283,12 +276,6 @@ export const ExpenseFormPageView = ({
             <Field>
               <FieldLabel>{t('Participants')}</FieldLabel>
 
-              {linkedEvent && (
-                <p className="text-xs text-muted-foreground truncate">
-                  {t('Inherited from event: {{eventName}}', { eventName: linkedEvent.name })}
-                </p>
-              )}
-
               <div className="flex flex-col gap-2">
                 {participants.map(participant => {
                   const isSelected = selectedParticipantIds.includes(participant.userId)
@@ -298,7 +285,6 @@ export const ExpenseFormPageView = ({
                       key={participant.userId}
                       participant={participant}
                       isSelected={isSelected}
-                      isDisabled={participant.userId === lockedParticipantId}
                       onToggle={() => toggleParticipant(participant.userId)}
                       rightContent={
                         previewLabel ? (
@@ -323,89 +309,16 @@ export const ExpenseFormPageView = ({
         </section>
       </form>
 
-      <Dialog open={isEventPickerOpen} onOpenChange={setIsEventPickerOpen}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>{t('Link event')}</DialogTitle>
-          </DialogHeader>
-
-          <p className="text-sm text-muted-foreground">
-            {t('Choose an event to use its participants in this expense.')}
-          </p>
-
-          <div className="relative">
-            <Input
-              value={eventSearch}
-              onChange={e => setEventSearch(e.target.value)}
-              placeholder={t('Search events...')}
-              className="pr-14"
-            />
-            <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center">
-              <div className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <SearchIcon className="size-4" />
-              </div>
-            </div>
-          </div>
-
-          <div className="max-h-72 overflow-y-auto">
-            <div className="flex flex-col gap-2">
-              {isExpenseLoading ? null : tripEvents.length > 0 ? (
-                tripEvents.map(event => {
-                  const eventParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
-                  const visibleParticipants = eventParticipants.slice(0, 5)
-                  const remainingCount = eventParticipants.length - visibleParticipants.length
-
-                  return (
-                    <button
-                      key={event.id}
-                      type="button"
-                      className="w-full rounded-md border border-border bg-card px-3 py-3 text-left hover:bg-accent/50"
-                      onClick={() => handleLinkEvent(event)}
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <CalendarHeartIcon className="size-4 shrink-0 text-primary" />
-                        <p className="text-sm font-medium truncate">{event.name}</p>
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {formatDate(new Date(event.startAt), 'dd/MM/yyyy - HH:mm')}
-                      </p>
-                      {eventParticipants.length > 0 && (
-                        <div className="flex -space-x-2 mt-2">
-                          {visibleParticipants.map(p => (
-                            <Avatar key={p.userId} className="size-6 text-xs">
-                              <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
-                              <AvatarFallback style={{ backgroundColor: p.avatar.color }}>
-                                {p.avatar.initials}
-                              </AvatarFallback>
-                            </Avatar>
-                          ))}
-                          {remainingCount > 0 && (
-                            <Avatar className="size-6 text-xs">
-                              <AvatarFallback className="bg-muted text-muted-foreground">
-                                +{remainingCount}
-                              </AvatarFallback>
-                            </Avatar>
-                          )}
-                        </div>
-                      )}
-                    </button>
-                  )
-                })
-              ) : (
-                <p className="py-4 text-sm text-center text-muted-foreground">
-                  {eventSearch ? t('No events found') : t('No events registered in this trip yet.')}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setIsEventPickerOpen(false)}>
-              {t('Cancel')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <EventPickerDialog
+        isOpen={isEventPickerOpen}
+        onClose={() => setIsEventPickerOpen(false)}
+        events={tripEvents}
+        participants={participants}
+        search={eventSearch}
+        onSearchChange={setEventSearch}
+        onSelectEvent={handleLinkEvent}
+        isLoading={isExpenseLoading}
+      />
     </div>
   )
 }

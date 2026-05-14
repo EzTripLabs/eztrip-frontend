@@ -315,8 +315,8 @@
   'No events registered in this trip yet.': string
   'Continue': string
   'Participants from event': string
-  'Inherited from event: {{eventName}}': string
   'Related event': string
+  'eventDateFormat': string
   'Transport': string
   'Food': string
   'Accommodation': string

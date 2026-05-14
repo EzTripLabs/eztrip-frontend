@@ -27,7 +27,6 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
-import type { EventSummary } from '@/types/event-types'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { resolveMediaUrl } from '@/utils/resolve-media-url'
@@ -70,7 +69,6 @@ export const ExpensesPageView = ({
   openEditExpense,
   selectedExpense,
   setSelectedExpenseId,
-  availableEvents,
   participants,
 }: ReturnType<typeof useExpensesPageModel>) => {
   const { t } = useTranslation()
@@ -98,12 +96,10 @@ export const ExpensesPageView = ({
           <p className="text-base text-muted-foreground text-center">{t('No expenses registered yet')}</p>
 
           {canAddExpense && (
-            <div className="w-75 flex flex-col gap-3">
-              <Button type="button" className="w-full" onClick={openAddExpense}>
-                <CirclePlusIcon className="size-4" />
-                {t('Add expense')}
-              </Button>
-            </div>
+            <Button type="button" className="w-75" onClick={openAddExpense}>
+              <CirclePlusIcon className="size-4" />
+              {t('Add expense')}
+            </Button>
           )}
         </main>
       ) : (
@@ -148,7 +144,6 @@ export const ExpensesPageView = ({
                   <ExpenseItem
                     key={expense.id}
                     expense={expense}
-                    hasRelatedEvent={hasRelatedEvent(expense, availableEvents)}
                     onClick={() => setSelectedExpenseId(expense.id)}
                   />
                 ))
@@ -158,12 +153,10 @@ export const ExpensesPageView = ({
 
           {canAddExpense && (
             <section className="w-full p-4">
-              <div className="flex flex-col gap-3">
-                <Button type="button" className="w-full" onClick={openAddExpense}>
-                  <CirclePlusIcon className="size-4" />
-                  {t('Add expense')}
-                </Button>
-              </div>
+              <Button type="button" className="w-full" onClick={openAddExpense}>
+                <CirclePlusIcon className="size-4" />
+                {t('Add expense')}
+              </Button>
             </section>
           )}
         </main>
@@ -172,7 +165,6 @@ export const ExpensesPageView = ({
       <ExpenseDetailDialog
         expense={selectedExpense}
         participants={participants}
-        relatedEventName={selectedExpense ? getRelatedEventName(selectedExpense, availableEvents) : null}
         onClose={() => setSelectedExpenseId(null)}
         onEdit={() => {
           if (selectedExpense) {
@@ -198,17 +190,6 @@ export const ExpensesPageView = ({
     </div>
   )
 }
-
-const getRelatedEventName = (expense: ExpenseSummary, events: EventSummary[]) => {
-  if (!expense.eventId) {
-    return null
-  }
-
-  return events.find(event => event.id === expense.eventId)?.name ?? null
-}
-
-const hasRelatedEvent = (expense: ExpenseSummary, events: EventSummary[]) =>
-  getRelatedEventName(expense, events) !== null
 
 const DeleteExpenseDialog = ({
   open,
@@ -340,11 +321,9 @@ const ExpensesDonutChart = ({
 
 const ExpenseItem = ({
   expense,
-  hasRelatedEvent,
   onClick,
 }: {
   expense: ExpenseSummary
-  hasRelatedEvent: boolean
   onClick: () => void
 }) => {
   const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
@@ -374,7 +353,7 @@ const ExpenseItem = ({
       <div className="flex flex-col items-end shrink-0">
         <span className="text-sm font-semibold">{formatCurrency(expense.totalAmount, expense.currency)}</span>
         <div className="flex items-center gap-1 text-muted-foreground">
-          {hasRelatedEvent && <CalendarHeartIcon className="size-3.5 text-primary" />}
+          {expense.relatedEvent && <CalendarHeartIcon className="size-3.5 text-primary" />}
           <div className="flex items-center gap-0.5">
             <UsersIcon className="size-3" />
             <span className="text-xs">{expense.participantsCount}</span>
@@ -388,7 +367,6 @@ const ExpenseItem = ({
 const ExpenseDetailDialog = ({
   expense,
   participants,
-  relatedEventName,
   onClose,
   onEdit,
   onDelete,
@@ -396,7 +374,6 @@ const ExpenseDetailDialog = ({
 }: {
   expense: ExpenseSummary | null
   participants: ParticipantSummary[]
-  relatedEventName: string | null
   onClose: () => void
   onEdit: () => void
   onDelete: () => void
@@ -461,11 +438,11 @@ const ExpenseDetailDialog = ({
             </div>
           </div>
 
-          {relatedEventName && (
+          {expense.relatedEvent && (
             <div className="flex items-center gap-4">
               <span className="text-sm text-muted-foreground shrink-0">{t('Related event')}</span>
               <div className="flex-1 min-w-0 overflow-hidden text-right">
-                <p className="text-sm break-all line-clamp-1">{relatedEventName}</p>
+                <p className="text-sm break-all line-clamp-1">{expense.relatedEvent.name}</p>
               </div>
             </div>
           )}

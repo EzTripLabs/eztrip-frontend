@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useCallback, useState } from 'react'
+import { format } from 'date-fns'
+import { useCallback, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -70,7 +71,6 @@ export const useExpenseFormPageModel = ({
   addExpenseService,
   updateExpenseService,
 }: UseExpenseFormPageModelProps) => {
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { t } = useTranslation()
   const { errorHandler } = useErrorHandler()
@@ -86,8 +86,8 @@ export const useExpenseFormPageModel = ({
     enabled: !!tripId,
   })
 
-  const { data: editingExpense = null, isLoading: isExpenseLoading } = useQuery({
-    queryKey: [QueryKeys.GetExpenseById, tripId, expenseId],
+  const { data: editingExpense, isLoading: isExpenseLoading } = useQuery({
+    queryKey: [QueryKeys.GetExpenseById, expenseId],
     queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId: expenseId ?? '' }, signal),
     enabled: !!tripId && !!expenseId && isEditMode,
   })
@@ -98,31 +98,24 @@ export const useExpenseFormPageModel = ({
     enabled: !!tripId,
   })
 
+  const editingExpenseFormValues = useMemo<ExpenseFormInput | undefined>(() => {
+    if (!editingExpense) return undefined
+    return {
+      title: editingExpense.title,
+      description: editingExpense.description ?? '',
+      category: normalizeCategory(editingExpense.category),
+      totalAmount: editingExpense.totalAmount.toFixed(2),
+      currency: editingExpense.currency,
+      participantIds: editingExpense.assignments.map(a => a.userId),
+      eventId: editingExpense.relatedEvent?.id ?? null,
+    }
+  }, [editingExpense])
+
   const form = useForm<ExpenseFormInput, unknown, ExpenseFormOutput>({
     resolver: zodResolver(expenseFormSchema),
     mode: 'onTouched',
-    defaultValues:
-      isEditMode && expenseId
-        ? async () => {
-            try {
-              const expense = await queryClient.ensureQueryData({
-                queryKey: [QueryKeys.GetExpenseById, tripId, expenseId],
-                queryFn: ({ signal }) => getExpenseByIdService({ tripId, expenseId }, signal),
-              })
-              return {
-                title: expense.title,
-                description: expense.description ?? '',
-                category: normalizeCategory(expense.category),
-                totalAmount: expense.totalAmount.toFixed(2),
-                currency: expense.currency,
-                participantIds: expense.assignments.map(a => a.userId),
-                eventId: expense.eventId ?? null,
-              }
-            } catch {
-              return emptyFormValues
-            }
-          }
-        : { ...emptyFormValues, eventId: eventId ?? null },
+    defaultValues: { ...emptyFormValues, eventId: eventId ?? null },
+    values: editingExpenseFormValues,
   })
 
   const linkedEventId = form.watch('eventId') ?? null
@@ -134,14 +127,18 @@ export const useExpenseFormPageModel = ({
       to: '/trips/$tripId/expenses',
       params: { tripId },
       from: isEditMode ? '/trips/$tripId/expenses/$expenseId/edit' : '/trips/$tripId/expenses/add',
-      replace: true,
     })
   }, [isEditMode, navigate, tripId])
 
   const { filteredItems: filteredEvents } = useSearchItems({
     search: eventSearch,
     items: tripEvents,
-    extractors: [event => event.name],
+    extractors: [
+      event => event.name,
+      event => event.description ?? '',
+      event => event.address ?? '',
+      event => format(new Date(event.startAt), 'dd/MM/yyyy HH:mm'),
+    ],
   })
 
   const { mutateAsync: addExpense, isPending: isAddingExpense } = useMutation({
@@ -157,7 +154,7 @@ export const useExpenseFormPageModel = ({
     mutationFn: updateExpenseService,
     onSuccess(_data, variables, _onMutateResult, context) {
       context.client.invalidateQueries({ queryKey: [QueryKeys.GetExpenses, tripId] })
-      context.client.removeQueries({ queryKey: [QueryKeys.GetExpenseById, tripId, variables.expenseId] })
+      context.client.removeQueries({ queryKey: [QueryKeys.GetExpenseById, variables.expenseId] })
       toast.success(t('Expense updated successfully'))
     },
     onError: errorHandler,
@@ -181,15 +178,15 @@ export const useExpenseFormPageModel = ({
         participantIds: values.participantIds,
         eventId: values.eventId ?? null,
       })
-      await navigateToExpenses()
     } else {
       await addExpense({
         ...commonFields,
         participantIds: values.participantIds,
-        ...(values.eventId ? { eventId: values.eventId } : {}),
+        eventId: values.eventId ?? null,
       })
-      await navigateToExpenses()
     }
+
+    await navigateToExpenses()
   })
 
   const selectedParticipantIds: string[] = form.watch('participantIds') ?? []
@@ -213,16 +210,14 @@ export const useExpenseFormPageModel = ({
   const handleLinkEvent = useCallback(
     (event: EventSummary) => {
       form.setValue('eventId', event.id)
-      if (!isEditMode) {
-        form.setValue('participantIds', event.participantsIds, { shouldValidate: true })
-        if (!form.getValues('title')) {
-          form.setValue('title', event.name, { shouldValidate: true })
-        }
+      form.setValue('participantIds', event.participantsIds, { shouldValidate: true })
+      if (!form.getValues('title')) {
+        form.setValue('title', event.name, { shouldValidate: true })
       }
       setIsEventPickerOpen(false)
       setEventSearch('')
     },
-    [form, isEditMode],
+    [form],
   )
 
   const handleClearLinkedEvent = useCallback(() => {
@@ -248,7 +243,6 @@ export const useExpenseFormPageModel = ({
     participants,
     selectedParticipantIds,
     toggleParticipant,
-    lockedParticipantId: null,
     navigate,
     canManageExpense: canManageExpense(editingExpense?.paidByUserId),
     canAddExpense: hasPermission('Expenses.Add'),

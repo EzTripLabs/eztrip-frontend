@@ -90,7 +90,7 @@ export const EventsPageView = ({
         </main>
       )}
 
-      {canAddEvent && (
+      {hasEvent && canAddEvent && (
         <section className="w-full p-4">
           <Button className="w-full" onClick={openAddDrawer}>
             <PlusIcon className="size-4" />

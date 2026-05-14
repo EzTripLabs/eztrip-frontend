@@ -38,6 +38,5 @@ export const AddExpensePage = () => {
 
 export const EditExpensePage = () => {
   const { tripId, expenseId } = useParams({ from: '/private/trips/$tripId/expenses/$expenseId/edit' })
-  const { eventId } = useSearch({ from: '/private/trips/$tripId/expenses/$expenseId/edit' })
-  return <ExpenseFormPage tripId={tripId} expenseId={expenseId} eventId={eventId} />
+  return <ExpenseFormPage tripId={tripId} expenseId={expenseId} />
 }
