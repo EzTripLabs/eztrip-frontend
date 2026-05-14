@@ -40,9 +40,7 @@ export const EventPickerDialog = ({
           <DialogTitle>{t('Link event')}</DialogTitle>
         </DialogHeader>
 
-        <p className="text-sm text-muted-foreground">
-          {t('Choose an event to use its participants in this expense.')}
-        </p>
+        <p className="text-sm text-muted-foreground">{t('Choose an event to use its participants in this expense.')}</p>
 
         <div className="relative">
           <Input
@@ -99,7 +97,9 @@ export const EventPickerDialog = ({
                         ))}
                         {remainingCount > 0 && (
                           <Avatar className="size-6 text-xs">
-                            <AvatarFallback className="bg-muted text-muted-foreground">+{remainingCount}</AvatarFallback>
+                            <AvatarFallback className="bg-muted text-muted-foreground">
+                              +{remainingCount}
+                            </AvatarFallback>
                           </Avatar>
                         )}
                       </div>

@@ -99,7 +99,9 @@ export const useExpenseFormPageModel = ({
   })
 
   const editingExpenseFormValues = useMemo<ExpenseFormInput | undefined>(() => {
-    if (!editingExpense) return undefined
+    if (!editingExpense) {
+      return undefined
+    }
     return {
       title: editingExpense.title,
       description: editingExpense.description ?? '',

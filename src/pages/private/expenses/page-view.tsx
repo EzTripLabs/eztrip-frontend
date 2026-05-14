@@ -141,11 +141,7 @@ export const ExpensesPageView = ({
                 <p className="py-8 text-sm text-muted-foreground text-center">{t('No expenses found')}</p>
               ) : (
                 expenses.map(expense => (
-                  <ExpenseItem
-                    key={expense.id}
-                    expense={expense}
-                    onClick={() => setSelectedExpenseId(expense.id)}
-                  />
+                  <ExpenseItem key={expense.id} expense={expense} onClick={() => setSelectedExpenseId(expense.id)} />
                 ))
               )}
             </div>
@@ -319,13 +315,7 @@ const ExpensesDonutChart = ({
   )
 }
 
-const ExpenseItem = ({
-  expense,
-  onClick,
-}: {
-  expense: ExpenseSummary
-  onClick: () => void
-}) => {
+const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: () => void }) => {
   const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
   const { formatDate } = useFormatDate()
   const formatCurrency = useFormatCurrency()
