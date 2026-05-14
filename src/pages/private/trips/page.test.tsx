@@ -17,7 +17,7 @@ describe('<TripsPage />', () => {
   const userMock: UserSummary = {
     id: '1',
     name: 'John Doe',
-    avatar: { url: '', initials: 'EN', color: '#000' },
+    avatar: { url: '', initials: 'EN', color: '#000', updatedAt: '2026-05-14T00:00:00Z' },
     language: 'enUS',
   }
   const getTripsServiceMock = vi.fn<GetTripsService>()

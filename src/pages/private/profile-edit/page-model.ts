@@ -54,6 +54,7 @@ export const useProfileEditPageModel = ({ uploadService, updateUserProfileServic
   const [selectedColor, setSelectedColor] = useState(userSummary?.avatar.color ?? AVATAR_COLORS[0])
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [uploadKey, setUploadKey] = useState<string | null>(null)
+  const [isPhotoDeleted, setIsPhotoDeleted] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [cropDialogOpen, setCropDialogOpen] = useState(false)
   const [cropFileUrl, setCropFileUrl] = useState<string | null>(null)
@@ -103,6 +104,7 @@ export const useProfileEditPageModel = ({ uploadService, updateUserProfileServic
     try {
       const { key } = await uploadService(file)
       setUploadKey(key)
+      setIsPhotoDeleted(false)
     } catch {
       setPreviewUrl(null)
       setAvatarMode(userSummary?.avatar.url ? 'photo' : 'initials')
@@ -117,10 +119,17 @@ export const useProfileEditPageModel = ({ uploadService, updateUserProfileServic
     setAvatarMode(userSummary?.avatar.url ? 'photo' : 'initials')
   }
 
-  const avatarUrl = previewUrl ?? resolveMediaUrl(userSummary?.avatar.url)
+  const handleDeletePhoto = () => {
+    setPreviewUrl(null)
+    setUploadKey(null)
+    setIsPhotoDeleted(true)
+    setAvatarMode('initials')
+  }
+
+  const avatarUrl = previewUrl ?? resolveMediaUrl(userSummary?.avatar.url, userSummary?.avatar.updatedAt)
   const avatarInitials = userSummary?.avatar.initials ?? ''
   const hasUploadedPhoto = Boolean(previewUrl || userSummary?.avatar.url)
-  const hasAvatarChanged = previewUrl !== null || selectedColor !== originalColorRef.current
+  const hasAvatarChanged = previewUrl !== null || isPhotoDeleted || selectedColor !== originalColorRef.current
 
   const { mutateAsync: saveProfile, isPending: isSaving } = useMutation({
     mutationFn: async (values: ProfileFormValues) => {
@@ -129,6 +138,7 @@ export const useProfileEditPageModel = ({ uploadService, updateUserProfileServic
         avatar: {
           imageTempPath: uploadKey,
           color: selectedColor,
+          deleteImage: isPhotoDeleted,
         },
       })
     },
@@ -169,5 +179,6 @@ export const useProfileEditPageModel = ({ uploadService, updateUserProfileServic
     handleFileSelect,
     handleCropComplete,
     handleCropCancel,
+    handleDeletePhoto,
   }
 }

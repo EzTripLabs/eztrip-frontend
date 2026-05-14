@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRightSquareIcon, CheckIcon, UsersIcon, XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { AppAvatar } from '@/components/avatar'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
 import { Separator } from '@/components/ui/separator'
 import { useGetAccessRequests } from '@/hooks/actions/use-get-access-requests'
@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils'
 import { acceptAccessRequestService, rejectAccessRequestService } from '@/services/access-requests'
 import type { AccessRequestSummary } from '@/types/access-request-types'
 import { QueryKeys } from '@/types/query-keys'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import { Button } from '../ui/button'
 import { Item, ItemTitle } from '../ui/item'
 import { Skeleton } from '../ui/skeleton'
@@ -177,13 +176,7 @@ const AccessRequestItem = ({ accessRequest, onAccept, onReject }: AccessRequestI
 
   return (
     <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-2">
-      <Avatar className="size-10 text-xs">
-        <AvatarImage src={resolveMediaUrl(accessRequest?.requesterAvatar.url)} alt={accessRequest?.requesterName} />
-
-        <AvatarFallback style={{ backgroundColor: accessRequest?.requesterAvatar.color }}>
-          {accessRequest?.requesterAvatar.initials}
-        </AvatarFallback>
-      </Avatar>
+      <AppAvatar avatar={accessRequest.requesterAvatar} size="xl" alt={accessRequest.requesterName} />
 
       <div className="flex flex-col gap-1">
         <span className="text-sm text-card-foreground">{accessRequest.requesterName}</span>

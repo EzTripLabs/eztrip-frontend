@@ -15,6 +15,7 @@ type UpdateUserProfileRequest = {
   avatar: {
     imageTempPath?: string | null
     color: string
+    deleteImage?: boolean
   }
 }
 

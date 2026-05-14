@@ -16,8 +16,8 @@ import type React from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Label, Pie, PieChart } from 'recharts'
+import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -27,7 +27,6 @@ import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { formatCurrency } from '@/utils/format-currency'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useExpensesPageModel } from './page-model'
 
 const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {
@@ -403,14 +402,7 @@ const ExpenseDetailDialog = ({
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm text-muted-foreground shrink-0">{t('Paid by')}</span>
             <div className="flex items-center gap-2 min-w-0">
-              {payer && (
-                <Avatar className="size-5 text-[10px] shrink-0">
-                  <AvatarImage src={resolveMediaUrl(payer.avatar.url)} alt={payer.name} />
-                  <AvatarFallback style={{ backgroundColor: payer.avatar.color }}>
-                    {payer.avatar.initials}
-                  </AvatarFallback>
-                </Avatar>
-              )}
+              {payer && <AppAvatar avatar={payer.avatar} size="sm" alt={payer.name} className="shrink-0" />}
               <span className="text-sm truncate">{payer?.name ?? '-'}</span>
             </div>
           </div>
@@ -426,12 +418,7 @@ const ExpenseDetailDialog = ({
               <div key={assignment.userId} className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2 min-w-0">
                   {participant && (
-                    <Avatar className="size-6 text-[10px] shrink-0">
-                      <AvatarImage src={resolveMediaUrl(participant.avatar.url)} alt={participant.name} />
-                      <AvatarFallback style={{ backgroundColor: participant.avatar.color }}>
-                        {participant.avatar.initials}
-                      </AvatarFallback>
-                    </Avatar>
+                    <AppAvatar avatar={participant.avatar} size="sm" alt={participant.name} className="shrink-0" />
                   )}
                   <span className="text-sm truncate">{participant?.name ?? '-'}</span>
                 </div>

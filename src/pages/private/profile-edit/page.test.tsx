@@ -41,6 +41,7 @@ const mockUserSummary = {
     url: '/avatars/john.jpg',
     initials: 'JD',
     color: '#4f46e5',
+    updatedAt: '2026-05-14T00:00:00Z',
   },
   language: 'en',
 }
@@ -233,6 +234,7 @@ describe('<ProfileEditPage />', () => {
       avatar: {
         imageTempPath: null,
         color: '#4f46e5',
+        deleteImage: false,
       },
     })
   })
@@ -259,6 +261,7 @@ describe('<ProfileEditPage />', () => {
       avatar: {
         imageTempPath: null,
         color: '#7c3aed',
+        deleteImage: false,
       },
     })
   })

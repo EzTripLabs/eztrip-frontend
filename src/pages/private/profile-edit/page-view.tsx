@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { CameraIcon, ImageIcon, PaletteIcon, SmileIcon } from 'lucide-react'
+import { CameraIcon, ImageIcon, PaletteIcon, PencilIcon, SmileIcon, Trash2 } from 'lucide-react'
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
@@ -57,9 +58,9 @@ export const ProfileEditPageView = ({
   form,
   handleSubmit,
   avatarMode,
-  avatarUrl,
   avatarInitials,
   selectedColor,
+  previewUrl,
   isUploading,
   isSaving,
   canSave,
@@ -71,6 +72,7 @@ export const ProfileEditPageView = ({
   handleFileSelect,
   handleCropComplete,
   handleCropCancel,
+  handleDeletePhoto,
 }: ReturnType<typeof useProfileEditPageModel>) => {
   const { t } = useTranslation()
 
@@ -94,17 +96,25 @@ export const ProfileEditPageView = ({
 
               {avatarMode === 'photo' && (
                 <div className="relative inline-flex" data-testid="profile-avatar-container">
-                  <Avatar className="size-40" data-testid="profile-edit-avatar">
-                    <AvatarImage src={avatarUrl} alt={userSummary.name} />
-
-                    <AvatarFallback className="text-5xl">
-                      {isUploading ? (
+                  <AppAvatar
+                    avatar={{
+                      url: userSummary.avatar?.url,
+                      updatedAt: userSummary.avatar?.updatedAt,
+                      color: '',
+                      initials: '',
+                    }}
+                    size="4xl"
+                    data-testid="profile-edit-avatar"
+                    src={previewUrl ?? undefined}
+                    alt={userSummary.name}
+                    fallback={
+                      isUploading ? (
                         <Spinner className="size-10 text-foreground" />
                       ) : (
                         <CameraIcon className="size-10 text-muted-foreground" />
-                      )}
-                    </AvatarFallback>
-                  </Avatar>
+                      )
+                    }
+                  />
 
                   {isUploading && (
                     <div
@@ -115,15 +125,46 @@ export const ProfileEditPageView = ({
                     </div>
                   )}
 
-                  <button
-                    type="button"
-                    className="absolute bottom-1 right-1 flex size-10 items-center justify-center rounded-full bg-foreground text-background shadow-md hover:opacity-90 transition-opacity disabled:opacity-50"
-                    data-testid="profile-edit-avatar-button"
-                    disabled={isUploading}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {isUploading ? <Spinner className="size-10 text-foreground" /> : <CameraIcon className="size-5" />}
-                  </button>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        className="absolute bottom-1 right-1 flex size-10 items-center justify-center rounded-full bg-foreground text-background shadow-md hover:opacity-90 transition-opacity disabled:opacity-50"
+                        data-testid="profile-edit-avatar-button"
+                        disabled={isUploading}
+                      >
+                        <PencilIcon className="size-5" />
+                      </button>
+                    </PopoverTrigger>
+
+                    <PopoverContent align="end" className="w-auto min-w-36 p-0">
+                      <Item variant="default" size="sm" role="button" onClick={() => fileInputRef.current?.click()}>
+                        <ItemMedia>
+                          <ImageIcon className="size-5" />
+                        </ItemMedia>
+
+                        <ItemContent>
+                          <ItemTitle>{t('Choose photo')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+
+                      <Item
+                        variant="default"
+                        size="sm"
+                        role="button"
+                        className="text-destructive focus:text-destructive"
+                        onClick={handleDeletePhoto}
+                      >
+                        <ItemMedia>
+                          <Trash2 className="size-5" />
+                        </ItemMedia>
+
+                        <ItemContent>
+                          <ItemTitle className="text-destructive">{t('Delete photo')}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </PopoverContent>
+                  </Popover>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -143,11 +184,11 @@ export const ProfileEditPageView = ({
 
               {avatarMode === 'initials' && (
                 <div className="flex flex-col items-center gap-2" data-testid="profile-avatar-container">
-                  <Avatar className="size-40" data-testid="profile-edit-avatar">
-                    <AvatarFallback className="text-5xl" style={{ backgroundColor: selectedColor }}>
-                      {avatarInitials}
-                    </AvatarFallback>
-                  </Avatar>
+                  <AppAvatar
+                    avatar={{ url: '', initials: avatarInitials, color: selectedColor }}
+                    size="4xl"
+                    data-testid="profile-edit-avatar"
+                  />
 
                   <Popover>
                     <PopoverTrigger asChild>

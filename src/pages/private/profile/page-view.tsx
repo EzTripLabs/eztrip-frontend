@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon, User2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useProfilePageModel } from './page-model'
 
 export const ProfilePageView = ({ userSummary }: ReturnType<typeof useProfilePageModel>) => {
@@ -17,13 +16,7 @@ export const ProfilePageView = ({ userSummary }: ReturnType<typeof useProfilePag
       <main className="w-full flex-1 overflow-y-auto p-4 flex flex-col gap-6">
         {userSummary && (
           <div className="flex flex-col items-center gap-3">
-            <Avatar className="size-20" data-testid="profile-avatar">
-              <AvatarImage src={resolveMediaUrl(userSummary.avatar.url)} alt={userSummary.name} />
-
-              <AvatarFallback className="text-xl" style={{ backgroundColor: userSummary.avatar.color }}>
-                {userSummary.avatar.initials}
-              </AvatarFallback>
-            </Avatar>
+            <AppAvatar avatar={userSummary.avatar} size="3xl" data-testid="profile-avatar" alt={userSummary.name} />
 
             <span className="text-center text-xl font-semibold">{userSummary.name}</span>
           </div>
