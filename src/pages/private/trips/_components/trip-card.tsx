@@ -1,8 +1,7 @@
 import { CalendarDaysIcon, MapPinIcon } from 'lucide-react'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { AppAvatar } from '@/components/avatar'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { TripSummary } from '@/types/trip-types'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 
 type TripCardProps = {
   trip: TripSummary
@@ -32,11 +31,7 @@ export const TripCard = ({ trip, onClick }: TripCardProps) => {
 
       <div className="flex -space-x-2">
         {trip.participants.map(({ userId, avatar }) => (
-          <Avatar key={userId} className="size-6 text-xs">
-            <AvatarImage src={resolveMediaUrl(avatar.url)} alt={avatar.initials} />
-
-            <AvatarFallback style={{ backgroundColor: avatar.color }}>{avatar.initials}</AvatarFallback>
-          </Avatar>
+          <AppAvatar key={userId} avatar={avatar} size="sm" />
         ))}
       </div>
     </div>

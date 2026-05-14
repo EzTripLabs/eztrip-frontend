@@ -58,7 +58,7 @@ const HOUR_IN_MS = 1000 * 60 * 60
 const userSummaryMock: UserSummary = {
   id: 'user-1',
   name: 'Enzo',
-  avatar: { url: '', initials: 'E', color: '#111827' },
+  avatar: { url: '', initials: 'E', color: '#111827', updatedAt: '2026-05-14T00:00:00Z' },
   language: 'en',
 }
 

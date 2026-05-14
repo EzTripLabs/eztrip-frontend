@@ -356,7 +356,9 @@
   'Apply': string
   'Applying...': string
   'Change color': string
+  'Choose photo': string
   'Crop and center your profile photo': string
+  'Delete photo': string
   'Edit profile': string
   'Edit your name, photo and avatar': string
   'Initials': string
