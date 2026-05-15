@@ -114,60 +114,6 @@ describe('<ProfileEditPage />', () => {
     expect(screen.getByTestId('save-profile-button')).toBeDisabled()
   })
 
-  it('renders mode switcher and defaults to photo mode when user has photo', async () => {
-    await setup()
-
-    await waitFor(() => expect(screen.getByTestId('profile-edit-form')).toBeInTheDocument())
-
-    expect(screen.getByTestId('avatar-mode-switcher')).toBeInTheDocument()
-    expect(screen.getByTestId('avatar-mode-photo')).toBeInTheDocument()
-    expect(screen.getByTestId('avatar-mode-initials')).toBeInTheDocument()
-
-    expect(screen.getByTestId('avatar-mode-photo')).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByTestId('avatar-mode-initials')).toHaveAttribute('aria-selected', 'false')
-  })
-
-  it('switches to initials mode and shows color picker', async () => {
-    await setup()
-
-    await waitFor(() => expect(screen.getByTestId('profile-edit-form')).toBeInTheDocument())
-
-    await userEvent.click(screen.getByTestId('avatar-mode-initials'))
-
-    expect(screen.getByTestId('color-picker-trigger')).toBeInTheDocument()
-  })
-
-  it('opens color popover and selects a color', async () => {
-    await setup()
-
-    await waitFor(() => expect(screen.getByTestId('profile-edit-form')).toBeInTheDocument())
-
-    await userEvent.click(screen.getByTestId('avatar-mode-initials'))
-
-    await userEvent.click(screen.getByTestId('color-picker-trigger'))
-
-    expect(screen.getByTestId('color-picker-popover')).toBeInTheDocument()
-
-    const saveButton = screen.getByTestId('save-profile-button')
-    expect(saveButton).toBeDisabled()
-
-    await userEvent.click(screen.getByTestId('color-7c3aed'))
-
-    expect(saveButton).not.toBeDisabled()
-  })
-
-  it('switches between modes preserving current avatar display', async () => {
-    await setup()
-
-    await waitFor(() => expect(screen.getByTestId('profile-edit-form')).toBeInTheDocument())
-
-    await userEvent.click(screen.getByTestId('avatar-mode-initials'))
-    expect(screen.getByTestId('color-picker-trigger')).toBeInTheDocument()
-
-    await userEvent.click(screen.getByTestId('avatar-mode-photo'))
-    expect(screen.queryByTestId('color-picker-trigger')).not.toBeInTheDocument()
-  })
-
   it('enables save when name is changed', async () => {
     await setup()
 
@@ -233,34 +179,6 @@ describe('<ProfileEditPage />', () => {
       name: 'John Doe Updated',
       avatar: {
         imageTempPath: null,
-        color: '#4f46e5',
-        deleteImage: false,
-      },
-    })
-  })
-
-  it('submits with new color when color changes', async () => {
-    await setup()
-
-    await waitFor(() => expect(screen.getByTestId('profile-edit-form')).toBeInTheDocument())
-
-    await userEvent.click(screen.getByTestId('avatar-mode-initials'))
-    await userEvent.click(screen.getByTestId('color-picker-trigger'))
-    await userEvent.click(screen.getByTestId('color-7c3aed'))
-
-    await userEvent.clear(screen.getByTestId('name-input'))
-    await userEvent.type(screen.getByTestId('name-input'), 'John Doe Updated')
-    await userEvent.click(screen.getByTestId('save-profile-button'))
-
-    await waitFor(() => {
-      expect(updateUserProfileServiceMock).toHaveBeenCalled()
-    })
-
-    expect(updateUserProfileServiceMock.mock.calls.at(-1)?.[0]).toEqual({
-      name: 'John Doe Updated',
-      avatar: {
-        imageTempPath: null,
-        color: '#7c3aed',
         deleteImage: false,
       },
     })
