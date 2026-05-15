@@ -24,12 +24,12 @@ export const TripOverviewCard = ({ tripSummary, periodDisplayText, remainingTime
 
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPinIcon className="size-4 shrink-0" />
-              <span className="truncate">{tripSummary.destination}</span>
+              <span className="truncate text-xs">{tripSummary.destination}</span>
             </div>
 
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <CalendarDaysIcon className="size-4 shrink-0" />
-              <span>{periodDisplayText}</span>
+              <span className="text-xs">{periodDisplayText}</span>
             </div>
 
             <div className="mt-1 flex flex-wrap gap-2">

@@ -242,6 +242,23 @@ describe('<TripPage />', () => {
   })
 
   describe('dynamic feed', () => {
+    it('should show settings shortcut when user has Trip.Edit permission', async () => {
+      permissionsState.permissions = new Set<PermissionKey>(['Trip.Edit'])
+
+      await setup()
+
+      expect(await screen.findByTestId('trip-nav-shortcut-settings')).toBeInTheDocument()
+    })
+
+    it('should hide settings shortcut when user has no admin and no Trip.Edit permission', async () => {
+      permissionsState.permissions = new Set<PermissionKey>(['Events.Add'])
+
+      await setup()
+
+      expect(await screen.findByTestId('trip-nav-shortcuts')).toBeInTheDocument()
+      expect(screen.queryByTestId('trip-nav-shortcut-settings')).not.toBeInTheDocument()
+    })
+
     it('should render empty feed states when the trip is near and the user can act', async () => {
       await setup()
 

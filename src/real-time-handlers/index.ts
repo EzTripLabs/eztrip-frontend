@@ -23,8 +23,12 @@ import {
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
 import { type PermissionsUpdatedMessage, permissionsUpdatedHandler } from './permissions/permissions-updated-handler'
+import { type TripDeletedMessage, tripDeletedHandler } from './trips/trip-deleted-handler'
+import { type TripUpdatedMessage, tripUpdatedHandler } from './trips/trip-updated-handler'
 
 enum RealTimeMessageType {
+  TripDeleted = 'TripDeleted',
+  TripUpdated = 'TripUpdated',
   NotificationCreated = 'NotificationCreated',
   ParticipantJoined = 'ParticipantJoined',
   ParticipantRemoved = 'ParticipantRemoved',
@@ -50,6 +54,8 @@ export type RealTimeHandlerResources = {
 export type IRealTimeHandler<TPayload> = (payload: TPayload, resources: RealTimeHandlerResources) => void
 
 type RealTimeMessagePayloadMap = {
+  [RealTimeMessageType.TripDeleted]: TripDeletedMessage
+  [RealTimeMessageType.TripUpdated]: TripUpdatedMessage
   [RealTimeMessageType.NotificationCreated]: NotificationCreatedMessage
   [RealTimeMessageType.ParticipantJoined]: ParticipantJoinedMessage
   [RealTimeMessageType.ParticipantRemoved]: ParticipantRemovedMessage
@@ -69,6 +75,8 @@ type RealTimeHandlers = {
 const registeredHandlers = new Set<string>()
 
 const handlers: RealTimeHandlers = {
+  [RealTimeMessageType.TripDeleted]: tripDeletedHandler,
+  [RealTimeMessageType.TripUpdated]: tripUpdatedHandler,
   [RealTimeMessageType.NotificationCreated]: notificationCreatedHandler,
   [RealTimeMessageType.ParticipantJoined]: participantJoinedHandler,
   [RealTimeMessageType.ParticipantRemoved]: participantRemovedHandler,

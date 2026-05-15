@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
+import { cn } from '@/lib/utils'
 
 type DateRangePickerProps = {
   placeholder?: string
@@ -44,9 +45,9 @@ export function DateRangePicker({ placeholder, selected, onChange }: DateRangePi
             className="w-full justify-between font-normal"
             data-testid="date-range-picker-trigger"
           >
-            {!hasDateSelected && <span className="text-base text-muted-foreground">{placeholder}</span>}
-
-            <span>{hasDateSelected && getFormattedDate()}</span>
+            <span className={cn('text-base', hasDateSelected ? 'text-foreground' : 'text-muted-foreground')}>
+              {hasDateSelected ? getFormattedDate() : placeholder}
+            </span>
             <ChevronDownIcon />
           </Button>
         </PopoverTrigger>
