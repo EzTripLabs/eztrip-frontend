@@ -1,15 +1,15 @@
-import type { ReactNode } from "react";
-import { AppAvatar } from "@/components/avatar";
-import type { ParticipantSummary } from "@/types/participant-types";
-import { Checkbox } from "../ui/checkbox";
+import type { ReactNode } from 'react'
+import { AppAvatar } from '@/components/avatar'
+import type { ParticipantSummary } from '@/types/participant-types'
+import { Checkbox } from '../ui/checkbox'
 
 type ParticipantToggleProps = {
-  participant: ParticipantSummary;
-  isSelected?: boolean;
-  isDisabled?: boolean;
-  onToggle: () => void;
-  rightContent?: ReactNode;
-};
+  participant: ParticipantSummary
+  isSelected?: boolean
+  isDisabled?: boolean
+  onToggle: () => void
+  rightContent?: ReactNode
+}
 
 export const ParticipantToggle = ({
   participant,
@@ -39,5 +39,5 @@ export const ParticipantToggle = ({
 
       {rightContent}
     </label>
-  );
-};
+  )
+}

@@ -1,4 +1,4 @@
-import { PopoverClose, PopoverContent } from "@radix-ui/react-popover";
+import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
 import {
   ClockIcon,
   EllipsisVerticalIcon,
@@ -9,48 +9,46 @@ import {
   Trash2Icon,
   UserPlusIcon,
   UsersIcon,
-} from "lucide-react";
-import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import { AppAvatar } from "@/components/avatar";
-import { Item, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
-import { Popover, PopoverTrigger } from "@/components/ui/popover";
-import { useFormatDate } from "@/hooks/helpers/use-format-date";
-import { cn } from "@/lib/utils";
-import type { EventSummary } from "@/types/event-types";
-import type { ParticipantSummary } from "@/types/participant-types";
+} from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { AppAvatar } from '@/components/avatar'
+import { Button } from '@/components/ui/button'
+import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
+import { cn } from '@/lib/utils'
+import type { EventSummary } from '@/types/event-types'
+import type { ParticipantSummary } from '@/types/participant-types'
 
 const costConfig: Record<string, { label: string; className: string }> = {
   low: {
-    label: "$",
-    className:
-      "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400",
+    label: '$',
+    className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400',
   },
   medium: {
-    label: "$$",
-    className:
-      "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400",
+    label: '$$',
+    className: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400',
   },
   high: {
-    label: "$$$",
-    className: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400",
+    label: '$$$',
+    className: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400',
   },
-};
+}
 
 type EventCardProps = {
-  event: EventSummary;
-  index: number;
-  participants: ParticipantSummary[];
-  canManage: boolean;
-  onEdit: () => void;
-  onDelete: () => void;
-  onManageParticipants: () => void;
-  isCurrentUserParticipant: boolean;
-  onJoin: () => void;
-  onLeave: () => void;
-  isJoiningEvent: boolean;
-  isLeavingEvent: boolean;
-};
+  event: EventSummary
+  index: number
+  participants: ParticipantSummary[]
+  canManage: boolean
+  onEdit: () => void
+  onDelete: () => void
+  onManageParticipants: () => void
+  isCurrentUserParticipant: boolean
+  onJoin: () => void
+  onLeave: () => void
+  isJoiningEvent: boolean
+  isLeavingEvent: boolean
+}
 
 export const EventCard = ({
   event,
@@ -66,23 +64,19 @@ export const EventCard = ({
   isJoiningEvent,
   isLeavingEvent,
 }: EventCardProps) => {
-  const { t } = useTranslation();
-  const { formatDate } = useFormatDate();
+  const { t } = useTranslation()
+  const { formatDate } = useFormatDate()
 
-  const cost = costConfig?.[event?.metadata?.avgCost];
+  const cost = costConfig?.[event?.metadata?.avgCost]
 
-  const itemParticipants = participants.filter((p) =>
-    event.participantsIds.includes(p.userId),
-  );
-  const isSelfActionPending = isJoiningEvent || isLeavingEvent;
+  const itemParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
+  const isSelfActionPending = isJoiningEvent || isLeavingEvent
 
   return (
     <div className="relative flex gap-3">
       <div className="flex flex-col items-center shrink-0">
         <div className="size-7 rounded-full bg-primary flex items-center justify-center shrink-0">
-          <span className="text-xs font-bold text-primary-foreground">
-            {index + 1}
-          </span>
+          <span className="text-xs font-bold text-primary-foreground">{index + 1}</span>
         </div>
 
         <div className="w-px flex-1 bg-border mt-1" />
@@ -91,20 +85,11 @@ export const EventCard = ({
       <div className="flex-1 min-w-0 pb-1 mb-2">
         <div className="w-full bg-card rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold leading-snug min-w-0 wrap-break-word flex-1">
-              {event.name}
-            </h3>
+            <h3 className="text-sm font-semibold leading-snug min-w-0 wrap-break-word flex-1">{event.name}</h3>
 
             <div className="flex items-center gap-1 shrink-0">
               {cost && (
-                <span
-                  className={cn(
-                    "text-xs font-medium px-2 py-0.5 rounded-full",
-                    cost.className,
-                  )}
-                >
-                  {cost.label}
-                </span>
+                <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full', cost.className)}>{cost.label}</span>
               )}
 
               {canManage && (
@@ -113,11 +98,7 @@ export const EventCard = ({
                     <EllipsisVerticalIcon className="size-5" />
                   </PopoverTrigger>
 
-                  <PopoverContent
-                    side="bottom"
-                    align="end"
-                    className="z-100 bg-secondary rounded-md w-auto min-w-36"
-                  >
+                  <PopoverContent side="bottom" align="end" className="z-100 bg-secondary rounded-md w-auto min-w-36">
                     <PopoverClose asChild>
                       <Item onClick={onEdit}>
                         <ItemMedia>
@@ -125,7 +106,7 @@ export const EventCard = ({
                         </ItemMedia>
 
                         <ItemContent>
-                          <ItemTitle>{t("Edit")}</ItemTitle>
+                          <ItemTitle>{t('Edit')}</ItemTitle>
                         </ItemContent>
                       </Item>
                     </PopoverClose>
@@ -137,7 +118,7 @@ export const EventCard = ({
                         </ItemMedia>
 
                         <ItemContent>
-                          <ItemTitle>{t("Participants")}</ItemTitle>
+                          <ItemTitle>{t('Participants')}</ItemTitle>
                         </ItemContent>
                       </Item>
                     </PopoverClose>
@@ -149,9 +130,7 @@ export const EventCard = ({
                         </ItemMedia>
 
                         <ItemContent>
-                          <ItemTitle className="text-destructive">
-                            {t("Delete")}
-                          </ItemTitle>
+                          <ItemTitle className="text-destructive">{t('Delete')}</ItemTitle>
                         </ItemContent>
                       </Item>
                     </PopoverClose>
@@ -164,7 +143,7 @@ export const EventCard = ({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
             <div className="flex items-center gap-1">
               <ClockIcon className="size-3 shrink-0" />
-              <span className="text-xs">{formatDate(event.startAt, "p")}</span>
+              <span className="text-xs">{formatDate(event.startAt, 'p')}</span>
             </div>
 
             {event.address && (
@@ -176,14 +155,12 @@ export const EventCard = ({
           </div>
 
           {event.description && (
-            <p className="text-xs text-muted-foreground leading-relaxed wrap-break-word">
-              {event.description}
-            </p>
+            <p className="text-xs text-muted-foreground leading-relaxed wrap-break-word">{event.description}</p>
           )}
 
           {itemParticipants.length > 0 && (
             <div className="flex -space-x-2 pt-1">
-              {itemParticipants.map((p) => (
+              {itemParticipants.map(p => (
                 <AppAvatar key={p.userId} avatar={p.avatar} size="sm" />
               ))}
             </div>
@@ -204,7 +181,7 @@ export const EventCard = ({
                 ) : (
                   <LogOutIcon className="size-4" />
                 )}
-                {t("Leave event")}
+                {t('Leave event')}
               </Button>
             ) : (
               <Button
@@ -220,12 +197,12 @@ export const EventCard = ({
                 ) : (
                   <UserPlusIcon className="size-4" />
                 )}
-                {t("Join event")}
+                {t('Join event')}
               </Button>
             )}
           </div>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
