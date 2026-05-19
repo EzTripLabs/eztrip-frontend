@@ -365,9 +365,23 @@
   'Apply default permissions': string
   'Overwrite all current participants': string
   'Trip permissions updated successfully': string
+  'Adjust photo': string
+  'Apply': string
+  'Applying...': string
+  'Choose photo': string
+  'Crop and center your profile photo': string
+  'Delete photo': string
+  'Edit profile': string
+  'Edit your name, photo and avatar': string
+  'Permanently delete your account and all your data': string
+  'Profile information': string
+  'Profile updated successfully': string
+  'Remove account': string
   'Settings': string
   'Join event': string
   'Leave event': string
   'You joined the event': string
   'You left the event': string
+  'Your name': string
+  'Zoom': string
 }

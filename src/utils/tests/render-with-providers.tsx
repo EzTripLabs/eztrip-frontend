@@ -145,6 +145,7 @@ export const MockedRouter = ({
         authenticate: async () => {},
         clearAuthState: async () => {},
         changeLanguageState: async () => {},
+        updateUserSummary: () => {},
       },
     },
   })

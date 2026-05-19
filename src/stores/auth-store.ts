@@ -9,6 +9,7 @@ export type AuthStoreState = {
   authenticate: (user: UserSummary, accessToken: string) => Promise<void>
   clearAuthState: () => void
   changeLanguageState: (language: string) => void
+  updateUserSummary: (userSummary: UserSummary) => void
 }
 
 export const useAuthStore = create<AuthStoreState>()(set => ({
@@ -29,4 +30,5 @@ export const useAuthStore = create<AuthStoreState>()(set => ({
 
       return { ...state, userSummary: { ...state?.userSummary, language } }
     }),
+  updateUserSummary: userSummary => set({ userSummary }),
 }))

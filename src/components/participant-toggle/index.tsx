@@ -1,16 +1,15 @@
-import type { ReactNode } from 'react'
-import type { ParticipantSummary } from '@/types/participant-types'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
-import { Checkbox } from '../ui/checkbox'
+import type { ReactNode } from "react";
+import { AppAvatar } from "@/components/avatar";
+import type { ParticipantSummary } from "@/types/participant-types";
+import { Checkbox } from "../ui/checkbox";
 
 type ParticipantToggleProps = {
-  participant: ParticipantSummary
-  isSelected?: boolean
-  isDisabled?: boolean
-  onToggle: () => void
-  rightContent?: ReactNode
-}
+  participant: ParticipantSummary;
+  isSelected?: boolean;
+  isDisabled?: boolean;
+  onToggle: () => void;
+  rightContent?: ReactNode;
+};
 
 export const ParticipantToggle = ({
   participant,
@@ -34,16 +33,11 @@ export const ParticipantToggle = ({
         data-testid={`participant-checkbox-${participant.userId}`}
       />
 
-      <Avatar className="size-9 text-xs">
-        <AvatarImage src={resolveMediaUrl(participant.avatar.url)} alt={participant.name} />
-        <AvatarFallback style={{ backgroundColor: participant.avatar.color }}>
-          {participant.avatar.initials}
-        </AvatarFallback>
-      </Avatar>
+      <AppAvatar avatar={participant.avatar} size="lg" alt={participant.name} />
 
       <span className="text-sm truncate">{participant.name}</span>
 
       {rightContent}
     </label>
-  )
-}
+  );
+};

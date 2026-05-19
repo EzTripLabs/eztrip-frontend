@@ -1,13 +1,12 @@
 import { CheckIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { AppAvatar } from '@/components/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { cn } from '@/lib/utils'
 import type { EventSummary } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 
 export const EventParticipantsManagerDrawer = ({
   event,
@@ -68,10 +67,7 @@ export const EventParticipantsManagerDrawer = ({
 
               {currentParticipants.map(p => (
                 <div key={p.userId} className="flex items-center gap-3 px-3 py-2 rounded-lg">
-                  <Avatar className="size-7 text-xs">
-                    <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
-                    <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
-                  </Avatar>
+                  <AppAvatar avatar={p.avatar} size="md" />
 
                   <span className="flex-1 text-sm">{p.name}</span>
 
@@ -106,10 +102,7 @@ export const EventParticipantsManagerDrawer = ({
                     )}
                     onClick={() => handleToggleToAdd(p.userId)}
                   >
-                    <Avatar className="size-7 text-xs">
-                      <AvatarImage src={resolveMediaUrl(p.avatar.url)} alt={p.avatar.initials} />
-                      <AvatarFallback style={{ backgroundColor: p.avatar.color }}>{p.avatar.initials}</AvatarFallback>
-                    </Avatar>
+                    <AppAvatar avatar={p.avatar} size="md" />
 
                     <span className="flex-1 text-sm text-left">{p.name}</span>
 

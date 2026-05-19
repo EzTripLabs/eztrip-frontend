@@ -11,8 +11,8 @@ import {
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { AppAvatar } from '@/components/avatar'
 import { EzTripIcon } from '@/components/eztrip-icon'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -26,7 +26,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useCountdown } from '@/hooks/helpers/use-countdown'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useInvitationPageModel } from './page-model'
 
 const MAX_AVATARS_TO_SHOW = 7
@@ -88,19 +87,13 @@ export const InvitationPageView = ({
 
         <div className="flex items-center -space-x-2">
           {preview.participants.slice(0, MAX_AVATARS_TO_SHOW).map((avatar, index) => (
-            <Avatar key={index.toString()} className="size-10 text-xs">
-              <AvatarImage src={resolveMediaUrl(avatar.url)} alt={avatar.initials} />
-
-              <AvatarFallback style={{ backgroundColor: avatar.color }}>{avatar.initials}</AvatarFallback>
-            </Avatar>
+            <AppAvatar key={index.toString()} avatar={avatar} size="xl" />
           ))}
 
           {preview.participants.length > MAX_AVATARS_TO_SHOW && (
-            <Avatar className="size-12 text-xs">
-              <AvatarFallback className="bg-secondary text-base">
-                + {preview.participants.length - MAX_AVATARS_TO_SHOW}
-              </AvatarFallback>
-            </Avatar>
+            <div className="size-12 flex items-center justify-center rounded-full bg-secondary text-xs font-medium">
+              <span className="text-base">+ {preview.participants.length - MAX_AVATARS_TO_SHOW}</span>
+            </div>
           )}
         </div>
 

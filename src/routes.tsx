@@ -22,6 +22,8 @@ import { TripPermissionsPage } from '@/pages/private/trip-permissions/page'
 import { TripSettingsPage } from '@/pages/private/trip-settings/page'
 import { TripsPage } from '@/pages/private/trips/page'
 import { InvitationPage } from '@/pages/public/invitation/page'
+import { ProfilePage } from './pages/private/profile/page'
+import { ProfileEditPage } from './pages/private/profile-edit/page'
 import { RootComponent } from './root-component'
 import { logoutService, refreshService } from './services/auth'
 import type { AuthStoreState } from './stores/auth-store'
@@ -173,6 +175,18 @@ const privateRoute = createRoute({
   component: () => <Outlet />,
 })
 
+const profileRoute = createRoute({
+  getParentRoute: () => privateRoute,
+  path: '/profile',
+  component: () => <ProfilePage />,
+})
+
+const profileEditRoute = createRoute({
+  getParentRoute: () => privateRoute,
+  path: '/profile/edit',
+  component: () => <ProfileEditPage />,
+})
+
 const tripsRoute = createRoute({
   getParentRoute: () => privateRoute,
   path: '/trips',
@@ -286,6 +300,8 @@ const routeTree = rootRoute.addChildren([
     invitationRoute,
   ]),
   privateRoute.addChildren([
+    profileRoute,
+    profileEditRoute,
     tripsRoute.addChildren([
       tripsIndexRoute,
       createTripRoute,
@@ -317,6 +333,7 @@ export const router = createRouter({
       authenticate: async () => {},
       clearAuthState: async () => {},
       changeLanguageState: async () => {},
+      updateUserSummary: () => {},
     },
   },
 })
