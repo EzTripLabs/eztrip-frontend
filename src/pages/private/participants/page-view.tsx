@@ -3,15 +3,14 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { EllipsisVerticalIcon, Settings2Icon, ShareIcon, UserXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AccessRequestsDrawer } from '@/components/access-requests-drawer'
+import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
 import { ShareInvitationLinkDrawer } from '@/components/share-invitation-link-drawer'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { resolveMediaUrl } from '@/utils/resolve-media-url'
 import type { useParticipantsPageModel } from './page-model'
 
 export const ParticipantsPageView = ({
@@ -105,13 +104,7 @@ const ParticipantListItem = ({
 
   return (
     <div key={participant.userId} className="w-full p-2 grid grid-cols-[auto_1fr_auto] gap-2 bg-card rounded-[12px]">
-      <Avatar className="size-12 text-xs">
-        <AvatarImage src={resolveMediaUrl(participant?.avatar.url)} alt={participant?.name} />
-
-        <AvatarFallback style={{ backgroundColor: participant?.avatar.color }}>
-          {participant?.avatar.initials}
-        </AvatarFallback>
-      </Avatar>
+      <AppAvatar avatar={participant.avatar} size="2xl" />
 
       <div className="flex flex-col">
         <span className="text-base text-card-foreground">{isCurrentUser ? t('You') : participant.name}</span>
