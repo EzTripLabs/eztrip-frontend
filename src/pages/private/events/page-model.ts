@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
-import { addDays, format } from 'date-fns'
+import { addDays, format, parseISO } from 'date-fns'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +19,7 @@ import type {
   UpdateEventService,
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
+import { useAuthStore } from '@/stores/auth-store'
 import type { AvgCost, EventSummary, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
@@ -79,6 +80,7 @@ export const useEventsPageModel = ({
   const { errorHandler } = useErrorHandler()
   const queryClient = useQueryClient()
   const { hasPermission, canManageEvent } = usePermissions({ tripId })
+  const currentUserId = useAuthStore(state => state.userSummary?.id)
 
   const canAddEvent = hasPermission('Events.Add')
 
@@ -135,7 +137,7 @@ export const useEventsPageModel = ({
     let endDate = values.date
 
     if (values.endTime && isEndTimeNextDay(values.startTime, values.endTime)) {
-      endDate = addDays(values.date, 1).toISOString()
+      endDate = format(addDays(parseISO(values.date), 1), 'yyyy-MM-dd')
     }
 
     return {
@@ -216,6 +218,70 @@ export const useEventsPageModel = ({
     },
   })
 
+  const { mutate: joinEvent, isPending: isJoiningEvent } = useMutation({
+    mutationFn: (eventId: string) => addEventParticipantsService(tripId, eventId, { userIds: [currentUserId ?? ''] }),
+    onMutate: async eventId => {
+      await queryClient.cancelQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
+      const previous = queryClient.getQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId])
+
+      if (currentUserId) {
+        queryClient.setQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId], old =>
+          old?.map(event =>
+            event.id === eventId && !event.participantsIds.includes(currentUserId)
+              ? { ...event, participantsIds: [...event.participantsIds, currentUserId] }
+              : event,
+          ),
+        )
+      }
+
+      return { previous }
+    },
+    onError(error, _eventId, context) {
+      if (context?.previous) {
+        queryClient.setQueryData([QueryKeys.GetEvents, tripId], context.previous)
+      }
+      errorHandler(error)
+    },
+    onSettled() {
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
+    },
+    onSuccess() {
+      toast.success(t('You joined the event'))
+    },
+  })
+
+  const { mutate: leaveEvent, isPending: isLeavingEvent } = useMutation({
+    mutationFn: (eventId: string) => removeEventParticipantService(tripId, eventId, currentUserId ?? ''),
+    onMutate: async eventId => {
+      await queryClient.cancelQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
+      const previous = queryClient.getQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId])
+
+      if (currentUserId) {
+        queryClient.setQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId], old =>
+          old?.map(event =>
+            event.id === eventId
+              ? { ...event, participantsIds: event.participantsIds.filter(id => id !== currentUserId) }
+              : event,
+          ),
+        )
+      }
+
+      return { previous }
+    },
+    onError(error, _eventId, context) {
+      if (context?.previous) {
+        queryClient.setQueryData([QueryKeys.GetEvents, tripId], context.previous)
+      }
+      errorHandler(error)
+    },
+    onSettled() {
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
+    },
+    onSuccess() {
+      toast.success(t('You left the event'))
+    },
+  })
+
   const openAddDrawer = () => {
     if (!canAddEvent) {
       return
@@ -242,10 +308,11 @@ export const useEventsPageModel = ({
 
     setEditingEvent(event)
 
+    // Slices assumem o formato ISO UTC "YYYY-MM-DDTHH:mm:ss[.fff]Z" vindo do backend
     form.reset({
-      date: event.startAt,
-      startTime: format(event.startAt, 'HH:mm'),
-      endTime: event.endAt ? format(event.endAt, 'HH:mm') : undefined,
+      date: event.startAt.slice(0, 10),
+      startTime: event.startAt.slice(11, 16),
+      endTime: event.endAt?.slice(11, 16),
       name: event.name,
       address: event.address ?? '',
       description: event.description ?? '',
@@ -291,5 +358,10 @@ export const useEventsPageModel = ({
     setManagingParticipantsItem: (item: EventSummary | null) => setManagingParticipantsItemId(item?.id ?? null),
     addParticipants,
     removeParticipant,
+    currentUserId,
+    joinEvent,
+    leaveEvent,
+    isJoiningEvent,
+    isLeavingEvent,
   }
 }

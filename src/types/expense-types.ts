@@ -3,6 +3,11 @@ export type ExpenseAssignment = {
   owedAmount: number
 }
 
+export type ExpenseEventReference = {
+  id: string
+  name: string
+}
+
 export type ExpenseSummary = {
   id: string
   tripId: string
@@ -17,4 +22,5 @@ export type ExpenseSummary = {
   assignments: ExpenseAssignment[]
   participantsCount: number
   totalOwed: number
+  relatedEvent?: ExpenseEventReference | null
 }

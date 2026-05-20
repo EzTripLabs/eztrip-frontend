@@ -34,6 +34,11 @@ export const EventsPageView = ({
   setManagingParticipantsItem,
   addParticipants,
   removeParticipant,
+  currentUserId,
+  joinEvent,
+  leaveEvent,
+  isJoiningEvent,
+  isLeavingEvent,
 }: ReturnType<typeof useEventsPageModel>) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -51,16 +56,7 @@ export const EventsPageView = ({
 
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <PageHeader
-        title={t('Events')}
-        rightComponent={
-          canAddEvent ? (
-            <Button size="icon-lg" variant="ghost" onClick={openAddDrawer}>
-              <PlusIcon className="size-6" />
-            </Button>
-          ) : undefined
-        }
-      />
+      <PageHeader title={t('Events')} />
 
       {!hasEvent && (
         <EventsEmptyState
@@ -83,10 +79,24 @@ export const EventsPageView = ({
                 onEdit={openEditDrawer}
                 onDelete={deleteEvent}
                 onManageParticipants={setManagingParticipantsItem}
+                currentUserId={currentUserId}
+                onJoin={joinEvent}
+                onLeave={leaveEvent}
+                isJoiningEvent={isJoiningEvent}
+                isLeavingEvent={isLeavingEvent}
               />
             ))}
           </div>
         </main>
+      )}
+
+      {hasEvent && canAddEvent && (
+        <section className="w-full p-4">
+          <Button className="w-full" onClick={openAddDrawer}>
+            <PlusIcon className="size-4" />
+            {t('Add event')}
+          </Button>
+        </section>
       )}
 
       <EventFormDrawer
@@ -97,6 +107,8 @@ export const EventsPageView = ({
         isSubmitting={isSubmittingForm}
         isEditing={!!editingEvent}
         participants={participants}
+        tripStartAt={tripSummary?.startAt}
+        tripEndAt={tripSummary?.endAt}
       />
 
       <EventParticipantsManagerDrawer

@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
 import { Input } from '@/components/ui/input'
 
 const CURRENCY_CONFIG: Record<string, { symbol: string; decimal: ',' | '.' }> = {
@@ -49,6 +49,19 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
     const { symbol, decimal } = CURRENCY_CONFIG[currency] ?? CURRENCY_CONFIG.BRL
     const [centsDigits, setCentsDigits] = useState(() => decimalStringToCents(value))
     const skipExternalSyncRef = useRef(false)
+    const internalRef = useRef<HTMLInputElement>(null)
+
+    const setRef = useCallback(
+      (node: HTMLInputElement | null) => {
+        internalRef.current = node
+        if (typeof ref === 'function') {
+          ref(node)
+        } else if (ref) {
+          ;(ref as React.MutableRefObject<HTMLInputElement | null>).current = node
+        }
+      },
+      [ref],
+    )
 
     useEffect(() => {
       if (skipExternalSyncRef.current) {
@@ -60,30 +73,31 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
 
     const displayValue = formatCentsAsDisplay(centsDigits, symbol, decimal)
 
-    const appendDigit = (digit: string) => {
-      const updatedDigits = (centsDigits + digit).replace(/^0+/, '') || digit
-      if (Number.parseInt(updatedDigits, 10) > MAX_AMOUNT_IN_CENTS) {
+    const moveCursorToEnd = () => {
+      const input = internalRef.current
+      if (!input) {
         return
       }
-      skipExternalSyncRef.current = true
-      setCentsDigits(updatedDigits)
-      onChange(centsToDecimalString(updatedDigits))
-    }
-
-    const removeLastDigit = () => {
-      const updatedDigits = centsDigits.slice(0, -1)
-      skipExternalSyncRef.current = true
-      setCentsDigits(updatedDigits)
-      onChange(updatedDigits ? centsToDecimalString(updatedDigits) : '')
+      const len = input.value.length
+      input.setSelectionRange(len, len)
     }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key >= '0' && e.key <= '9') {
         e.preventDefault()
-        appendDigit(e.key)
+        const newDigits = (centsDigits + e.key).replace(/^0+/, '') || e.key
+        if (Number.parseInt(newDigits, 10) > MAX_AMOUNT_IN_CENTS) {
+          return
+        }
+        skipExternalSyncRef.current = true
+        setCentsDigits(newDigits)
+        onChange(centsToDecimalString(newDigits))
       } else if (e.key === 'Backspace') {
         e.preventDefault()
-        removeLastDigit()
+        const newDigits = centsDigits.slice(0, -1)
+        skipExternalSyncRef.current = true
+        setCentsDigits(newDigits)
+        onChange(newDigits ? centsToDecimalString(newDigits) : '')
       }
     }
 
@@ -91,14 +105,20 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
       const char = (e.nativeEvent as InputEvent).data
       if (char && /^[0-9]$/.test(char)) {
         e.preventDefault()
-        appendDigit(char)
+        const newDigits = (centsDigits + char).replace(/^0+/, '') || char
+        if (Number.parseInt(newDigits, 10) > MAX_AMOUNT_IN_CENTS) {
+          return
+        }
+        skipExternalSyncRef.current = true
+        setCentsDigits(newDigits)
+        onChange(centsToDecimalString(newDigits))
       }
     }
 
     return (
       <Input
         id={id}
-        ref={ref}
+        ref={setRef}
         inputMode="numeric"
         placeholder={`${symbol} 0${decimal}00`}
         value={displayValue}
@@ -106,6 +126,7 @@ export const InputCurrency = forwardRef<HTMLInputElement, InputCurrencyProps>(
         onKeyDown={handleKeyDown}
         onBeforeInput={handleBeforeInput}
         onBlur={onBlur}
+        onFocus={moveCursorToEnd}
       />
     )
   },

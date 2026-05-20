@@ -11,6 +11,11 @@ type EventDaySectionProps = {
   onEdit: (event: EventSummary) => void
   onDelete: (eventId: string) => void
   onManageParticipants: (event: EventSummary) => void
+  currentUserId: string | undefined
+  onJoin: (eventId: string) => void
+  onLeave: (eventId: string) => void
+  isJoiningEvent: boolean
+  isLeavingEvent: boolean
 }
 
 export const EventDaySection = ({
@@ -20,6 +25,11 @@ export const EventDaySection = ({
   onEdit,
   onDelete,
   onManageParticipants,
+  currentUserId,
+  onJoin,
+  onLeave,
+  isJoiningEvent,
+  isLeavingEvent,
 }: EventDaySectionProps) => {
   const { formatDate } = useFormatDate()
 
@@ -36,18 +46,26 @@ export const EventDaySection = ({
       </div>
 
       <div className="flex flex-col gap-3">
-        {day.events.map((event, index) => (
-          <EventCard
-            key={event.id}
-            event={event}
-            index={index}
-            participants={participants}
-            canManage={canManageEvent(event.createdBy)}
-            onEdit={() => onEdit(event)}
-            onDelete={() => onDelete(event.id)}
-            onManageParticipants={() => onManageParticipants(event)}
-          />
-        ))}
+        {day.events.map((event, index) => {
+          const isCurrentUserParticipant = !!currentUserId && event.participantsIds.includes(currentUserId)
+          return (
+            <EventCard
+              key={event.id}
+              event={event}
+              index={index}
+              participants={participants}
+              canManage={canManageEvent(event.createdBy)}
+              onEdit={() => onEdit(event)}
+              onDelete={() => onDelete(event.id)}
+              onManageParticipants={() => onManageParticipants(event)}
+              isCurrentUserParticipant={isCurrentUserParticipant}
+              onJoin={() => onJoin(event.id)}
+              onLeave={() => onLeave(event.id)}
+              isJoiningEvent={isJoiningEvent}
+              isLeavingEvent={isLeavingEvent}
+            />
+          )
+        })}
       </div>
     </section>
   )
