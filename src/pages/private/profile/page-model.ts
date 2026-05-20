@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import type { DeleteAccountService } from '@/services/users'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -10,6 +11,7 @@ type UseProfilePageModelProps = {
 
 export const useProfilePageModel = ({ deleteAccountService }: UseProfilePageModelProps) => {
   const navigate = useNavigate()
+  const { errorHandler } = useErrorHandler()
   const userSummary = useAuthStore(s => s.userSummary)
   const clearAuthState = useAuthStore(s => s.clearAuthState)
 
@@ -21,6 +23,7 @@ export const useProfilePageModel = ({ deleteAccountService }: UseProfilePageMode
       clearAuthState()
       navigate({ to: '/login' })
     },
+    onError: errorHandler,
   })
 
   const handleDeleteAccount = () => {
@@ -28,8 +31,11 @@ export const useProfilePageModel = ({ deleteAccountService }: UseProfilePageMode
   }
 
   const handleConfirmDelete = async () => {
-    await deleteAccount()
-    setIsDeleteDialogOpen(false)
+    try {
+      await deleteAccount()
+    } finally {
+      setIsDeleteDialogOpen(false)
+    }
   }
 
   const handleCloseDialog = () => {
