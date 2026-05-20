@@ -266,6 +266,7 @@
   'Brief description of the place': string
   'Average cost': string
   'Edit': string
+  'Change': string
   'Close': string
   'In this event': string
   'Add participants': string
@@ -276,6 +277,7 @@
   'Event removed successfully': string
   'Participants added to event': string
   'Participant removed from event': string
+  'Register expense': string
   // #endregion
   'Delete expense': string
   'Are you sure you want to delete this expense? This action cannot be undone.': string
@@ -305,6 +307,17 @@
   'Total trip expense': string
   'Total': string
   'Expense added successfully': string
+  'Link event': string
+  'Search events...': string
+  'No events found': string
+  'Register expense from event': string
+  'Choose an event to use its participants in this expense.': string
+  'Loading events...': string
+  'No events registered in this trip yet.': string
+  'Continue': string
+  'Participants from event': string
+  'Related event': string
+  'eventDateFormat': string
   'Transport': string
   'Food': string
   'Accommodation': string
@@ -376,4 +389,8 @@
   'You are now the trip admin': string
   'Zoom': string
   '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.': string
+  'Join event': string
+  'Leave event': string
+  'You joined the event': string
+  'You left the event': string
 }

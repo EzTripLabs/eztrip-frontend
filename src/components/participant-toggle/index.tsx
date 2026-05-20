@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { AppAvatar } from '@/components/avatar'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { Checkbox } from '../ui/checkbox'
@@ -7,6 +8,7 @@ type ParticipantToggleProps = {
   isSelected?: boolean
   isDisabled?: boolean
   onToggle: () => void
+  rightContent?: ReactNode
 }
 
 export const ParticipantToggle = ({
@@ -14,12 +16,13 @@ export const ParticipantToggle = ({
   isSelected = false,
   isDisabled = false,
   onToggle,
+  rightContent,
 }: ParticipantToggleProps) => {
   return (
     <label
       key={participant.userId}
       htmlFor={participant.userId}
-      className="px-3 py-2 grid grid-cols-[20px_36px_1fr] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
+      className="px-3 py-2 grid grid-cols-[20px_36px_1fr_auto] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
       aria-disabled={isDisabled}
     >
       <Checkbox
@@ -33,6 +36,8 @@ export const ParticipantToggle = ({
       <AppAvatar avatar={participant.avatar} size="lg" alt={participant.name} />
 
       <span className="text-sm truncate">{participant.name}</span>
+
+      {rightContent}
     </label>
   )
 }

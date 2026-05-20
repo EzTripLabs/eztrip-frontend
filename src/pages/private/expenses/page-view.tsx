@@ -1,7 +1,9 @@
 import { useNavigate } from '@tanstack/react-router'
+import { differenceInDays } from 'date-fns'
 import {
   BanknoteArrowDownIcon,
   BusIcon,
+  CalendarHeartIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
@@ -23,10 +25,10 @@ import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { formatCurrency } from '@/utils/format-currency'
 import type { useExpensesPageModel } from './page-model'
 
 const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {
@@ -76,7 +78,11 @@ export const ExpensesPageView = ({
   }
 
   if (!tripSummary) {
-    navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/expenses' })
+    navigate({
+      to: '/trips/$tripId/not-found',
+      params: params => params,
+      from: '/trips/$tripId/expenses',
+    })
     return
   }
 
@@ -227,6 +233,7 @@ const ExpensesDonutChart = ({
   currency: string
 }) => {
   const { t } = useTranslation()
+  const formatCurrency = useFormatCurrency()
 
   const { chartData, chartConfig } = useMemo(() => {
     const entries = Object.entries(categoryTotals)
@@ -300,7 +307,9 @@ const ExpensesDonutChart = ({
             <div key={category} className="flex items-center gap-1.5">
               <div
                 className="size-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: categoryColors[category] ?? fallbackColor }}
+                style={{
+                  backgroundColor: categoryColors[category] ?? fallbackColor,
+                }}
               />
               <span className="text-xs text-muted-foreground">{t(CATEGORY_ICONS[category]?.label ?? category)}</span>
             </div>
@@ -314,6 +323,7 @@ const ExpensesDonutChart = ({
 const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: () => void }) => {
   const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
   const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
 
   return (
     <button
@@ -327,14 +337,22 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
 
       <div className="flex-1 min-w-0 flex flex-col">
         <span className="text-sm font-medium truncate">{expense.title}</span>
-        <span className="text-xs text-muted-foreground">{formatDate(new Date(expense.createdAt), 'EEEE, HH:mm')}</span>
+        <span className="text-xs text-muted-foreground">
+          {formatDate(
+            new Date(expense.createdAt),
+            differenceInDays(new Date(), new Date(expense.createdAt)) > 7 ? 'dd/MM/yyyy' : 'EEEE, HH:mm',
+          )}
+        </span>
       </div>
 
       <div className="flex flex-col items-end shrink-0">
         <span className="text-sm font-semibold">{formatCurrency(expense.totalAmount, expense.currency)}</span>
-        <div className="flex items-center gap-0.5 text-muted-foreground">
-          <UsersIcon className="size-3" />
-          <span className="text-xs">{expense.participantsCount}</span>
+        <div className="flex items-center gap-1 text-muted-foreground">
+          {expense.relatedEvent && <CalendarHeartIcon className="size-3.5 text-primary" />}
+          <div className="flex items-center gap-0.5">
+            <UsersIcon className="size-3" />
+            <span className="text-xs">{expense.participantsCount}</span>
+          </div>
         </div>
       </div>
     </button>
@@ -358,6 +376,7 @@ const ExpenseDetailDialog = ({
 }) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
 
   if (!expense) {
     return null
@@ -406,6 +425,15 @@ const ExpenseDetailDialog = ({
               <span className="text-sm truncate">{payer?.name ?? '-'}</span>
             </div>
           </div>
+
+          {expense.relatedEvent && (
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-muted-foreground shrink-0">{t('Related event')}</span>
+              <div className="flex-1 min-w-0 overflow-hidden text-right">
+                <p className="text-sm break-all line-clamp-1">{expense.relatedEvent.name}</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <Separator />

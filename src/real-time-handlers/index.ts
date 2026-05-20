@@ -13,6 +13,9 @@ import {
   accessRequestRejectedHandler,
 } from './access-requests/access-request-rejected-handler'
 import { type AccessRequestedMessage, accessRequestedHandler } from './access-requests/access-requested-handler'
+import { type ExpenseCreatedMessage, expenseCreatedHandler } from './expenses/expense-created-handler'
+import { type ExpenseDeletedMessage, expenseDeletedHandler } from './expenses/expense-deleted-handler'
+import { type ExpenseUpdatedMessage, expenseUpdatedHandler } from './expenses/expense-updated-handler'
 import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
@@ -35,6 +38,9 @@ enum RealTimeMessageType {
   AccessRequested = 'AccessRequested',
   AccessRequestAccepted = 'AccessRequestAccepted',
   AccessRequestRejected = 'AccessRequestRejected',
+  ExpenseCreated = 'ExpenseCreated',
+  ExpenseUpdated = 'ExpenseUpdated',
+  ExpenseDeleted = 'ExpenseDeleted',
   AdminTransferred = 'AdminTransferred',
   ForceLogout = 'ForceLogout',
 }
@@ -61,6 +67,9 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.AccessRequested]: AccessRequestedMessage
   [RealTimeMessageType.AccessRequestAccepted]: AccessRequestAcceptedMessage
   [RealTimeMessageType.AccessRequestRejected]: AccessRequestRejectedMessage
+  [RealTimeMessageType.ExpenseCreated]: ExpenseCreatedMessage
+  [RealTimeMessageType.ExpenseUpdated]: ExpenseUpdatedMessage
+  [RealTimeMessageType.ExpenseDeleted]: ExpenseDeletedMessage
   [RealTimeMessageType.AdminTransferred]: AdminTransferredMessage
   [RealTimeMessageType.ForceLogout]: ForceLogoutMessage
 }
@@ -81,6 +90,9 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.AccessRequested]: accessRequestedHandler,
   [RealTimeMessageType.AccessRequestAccepted]: accessRequestAcceptedHandler,
   [RealTimeMessageType.AccessRequestRejected]: accessRequestRejectedHandler,
+  [RealTimeMessageType.ExpenseCreated]: expenseCreatedHandler,
+  [RealTimeMessageType.ExpenseUpdated]: expenseUpdatedHandler,
+  [RealTimeMessageType.ExpenseDeleted]: expenseDeletedHandler,
   [RealTimeMessageType.AdminTransferred]: adminTransferredHandler,
   [RealTimeMessageType.ForceLogout]: forceLogoutHandler,
 }

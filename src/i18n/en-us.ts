@@ -292,6 +292,7 @@ export const translationEnUs: TranslationContract = {
   'Add': 'Add',
   'Cancel': 'Cancel',
   'Edit': 'Edit',
+  'Change': 'Change',
   'Delete': 'Delete',
   'Close': 'Close',
   'In this event': 'In this event',
@@ -303,6 +304,7 @@ export const translationEnUs: TranslationContract = {
   'Event removed successfully': 'Event removed successfully',
   'Participants added to event': 'Participants added to event',
   'Participant removed from event': 'Participant removed from event',
+  'Register expense': 'Register expense',
   // #endregion
   'Delete expense': 'Delete expense',
   'Are you sure you want to delete this expense? This action cannot be undone.':
@@ -329,6 +331,18 @@ export const translationEnUs: TranslationContract = {
   'Total trip expense': 'Total trip expense',
   'Total': 'Total',
   'Expense added successfully': 'Expense added successfully',
+  'Link event': 'Link event',
+  'Search events...': 'Search events...',
+  'No events found': 'No events found',
+  'Register expense from event': 'Register expense from event',
+  'Choose an event to use its participants in this expense.':
+    'Choose an event to use its participants in this expense.',
+  'Loading events...': 'Loading events...',
+  'No events registered in this trip yet.': 'No events registered in this trip yet.',
+  'Continue': 'Continue',
+  'Participants from event': 'Participants from event',
+  'Related event': 'Related event',
+  'eventDateFormat': 'PP',
   'Transport': 'Transport',
   'Food': 'Food',
   'Accommodation': 'Accommodation',
@@ -405,4 +419,8 @@ export const translationEnUs: TranslationContract = {
   'Zoom': 'Zoom',
   '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.':
     '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.',
+  'Join event': 'Join event',
+  'Leave event': 'Leave event',
+  'You joined the event': 'You joined the event',
+  'You left the event': 'You left the event',
 }

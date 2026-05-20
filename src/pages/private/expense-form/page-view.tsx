@@ -18,7 +18,9 @@ import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
+import { EventPickerDialog } from './_components/event-picker-dialog'
 import type { useExpenseFormPageModel } from './page-model'
 
 const EXPENSE_CATEGORIES: {
@@ -81,14 +83,23 @@ export const ExpenseFormPageView = ({
   isUpdatingExpense,
   isExpenseLoading,
   participants,
+  tripEvents,
   selectedParticipantIds,
   toggleParticipant,
-  lockedParticipantId,
   navigate,
   canAddExpense,
   canManageExpense,
+  hasLinkedEvent,
+  linkedEvent,
+  isEventPickerOpen,
+  setIsEventPickerOpen,
+  eventSearch,
+  setEventSearch,
+  handleLinkEvent,
+  handleClearLinkedEvent,
 }: ReturnType<typeof useExpenseFormPageModel>) => {
   const { t } = useTranslation()
+  const formatCurrency = useFormatCurrency()
 
   const titleId = useId()
   const descriptionId = useId()
@@ -96,7 +107,14 @@ export const ExpenseFormPageView = ({
 
   const selectedCategory = useWatch({ control, name: 'category' })
   const selectedCurrency = useWatch({ control, name: 'currency' })
+  const totalAmountWatched = useWatch({ control, name: 'totalAmount' })
   const placeholders = categoryPlaceholders[selectedCategory] ?? defaultPlaceholder
+
+  const totalCents = Math.round((Number(totalAmountWatched) || 0) * 100)
+  const perParticipantAmount =
+    selectedParticipantIds.length > 0 ? Math.floor(totalCents / selectedParticipantIds.length) / 100 : 0
+  const formatAmountPreview = (amount: number) =>
+    amount > 0 ? formatCurrency(amount, selectedCurrency || 'BRL') : null
 
   if (!tripSummary && !isTripLoading) {
     navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/expenses/add' })
@@ -225,18 +243,57 @@ export const ExpenseFormPageView = ({
             </div>
 
             <Field>
+              <div className="flex items-center justify-between gap-3">
+                <FieldLabel>{t('Related event')}</FieldLabel>
+
+                {hasLinkedEvent && (
+                  <Button type="button" variant="ghost" size="sm" onClick={handleClearLinkedEvent}>
+                    {t('Remove')}
+                  </Button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="w-full rounded-md border border-border bg-card px-3 py-3 text-left"
+                onClick={() => setIsEventPickerOpen(true)}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">{linkedEvent?.name ?? t('Link event')}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {linkedEvent
+                        ? t('Participants from event')
+                        : t('Choose an event to use its participants in this expense.')}
+                    </p>
+                  </div>
+
+                  <span className="text-xs text-muted-foreground">{t(linkedEvent ? 'Change' : 'Add')}</span>
+                </div>
+              </button>
+            </Field>
+
+            <Field>
               <FieldLabel>{t('Participants')}</FieldLabel>
 
               <div className="flex flex-col gap-2">
-                {participants.map(participant => (
-                  <ParticipantToggle
-                    key={participant.userId}
-                    participant={participant}
-                    isSelected={selectedParticipantIds.includes(participant.userId)}
-                    isDisabled={participant.userId === lockedParticipantId}
-                    onToggle={() => toggleParticipant(participant.userId)}
-                  />
-                ))}
+                {participants.map(participant => {
+                  const isSelected = selectedParticipantIds.includes(participant.userId)
+                  const previewLabel = isSelected ? formatAmountPreview(perParticipantAmount) : null
+                  return (
+                    <ParticipantToggle
+                      key={participant.userId}
+                      participant={participant}
+                      isSelected={isSelected}
+                      onToggle={() => toggleParticipant(participant.userId)}
+                      rightContent={
+                        previewLabel ? (
+                          <span className="text-sm font-medium text-foreground">{previewLabel}</span>
+                        ) : null
+                      }
+                    />
+                  )
+                })}
               </div>
 
               <FieldError>{t(errors.participantIds?.message ?? '')}</FieldError>
@@ -251,6 +308,17 @@ export const ExpenseFormPageView = ({
           </Button>
         </section>
       </form>
+
+      <EventPickerDialog
+        isOpen={isEventPickerOpen}
+        onClose={() => setIsEventPickerOpen(false)}
+        events={tripEvents}
+        participants={participants}
+        search={eventSearch}
+        onSearchChange={setEventSearch}
+        onSelectEvent={handleLinkEvent}
+        isLoading={isExpenseLoading}
+      />
     </div>
   )
 }
