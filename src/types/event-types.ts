@@ -1,5 +1,7 @@
 export type AvgCost = 'low' | 'medium' | 'high'
 
+export type EventStatus = 'past' | 'ongoing' | 'upcoming'
+
 export type EventSummary = {
   id: string
   name: string
@@ -12,7 +14,11 @@ export type EventSummary = {
   participantsIds: string[]
 }
 
+export type EventWithStatus = EventSummary & {
+  status: EventStatus
+}
+
 export type EventsGroupedByDate = {
   date: string
-  events: EventSummary[]
+  events: EventWithStatus[]
 }

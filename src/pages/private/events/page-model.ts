@@ -20,7 +20,13 @@ import type {
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
-import type { AvgCost, EventSummary, EventsGroupedByDate as EventsGroupedByDay } from '@/types/event-types'
+import type {
+  AvgCost,
+  EventStatus,
+  EventSummary,
+  EventWithStatus,
+  EventsGroupedByDate as EventsGroupedByDay,
+} from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
 
@@ -35,7 +41,29 @@ type UseEventsPageModelProps = {
   removeEventParticipantService: RemoveEventParticipantService
 }
 
-const groupEventsByDay = (events: EventSummary[]): EventsGroupedByDay[] => {
+const getEventStatus = (event: EventSummary, now: number): EventStatus => {
+  const startTime = new Date(event.startAt).getTime()
+  const endTime = event.endAt ? new Date(event.endAt).getTime() : startTime
+
+  if (endTime < now) {
+    return 'past'
+  }
+
+  if (startTime <= now && now <= endTime) {
+    return 'ongoing'
+  }
+
+  return 'upcoming'
+}
+
+const enrichEventsWithStatus = (events: EventSummary[]): EventWithStatus[] => {
+  const now = Date.now()
+  const sorted = [...events].sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
+
+  return sorted.map(event => ({ ...event, status: getEventStatus(event, now) }))
+}
+
+const groupEventsByDay = (events: EventWithStatus[]): EventsGroupedByDay[] => {
   const groups = new Map<string, EventsGroupedByDay>()
 
   for (const event of events) {
@@ -308,11 +336,17 @@ export const useEventsPageModel = ({
 
     setEditingEvent(event)
 
-    // Slices assumem o formato ISO UTC "YYYY-MM-DDTHH:mm:ss[.fff]Z" vindo do backend
+    // O backend armazena em UTC. O form opera com horário/data local, então
+    // convertemos antes de preencher. Sem isso o usuário vê o horário em UTC
+    // e ao salvar o `buildUTCDate...` aplica o offset uma segunda vez (bug
+    // de double-offset que faz o horário "andar" a cada save).
+    const startAtLocal = new Date(event.startAt)
+    const endAtLocal = event.endAt ? new Date(event.endAt) : null
+
     form.reset({
-      date: event.startAt.slice(0, 10),
-      startTime: event.startAt.slice(11, 16),
-      endTime: event.endAt?.slice(11, 16),
+      date: format(startAtLocal, 'yyyy-MM-dd'),
+      startTime: format(startAtLocal, 'HH:mm'),
+      endTime: endAtLocal ? format(endAtLocal, 'HH:mm') : undefined,
       name: event.name,
       address: event.address ?? '',
       description: event.description ?? '',
@@ -332,7 +366,7 @@ export const useEventsPageModel = ({
 
   const isSubmittingForm = isAddEventLoading || isUpdateEventLoading
 
-  const eventsGroupedByDay = groupEventsByDay(events ?? [])
+  const eventsGroupedByDay = groupEventsByDay(enrichEventsWithStatus(events ?? []))
 
   return {
     tripSummary,

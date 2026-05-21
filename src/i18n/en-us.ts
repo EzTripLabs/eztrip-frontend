@@ -409,6 +409,8 @@ export const translationEnUs: TranslationContract = {
   'Leave event': 'Leave event',
   'You joined the event': 'You joined the event',
   'You left the event': 'You left the event',
+  'Past': 'Past',
+  'Happening now': 'Happening now',
   'Your name': 'Your name',
   'Zoom': 'Zoom',
 }

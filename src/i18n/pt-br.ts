@@ -410,6 +410,8 @@ export const translationPtBr: TranslationContract = {
   'Leave event': 'Sair do evento',
   'You joined the event': 'Você entrou no evento',
   'You left the event': 'Você saiu do evento',
+  'Past': 'Já passou',
+  'Happening now': 'Acontecendo agora',
   'Your name': 'Seu nome',
   'Zoom': 'Zoom',
 }

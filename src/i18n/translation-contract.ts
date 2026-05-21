@@ -382,6 +382,8 @@
   'Leave event': string
   'You joined the event': string
   'You left the event': string
+  'Past': string
+  'Happening now': string
   'Your name': string
   'Zoom': string
 }

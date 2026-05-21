@@ -2,6 +2,7 @@ import { CalendarDaysIcon } from 'lucide-react'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { EventSummary, EventsGroupedByDate } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
+import { cn } from '@/lib/utils'
 import { EventCard } from './event-card'
 
 type EventDaySectionProps = {
@@ -33,10 +34,17 @@ export const EventDaySection = ({
 }: EventDaySectionProps) => {
   const { formatDate } = useFormatDate()
 
+  const isAllPast = day.events.every(event => event.status === 'past')
+
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full">
+        <div
+          className={cn(
+            'flex items-center gap-1.5 px-3 py-1.5 rounded-full',
+            isAllPast ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary',
+          )}
+        >
           <CalendarDaysIcon className="size-3.5 shrink-0" />
 
           <span className="text-xs font-semibold">{formatDate(day.date, 'P')}</span>
@@ -52,6 +60,7 @@ export const EventDaySection = ({
             <EventCard
               key={event.id}
               event={event}
+              status={event.status}
               index={index}
               participants={participants}
               canManage={canManageEvent(event.createdBy)}
