@@ -9,7 +9,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerT
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
-import { AI_EVENT_TYPES, getEventTypeLabel, type EventType } from '@/types/event-types'
+import { AI_EVENT_TYPES, type EventType, getEventTypeLabel } from '@/types/event-types'
 
 const EVENTS_PER_DAY_OPTIONS = [1, 2, 3] as const
 
@@ -185,4 +185,3 @@ export const GenerateEventsDrawer = ({
     </Drawer>
   )
 }
-

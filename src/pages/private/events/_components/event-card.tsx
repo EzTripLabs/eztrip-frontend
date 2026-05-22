@@ -19,7 +19,7 @@ import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { cn } from '@/lib/utils'
-import { getEventTypeLabel, isKnownEventType, type EventStatus, type EventSummary } from '@/types/event-types'
+import { type EventStatus, type EventSummary, getEventTypeLabel, isKnownEventType } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 
 const costConfig: Record<string, { label: string; className: string }> = {

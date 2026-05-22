@@ -22,8 +22,8 @@ import type {
 import type { GetTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
 import {
-  EVENT_TYPES,
   type AvgCost,
+  EVENT_TYPES,
   type EventStatus,
   type EventSummary,
   type EventsGroupedByDate as EventsGroupedByDay,
@@ -174,8 +174,7 @@ export const useEventsPageModel = ({
     return end < start
   }
 
-  const isEventTypeSlug = (value: string): boolean =>
-    (EVENT_TYPES as readonly string[]).includes(value)
+  const isEventTypeSlug = (value: string): boolean => (EVENT_TYPES as readonly string[]).includes(value)
 
   // Converte a dupla (eventType, customType) do form pra string única `type` enviada ao backend.
   // - eventType vazio → undefined (omite)
@@ -183,7 +182,9 @@ export const useEventsPageModel = ({
   // - eventType === 'other' + customType vazio → 'other'
   // - eventType ∈ EVENT_TYPES (não-other) → eventType
   const resolveTypeForRequest = (eventType: string | undefined, customType: string | undefined): string | undefined => {
-    if (!eventType) return undefined
+    if (!eventType) {
+      return undefined
+    }
     if (eventType === 'other') {
       const trimmed = customType?.trim()
       return trimmed || 'other'

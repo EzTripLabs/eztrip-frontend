@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { EVENT_TYPES, getEventTypeLabel, type AvgCost, type EventType } from '@/types/event-types'
+import { type AvgCost, EVENT_TYPES, type EventType, getEventTypeLabel } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import type { useEventsPageModel } from '../page-model'
 
@@ -316,12 +316,7 @@ const CustomTypeField = ({ control, register }: CustomTypeFieldProps) => {
   return (
     <Field>
       <FieldLabel>{t('Custom type')}</FieldLabel>
-      <Input
-        type="text"
-        placeholder={t('e.g. Picnic at the park')}
-        maxLength={60}
-        {...register('customType')}
-      />
+      <Input type="text" placeholder={t('e.g. Picnic at the park')} maxLength={60} {...register('customType')} />
     </Field>
   )
 }
