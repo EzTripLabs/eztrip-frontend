@@ -1,17 +1,29 @@
 import { PopoverClose, PopoverContent } from '@radix-ui/react-popover'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { EllipsisVerticalIcon, Settings2Icon, ShareIcon, UserXIcon } from 'lucide-react'
+import { EllipsisVerticalIcon, MailIcon, Settings2Icon, ShareIcon, UserXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AccessRequestsDrawer } from '@/components/access-requests-drawer'
 import { AppAvatar } from '@/components/avatar'
+import { EmailInvitationDrawer } from '@/components/email-invitation-drawer'
 import { PageHeader } from '@/components/page-header'
 import { ShareInvitationLinkDrawer } from '@/components/share-invitation-link-drawer'
 import { Button } from '@/components/ui/button'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
+import type {
+  GetEmailInvitationsService,
+  RevokeEmailInvitationService,
+  SendEmailInvitationsService,
+} from '@/services/email-invitations'
 import type { ParticipantSummary } from '@/types/participant-types'
 import type { useParticipantsPageModel } from './page-model'
+
+type ParticipantsPageViewProps = ReturnType<typeof useParticipantsPageModel> & {
+  sendEmailInvitationsService: SendEmailInvitationsService
+  getEmailInvitationsService: GetEmailInvitationsService
+  revokeEmailInvitationService: RevokeEmailInvitationService
+}
 
 export const ParticipantsPageView = ({
   tripSummary,
@@ -25,7 +37,10 @@ export const ParticipantsPageView = ({
   participants,
   removeParticipant,
   openParticipantPermissions,
-}: ReturnType<typeof useParticipantsPageModel>) => {
+  sendEmailInvitationsService,
+  getEmailInvitationsService,
+  revokeEmailInvitationService,
+}: ParticipantsPageViewProps) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { showAccessRequests } = useSearch({ from: '/private/trips/$tripId/participants' })
@@ -59,10 +74,21 @@ export const ParticipantsPageView = ({
             >
               <Button className="w-full aria-expanded:hidden">
                 <ShareIcon className="size-5" />
-
                 <span>{t('Share invitation link')}</span>
               </Button>
             </ShareInvitationLinkDrawer>
+
+            <EmailInvitationDrawer
+              tripId={tripSummary?.id ?? ''}
+              sendEmailInvitationsService={sendEmailInvitationsService}
+              getEmailInvitationsService={getEmailInvitationsService}
+              revokeEmailInvitationService={revokeEmailInvitationService}
+            >
+              <Button className="w-full" variant="outline">
+                <MailIcon className="size-5" />
+                <span>{t('Invite by email')}</span>
+              </Button>
+            </EmailInvitationDrawer>
           </section>
         )}
 
@@ -107,7 +133,9 @@ const ParticipantListItem = ({
       <AppAvatar avatar={participant.avatar} size="2xl" />
 
       <div className="flex flex-col">
-        <span className="text-base text-card-foreground">{isCurrentUser ? t('You') : participant.name}</span>
+        <span className="text-base text-card-foreground" data-testid="participant-name">
+          {isCurrentUser ? t('You') : participant.name}
+        </span>
 
         <span className="text-xs text-muted-foreground">{participant.isAdmin ? t('Admin') : t('Member')}</span>
       </div>

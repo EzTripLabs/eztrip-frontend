@@ -10,11 +10,12 @@ import { Input } from '@/components/ui/input'
 export const emailSchema = z.email().trim().toLowerCase()
 
 type EmailListManagerProps = {
+  invitedEmails?: string[]
   selectedEmails: string[]
   onChange: (emails: string[]) => void
 }
 
-export const EmailListManager = ({ selectedEmails, onChange }: EmailListManagerProps) => {
+export const EmailListManager = ({ invitedEmails = [], selectedEmails, onChange }: EmailListManagerProps) => {
   const { t } = useTranslation()
 
   const [emailInput, setEmailInput] = useState('')
@@ -40,12 +41,23 @@ export const EmailListManager = ({ selectedEmails, onChange }: EmailListManagerP
 
   const isValidEmail = emailSchema.safeParse(emailInput).success
 
+  const alreadyInvited = invitedEmails.includes(emailInput)
+
   const alreadyAdded = selectedEmails.includes(emailInput)
 
-  const isValidToAdd = isValidEmail && alreadyAdded === false
+  const isValidToAdd = isValidEmail && alreadyAdded === false && alreadyInvited === false
+
+  const errorMessage =
+    emailInput && !isValidEmail
+      ? t('Invalid email')
+      : alreadyInvited
+        ? t('This email already has a pending invitation')
+        : alreadyAdded
+          ? t('Email already added')
+          : ''
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="w-full flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <Input
@@ -78,7 +90,7 @@ export const EmailListManager = ({ selectedEmails, onChange }: EmailListManagerP
           </Button>
         </div>
 
-        {alreadyAdded && <FieldError>{t('Email already added')}</FieldError>}
+        {errorMessage && <FieldError>{errorMessage}</FieldError>}
       </div>
 
       {selectedEmails.length > 0 && (

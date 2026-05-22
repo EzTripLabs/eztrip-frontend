@@ -1,3 +1,8 @@
+import {
+  getEmailInvitationsService,
+  revokeEmailInvitationService,
+  sendEmailInvitationsService,
+} from '@/services/email-invitations'
 import { removeParticipantService } from '@/services/participants'
 import { generateInvitationLinkService } from '@/services/trip-invitations'
 import { getTripByIdService } from '@/services/trips'
@@ -15,5 +20,12 @@ export const ParticipantsPage = () => {
     removeParticipantService,
   })
 
-  return <ParticipantsPageView {...props} />
+  return (
+    <ParticipantsPageView
+      {...props}
+      sendEmailInvitationsService={sendEmailInvitationsService}
+      getEmailInvitationsService={getEmailInvitationsService}
+      revokeEmailInvitationService={revokeEmailInvitationService}
+    />
+  )
 }
