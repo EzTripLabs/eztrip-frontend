@@ -45,7 +45,7 @@ export function DateRangePicker({ placeholder, selected, onChange }: DateRangePi
             className="w-full justify-between font-normal"
             data-testid="date-range-picker-trigger"
           >
-            <span className={cn('text-base', hasDateSelected ? 'text-foreground' : 'text-muted-foreground')}>
+            <span className={cn('text-base md:text-sm', hasDateSelected ? 'text-foreground' : 'text-muted-foreground')}>
               {hasDateSelected ? getFormattedDate() : placeholder}
             </span>
             <ChevronDownIcon />

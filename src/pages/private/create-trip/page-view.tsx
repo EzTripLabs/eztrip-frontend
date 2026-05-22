@@ -1,7 +1,9 @@
+import { MailIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { DateRangePicker } from '@/components/date-range-picker'
+import { EmailListManager } from '@/components/email-list-manager'
 import { Button } from '@/components/ui/button'
 import {
   Field,
@@ -15,7 +17,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { FormStepsIndicator } from './_components/form-steps-indicator'
-import type { useCreateTripModel } from './page-model'
+import { type useCreateTripModel } from './page-model'
 
 export const CreateTripPageView = ({
   register,
@@ -145,9 +147,32 @@ export const CreateTripPageView = ({
               </FieldGroup>
             )}
 
+            {/* STEP 3 - Email Invitations */}
+            {step === 3 && (
+              <FieldGroup className="flex-1" data-testid="form-step-3">
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <MailIcon className="size-8 text-muted-foreground" />
+
+                  <FieldLegend className="m-0">{t('Invite people by email (optional)')}</FieldLegend>
+
+                  <FieldDescription>
+                    {t('They will receive an invitation email and can join the trip directly.')}
+                  </FieldDescription>
+                </div>
+
+                <Controller
+                  control={control}
+                  name="invitedEmails"
+                  render={({ field: { value, onChange } }) => (
+                    <EmailListManager selectedEmails={value} onChange={onChange} />
+                  )}
+                />
+              </FieldGroup>
+            )}
+
             <div className="flex flex-col gap-4">
               <Button type="submit" variant="default" className="w-full" data-testid="submit-button">
-                {t(step === maxStep ? 'Finish' : 'Next')}
+                {t(step === maxStep ? 'Create trip' : 'Next')}
               </Button>
 
               <Button type="button" variant="secondary" className="w-full" onClick={backStep} data-testid="back-button">

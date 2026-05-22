@@ -17,6 +17,7 @@ describe('<CreateTripPage />', () => {
   const ComponentToRender = () => {
     const props = useCreateTripModel({
       createTripService: createTripServiceMock,
+      sendEmailInvitationsService: vi.fn(),
     })
 
     return <CreateTripPageView {...props} />
@@ -56,6 +57,12 @@ describe('<CreateTripPage />', () => {
     await fillStep1()
     await userEvent.click(screen.getByTestId('submit-button'))
     await waitFor(() => screen.getByTestId('form-step-2'))
+  }
+
+  const goToStep3 = async () => {
+    await goToStep2()
+    await userEvent.click(screen.getByTestId('submit-button'))
+    await waitFor(() => screen.getByTestId('form-step-3'))
   }
 
   describe('initial render', () => {
@@ -102,7 +109,7 @@ describe('<CreateTripPage />', () => {
           )
         }
       }
-      expect(screen.getByTestId('submit-button')).toHaveTextContent('Finish')
+      expect(screen.getByTestId('submit-button')).toHaveTextContent('Next')
     })
 
     it('should go back to step 1 and preserve data', async () => {
@@ -135,11 +142,20 @@ describe('<CreateTripPage />', () => {
     it('should submit and call createTripService', async () => {
       createTripServiceMock.mockImplementation(async () => ({ tripId: '1' }))
       await setup()
-      await goToStep2()
+      await goToStep3()
 
       await userEvent.click(screen.getByTestId('submit-button'))
 
       expect(createTripServiceMock).toHaveBeenCalled()
+    })
+
+    it('should render step 3 correctly', async () => {
+      await setup()
+      await goToStep3()
+
+      expect(screen.getByTestId('form-step-3')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('email@example.com')).toBeInTheDocument()
+      expect(screen.getByTestId('submit-button')).toHaveTextContent('Create trip')
     })
   })
 })

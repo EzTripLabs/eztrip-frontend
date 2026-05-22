@@ -3,7 +3,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { z } from 'zod'
+import { emailSchema } from '@/components/email-list-manager'
+import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import type { SendEmailInvitationsService } from '@/services/email-invitations'
 import type { CreateTripService } from '@/services/trips'
 import { DEFAULT_PERMISSIONS, type Permission, type PermissionKey } from '@/types/permissions-types'
 import { QueryKeys } from '@/types/query-keys'
@@ -43,12 +48,21 @@ const createTripFormSchema = z.object({
       error: 'End date must be after start date',
     }),
   permissions: z.record(z.string(), z.boolean()),
+  invitedEmails: z.array(emailSchema),
 })
 
-const MAX_STEP = 2
+const MAX_STEP = 3
 
-export const useCreateTripModel = ({ createTripService }: { createTripService: CreateTripService }) => {
+type UseCreateTripModelProps = {
+  createTripService: CreateTripService
+  sendEmailInvitationsService: SendEmailInvitationsService
+}
+
+export const useCreateTripModel = ({ createTripService, sendEmailInvitationsService }: UseCreateTripModelProps) => {
+  const { t } = useTranslation()
+
   const navigate = useNavigate()
+
   const [step, setStep] = useState(1)
 
   const {
@@ -59,30 +73,49 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(createTripFormSchema),
-    mode: 'onTouched',
     defaultValues: {
       name: '',
       destination: '',
       period: { startDate: undefined, endDate: undefined },
       permissions: DEFAULT_PERMISSIONS,
+      invitedEmails: [],
     },
   })
 
   const queryClient = useQueryClient()
 
-  const { mutateAsync } = useMutation({
+  const { errorHandler } = useErrorHandler()
+
+  const { mutateAsync: createTripMutation } = useMutation({
     mutationFn: createTripService,
     onSuccess: ({ tripId }) => {
       navigate({ to: '/trips/$tripId', params: { tripId } })
 
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetTrips] })
     },
+    onError: errorHandler,
+  })
+
+  const { mutateAsync: sendEmailInvitationsMutation } = useMutation({
+    mutationFn: sendEmailInvitationsService,
+    onSuccess: ({ sent, errors }) => {
+      if (sent > 0) {
+        toast.success(t('Invitations sent successfully'))
+      }
+
+      if (errors.length > 0) {
+        const errorMessages = errors.map(err => t(err.error, err.errorValues ?? {})).join(', ')
+
+        toast.error(errorMessages)
+      }
+    },
+    onError: errorHandler,
   })
 
   const nextStep = async () => {
     if (step === 1) {
-      // valida os campos do step 1
       const valid = await trigger(['name', 'destination', 'period'])
+
       if (!valid) {
         return
       }
@@ -96,6 +129,7 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
   const backStep = () => {
     if (step > 1) {
       setStep(s => s - 1)
+
       return
     }
 
@@ -105,10 +139,11 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
   const handleSubmit = handleFormSubmit(async values => {
     if (step < MAX_STEP) {
       nextStep()
+
       return
     }
 
-    await mutateAsync({
+    const result = await createTripMutation({
       name: values.name,
       destination: values.destination,
       startAt: values.period.startDate,
@@ -118,6 +153,25 @@ export const useCreateTripModel = ({ createTripService }: { createTripService: C
         value: String(value),
       })) as Permission[],
     })
+
+    if (!result?.tripId) {
+      return
+    }
+
+    if (values.invitedEmails.length > 0) {
+      try {
+        await sendEmailInvitationsMutation({
+          tripId: result?.tripId,
+          emails: values.invitedEmails,
+        })
+      } catch {
+        toast.error(t('Failed to send invitations. Please try again.'))
+      }
+    }
+
+    // navigate({ to: '/trips/$tripId', params: { tripId } })
+
+    // queryClient.invalidateQueries({ queryKey: [QueryKeys.GetTrips] })
   })
 
   return {
