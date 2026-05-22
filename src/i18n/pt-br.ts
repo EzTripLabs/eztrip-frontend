@@ -150,6 +150,40 @@ export const translationPtBr: TranslationContract = {
   'Remove': 'Remover',
   'participant has been removed from the trip': 'O participante foi removido da viagem.',
 
+  'You joined the trip!': 'Você entrou na viagem!',
+  'Accept invitation': 'Aceitar convite',
+  'Joining...': 'Entrando...',
+  'Create trip': 'Criar viagem',
+  'This invitation was sent to a different email address.': 'Este convite foi enviado para um e-mail diferente.',
+  'Invite people by email (optional)': 'Convide pessoas por e-mail (opcional)',
+  'They will receive an invitation email and can join the trip directly.':
+    'Eles receberão um e-mail de convite e poderão entrar na viagem diretamente.',
+  'email@example.com': 'email@example.com',
+  'Invite by email': 'Convidar por e-mail',
+  'Enter the email addresses of the people you want to invite. They will receive an invitation by email.':
+    'Digite os e-mails das pessoas que deseja convidar. Elas receberão um convite por e-mail.',
+  'Send invitations': 'Enviar convites',
+  'Sending...': 'Enviando...',
+  '{{sent}} invitations sent, {{failed}} failed': '{{sent}} convites enviados, {{failed}} falharam',
+  '{{count}} invitations sent successfully!': '{{count}} convites enviados com sucesso!',
+  'Failed to send invitations. Please try again.': 'Falha ao enviar convites. Tente novamente.',
+
+  'Invitations sent successfully': 'Convites enviados com sucesso',
+  'Invitation revoked successfully': 'Convite revogado com sucesso',
+  'Failed to revoke invitation': 'Falha ao revogar convite',
+  'Pending invitations': 'Convites pendentes',
+  'Pending': 'Pendente',
+  'Expires today': 'Expira hoje',
+  'Expires in {{days}} days': 'Expira em {{days}} dias',
+  'Revoke invitation': 'Revogar convite',
+  'Confirm revoke?': 'Confirmar revogação?',
+  'No pending invitations': 'Nenhum convite pendente',
+  'Email already added': 'E-mail já adicionado',
+  'This email already has a pending invitation': 'Este e-mail já possui um convite pendente',
+  'The email {{email}} already has a pending invitation': 'O e-mail {{email}} já possui um convite pendente',
+  'Too many pending invitations for the email {{email}}': 'Muitos convites pendentes para o e-mail {{email}}',
+  'The email {{email}} belongs to a participant of the trip': 'O e-mail {{email}} pertence a um participante da viagem',
+
   // #region Notifications translation keys
   'New trip access request': 'Nova solicitação de acesso à viagem',
   '{{requesterName}} wants to join this trip. Approve or reject the request.':

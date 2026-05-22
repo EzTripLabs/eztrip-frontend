@@ -150,6 +150,41 @@ export const translationEnUs: TranslationContract = {
   'Remove': 'Remove',
   'participant has been removed from the trip': 'participant has been removed from the trip',
 
+  'You joined the trip!': 'You joined the trip!',
+  'Accept invitation': 'Accept invitation',
+  'Joining...': 'Joining...',
+  'Create trip': 'Create trip',
+  'This invitation was sent to a different email address.': 'This invitation was sent to a different email address.',
+  'Invite people by email (optional)': 'Invite people by email (optional)',
+  'They will receive an invitation email and can join the trip directly.':
+    'They will receive an invitation email and can join the trip directly.',
+  'email@example.com': 'email@example.com',
+  'Invite by email': 'Invite by email',
+  'Enter the email addresses of the people you want to invite. They will receive an invitation by email.':
+    'Enter the email addresses of the people you want to invite. They will receive an invitation by email.',
+  'Send invitations': 'Send invitations',
+  'Sending...': 'Sending...',
+  '{{sent}} invitations sent, {{failed}} failed': '{{sent}} invitations sent, {{failed}} failed',
+  '{{count}} invitations sent successfully!': '{{count}} invitations sent successfully!',
+  'Failed to send invitations. Please try again.': 'Failed to send invitations. Please try again.',
+
+  'Invitations sent successfully': 'Invitations sent successfully',
+  'Invitation revoked successfully': 'Invitation revoked successfully',
+  'Failed to revoke invitation': 'Failed to revoke invitation',
+  'Pending invitations': 'Pending invitations',
+  'Pending': 'Pending',
+  'Expires today': 'Expires today',
+  'Expires in {{days}} days': 'Expires in {{days}} days',
+  'Revoke invitation': 'Revoke invitation',
+  'Confirm revoke?': 'Confirm revoke?',
+  'No pending invitations': 'No pending invitations',
+  'Email already added': 'Email already added',
+  'This email already has a pending invitation': 'This email already has a pending invitation',
+  'The email {{email}} already has a pending invitation': 'The email {{email}} already has a pending invitation',
+  'Too many pending invitations for the email {{email}}': 'Too many pending invitations for the email {{email}}',
+  'The email {{email}} belongs to a participant of the trip':
+    'The email {{email}} belongs to a participant of the trip',
+
   // #region Notifications translation keys
   'New trip access request': 'New trip access request',
   '{{requesterName}} wants to join this trip. Approve or reject the request.':
