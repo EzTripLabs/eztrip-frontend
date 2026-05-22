@@ -13,6 +13,18 @@ import {
   accessRequestRejectedHandler,
 } from './access-requests/access-request-rejected-handler'
 import { type AccessRequestedMessage, accessRequestedHandler } from './access-requests/access-requested-handler'
+import {
+  type EmailInvitationAcceptedMessage,
+  emailInvitationAcceptedHandler,
+} from './email-invitations/email-invitation-accepted-handler'
+import {
+  type EmailInvitationCreatedMessage,
+  emailInvitationCreatedHandler,
+} from './email-invitations/email-invitation-created-handler'
+import {
+  type EmailInvitationRevokedMessage,
+  emailInvitationRevokedHandler,
+} from './email-invitations/email-invitation-revoked-handler'
 import { type ExpenseCreatedMessage, expenseCreatedHandler } from './expenses/expense-created-handler'
 import { type ExpenseDeletedMessage, expenseDeletedHandler } from './expenses/expense-deleted-handler'
 import { type ExpenseUpdatedMessage, expenseUpdatedHandler } from './expenses/expense-updated-handler'
@@ -39,6 +51,9 @@ enum RealTimeMessageType {
   ExpenseCreated = 'ExpenseCreated',
   ExpenseUpdated = 'ExpenseUpdated',
   ExpenseDeleted = 'ExpenseDeleted',
+  EmailInvitationCreated = 'EmailInvitationCreated',
+  EmailInvitationRevoked = 'EmailInvitationRevoked',
+  EmailInvitationAccepted = 'EmailInvitationAccepted',
 }
 
 export type RealTimeHandlerResources = {
@@ -66,6 +81,9 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.ExpenseCreated]: ExpenseCreatedMessage
   [RealTimeMessageType.ExpenseUpdated]: ExpenseUpdatedMessage
   [RealTimeMessageType.ExpenseDeleted]: ExpenseDeletedMessage
+  [RealTimeMessageType.EmailInvitationCreated]: EmailInvitationCreatedMessage
+  [RealTimeMessageType.EmailInvitationRevoked]: EmailInvitationRevokedMessage
+  [RealTimeMessageType.EmailInvitationAccepted]: EmailInvitationAcceptedMessage
 }
 
 type RealTimeHandlers = {
@@ -87,6 +105,9 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.ExpenseCreated]: expenseCreatedHandler,
   [RealTimeMessageType.ExpenseUpdated]: expenseUpdatedHandler,
   [RealTimeMessageType.ExpenseDeleted]: expenseDeletedHandler,
+  [RealTimeMessageType.EmailInvitationCreated]: emailInvitationCreatedHandler,
+  [RealTimeMessageType.EmailInvitationRevoked]: emailInvitationRevokedHandler,
+  [RealTimeMessageType.EmailInvitationAccepted]: emailInvitationAcceptedHandler,
 }
 
 const resourcesRef = {

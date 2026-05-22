@@ -11,4 +11,5 @@ export const QueryKeys = {
   GetEvents: 'GetEvents',
   GetExpenses: 'GetExpenses',
   GetExpenseById: 'GetExpenseById',
+  GetEmailInvitations: 'GetEmailInvitations',
 } as const
