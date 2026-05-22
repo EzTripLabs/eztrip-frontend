@@ -65,6 +65,7 @@
   'What is the destination of the trip?': string
   'Period': string
   'Select a date for the trip': string
+  'Select a date range': string
   'Define what each participant can do on the trip, with adjustable permissions': string
   'Permissions can be changed individually later': string
   'Finish': string
@@ -277,6 +278,21 @@
   'Event removed successfully': string
   'Participants added to event': string
   'Participant removed from event': string
+  // Erros do backend de eventos (a chave deve bater exatamente com o `message` retornado)
+  'Trip not found': string
+  'The event date must be between the trip start and end dates': string
+  'The event end time must be after the start time': string
+  'Event not found': string
+  'Participant not found': string
+  'Only the owner or an admin can edit this event': string
+  'Only the owner or an admin can delete this event': string
+  'You can only add yourself to this event': string
+  'You can only remove yourself from this event': string
+  'At least one event type must be provided': string
+  'The range end date must be after the start date': string
+  'The range must be within the trip start and end dates': string
+  'AI did not return any valid suggestions for the given criteria': string
+  'AI service temporarily unavailable. Please try again in a few seconds.': string
   'Register expense': string
   // #endregion
   'Delete expense': string
@@ -384,6 +400,28 @@
   'You left the event': string
   'Past': string
   'Happening now': string
+  'Generate events with AI': string
+  'Choose the date range, how many events per day and the types of experience you want.': string
+  'From': string
+  'To': string
+  'Start date': string
+  'End date': string
+  'Events per day': string
+  'Event types': string
+  'Event type': string
+  'Custom type': string
+  'e.g. Picnic at the park': string
+  'Generate': string
+  'Events generated successfully': string
+  'Select at least one event type': string
+  'Date range is required': string
+  'Underground': string
+  'Gastronomic': string
+  'Adventure': string
+  'Museum': string
+  'Nature': string
+  'Nightlife': string
+  'Cultural': string
   'Your name': string
   'Zoom': string
 }

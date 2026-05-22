@@ -22,8 +22,7 @@ type TripFeedHeroCardProps = {
   onOpenPackingList: () => void
   onAddExpense: () => void
   onAddEvent: () => void
-  onGenerateEvents: () => Promise<void>
-  isGeneratingEvents: boolean
+  onOpenGenerateEvents: () => void
 }
 
 export const TripFeedHeroCard = ({
@@ -40,8 +39,7 @@ export const TripFeedHeroCard = ({
   onOpenPackingList,
   onAddExpense,
   onAddEvent,
-  onGenerateEvents,
-  isGeneratingEvents,
+  onOpenGenerateEvents,
 }: TripFeedHeroCardProps) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
@@ -131,13 +129,7 @@ export const TripFeedHeroCard = ({
             label: canAddEvent ? t('Add event') : t('Open events'),
             onClick: canAddEvent ? onAddEvent : onOpenEvents,
           },
-          secondaryAction: canAddEvent
-            ? {
-                label: isGeneratingEvents ? t('Generating...') : t('Generate with AI'),
-                onClick: onGenerateEvents,
-                disabled: isGeneratingEvents,
-              }
-            : undefined,
+          secondaryAction: canAddEvent ? { label: t('Generate with AI'), onClick: onOpenGenerateEvents } : undefined,
         }
     }
   })()
@@ -186,7 +178,6 @@ export const TripFeedHeroCard = ({
             size="sm"
             variant="outline"
             onClick={heroContent.secondaryAction.onClick}
-            disabled={heroContent.secondaryAction.disabled}
             data-testid="trip-feed-hero-secondary-action"
           >
             {heroContent.secondaryAction.label}

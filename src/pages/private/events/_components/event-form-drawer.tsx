@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns'
 import { useId } from 'react'
-import { Controller } from 'react-hook-form'
+import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { DatePicker } from '@/components/date-picker'
 import { ParticipantToggle } from '@/components/participant-toggle'
@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import type { AvgCost } from '@/types/event-types'
+import { EVENT_TYPES, getEventTypeLabel, type AvgCost, type EventType } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import type { useEventsPageModel } from '../page-model'
 
@@ -141,6 +141,20 @@ export const EventFormDrawer = ({
               />
             </Field>
 
+            <Field>
+              <FieldLabel>
+                {t('Event type')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
+              </FieldLabel>
+
+              <Controller
+                control={control}
+                name="eventType"
+                render={({ field: { value, onChange } }) => <EventTypeSelector value={value} onChange={onChange} />}
+              />
+            </Field>
+
+            <CustomTypeField control={control} register={register} />
+
             {!isEditing && participants.length > 0 && (
               <Field>
                 <FieldLabel>
@@ -249,5 +263,65 @@ const CostSelector = ({
         </button>
       ))}
     </div>
+  )
+}
+
+const EventTypeSelector = ({
+  value,
+  onChange,
+}: {
+  value: string | undefined
+  onChange: (value: EventType | '') => void
+}) => {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {EVENT_TYPES.map(type => {
+        const isSelected = value === type
+        return (
+          <button
+            key={type}
+            type="button"
+            className={cn(
+              'px-3 py-1.5 rounded-full border text-xs font-medium transition-all',
+              isSelected
+                ? 'border-primary bg-primary/10 text-primary'
+                : 'border-border bg-transparent text-muted-foreground hover:bg-accent',
+            )}
+            onClick={() => onChange(isSelected ? '' : type)}
+          >
+            {t(getEventTypeLabel(type))}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// Aparece apenas quando o usuário seleciona o tipo "Other" — permite escrever um valor livre.
+type CustomTypeFieldProps = {
+  control: ReturnType<typeof useEventsPageModel>['form']['control']
+  register: ReturnType<typeof useEventsPageModel>['form']['register']
+}
+
+const CustomTypeField = ({ control, register }: CustomTypeFieldProps) => {
+  const { t } = useTranslation()
+  const eventType = useWatch({ control, name: 'eventType' })
+
+  if (eventType !== 'other') {
+    return null
+  }
+
+  return (
+    <Field>
+      <FieldLabel>{t('Custom type')}</FieldLabel>
+      <Input
+        type="text"
+        placeholder={t('e.g. Picnic at the park')}
+        maxLength={60}
+        {...register('customType')}
+      />
+    </Field>
   )
 }

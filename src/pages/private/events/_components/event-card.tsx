@@ -19,7 +19,7 @@ import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { cn } from '@/lib/utils'
-import type { EventStatus, EventSummary } from '@/types/event-types'
+import { getEventTypeLabel, isKnownEventType, type EventStatus, type EventSummary } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 
 const costConfig: Record<string, { label: string; className: string }> = {
@@ -97,6 +97,15 @@ export const EventCard = ({
   const { formatDate } = useFormatDate()
 
   const cost = costConfig?.[event?.metadata?.avgCost]
+  // metadata.activityType pode ser um slug do catálogo (ex: "gastronomic") ou um texto livre
+  // que o usuário escreveu quando escolheu "Outro" (ex: "Picnic at the park").
+  // Para slugs conhecidos usamos a tradução; para texto livre usamos o valor literal.
+  const rawEventType = event?.metadata?.activityType
+  const eventTypeLabel = rawEventType
+    ? isKnownEventType(rawEventType)
+      ? t(getEventTypeLabel(rawEventType))
+      : rawEventType
+    : null
 
   const itemParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
   const isSelfActionPending = isJoiningEvent || isLeavingEvent
@@ -132,17 +141,25 @@ export const EventCard = ({
 
           {/* Conteúdo do card — z-10 garante que fica acima do blob */}
           <div className="relative z-10 flex flex-col gap-2">
-            {statusBadge && (
-              <div className="flex">
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full',
-                    statusBadge.className,
-                  )}
-                >
-                  {StatusIcon && <StatusIcon className="size-3 shrink-0" />}
-                  {t(statusBadge.label)}
-                </span>
+            {(statusBadge || eventTypeLabel) && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {statusBadge && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full',
+                      statusBadge.className,
+                    )}
+                  >
+                    {StatusIcon && <StatusIcon className="size-3 shrink-0" />}
+                    {t(statusBadge.label)}
+                  </span>
+                )}
+
+                {eventTypeLabel && (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-accent/60 text-accent-foreground">
+                    {eventTypeLabel}
+                  </span>
+                )}
               </div>
             )}
             <div className="flex items-start justify-between gap-2">

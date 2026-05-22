@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useParams } from '@tanstack/react-router'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { addDays, format, parseISO } from 'date-fns'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -13,6 +13,7 @@ import type {
   AddEventParticipantsService,
   AddEventService,
   DeleteEventService,
+  GenerateEventsRequest,
   GenerateEventsService,
   GetEventsService,
   RemoveEventParticipantService,
@@ -20,12 +21,13 @@ import type {
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
-import type {
-  AvgCost,
-  EventStatus,
-  EventSummary,
-  EventWithStatus,
-  EventsGroupedByDate as EventsGroupedByDay,
+import {
+  EVENT_TYPES,
+  type AvgCost,
+  type EventStatus,
+  type EventSummary,
+  type EventsGroupedByDate as EventsGroupedByDay,
+  type EventWithStatus,
 } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
@@ -88,10 +90,27 @@ const eventFormSchema = z.object({
   endTime: z.string().optional().or(z.literal('')),
   startTime: z.string().min(1, { message: 'Time is required' }),
   avgCost: z.enum(['', 'low', 'medium', 'high']).optional(),
+  // 'eventType' guarda o slug (do catálogo EVENT_TYPES) OU '' quando não foi definido.
+  // 'customType' guarda o texto livre quando eventType === 'other'.
+  eventType: z.string().optional().or(z.literal('')),
+  customType: z.string().max(60).optional().or(z.literal('')),
   participantIds: z.array(z.string()).optional(),
 })
 
 export type EventFormValues = z.infer<typeof eventFormSchema>
+
+const EMPTY_EVENT_FORM: EventFormValues = {
+  date: '',
+  startTime: '',
+  endTime: '',
+  name: '',
+  address: '',
+  description: '',
+  avgCost: undefined,
+  eventType: '',
+  customType: '',
+  participantIds: [],
+}
 
 export const useEventsPageModel = ({
   getTripByIdService,
@@ -104,7 +123,9 @@ export const useEventsPageModel = ({
   removeEventParticipantService,
 }: UseEventsPageModelProps) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { tripId } = useParams({ from: '/private/trips/$tripId/events' })
+  const { drawer: autoOpenDrawer } = useSearch({ from: '/private/trips/$tripId/events' })
   const { errorHandler } = useErrorHandler()
   const queryClient = useQueryClient()
   const { hasPermission, canManageEvent } = usePermissions({ tripId })
@@ -121,6 +142,7 @@ export const useEventsPageModel = ({
   const participants = tripSummary?.participants ?? []
 
   const [isEventDrawerOpen, setIsEventDrawerOpen] = useState(false)
+  const [isGenerateDrawerOpen, setIsGenerateDrawerOpen] = useState(false)
   const [editingEvent, setEditingEvent] = useState<EventSummary | null>(null)
   const [managingParticipantsItemId, setManagingParticipantsItemId] = useState<string | null>(null)
 
@@ -131,11 +153,11 @@ export const useEventsPageModel = ({
   })
 
   const { mutate: generateEvents, isPending: isGenerating } = useMutation({
-    mutationFn: () => generateEventsService(tripId),
+    mutationFn: (body: GenerateEventsRequest) => generateEventsService(tripId, body),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-
-      toast.success(t('Event generated successfully'))
+      toast.success(t('Events generated successfully'))
+      setIsGenerateDrawerOpen(false)
     },
     onError(error) {
       errorHandler(error)
@@ -145,20 +167,28 @@ export const useEventsPageModel = ({
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     mode: 'onTouched',
-    defaultValues: {
-      date: '',
-      startTime: '',
-      endTime: '',
-      name: '',
-      address: '',
-      description: '',
-      avgCost: undefined,
-      participantIds: [],
-    },
+    defaultValues: EMPTY_EVENT_FORM,
   })
 
   const isEndTimeNextDay = (start: string, end: string) => {
     return end < start
+  }
+
+  const isEventTypeSlug = (value: string): boolean =>
+    (EVENT_TYPES as readonly string[]).includes(value)
+
+  // Converte a dupla (eventType, customType) do form pra string única `type` enviada ao backend.
+  // - eventType vazio → undefined (omite)
+  // - eventType === 'other' + customType com texto → usa customType
+  // - eventType === 'other' + customType vazio → 'other'
+  // - eventType ∈ EVENT_TYPES (não-other) → eventType
+  const resolveTypeForRequest = (eventType: string | undefined, customType: string | undefined): string | undefined => {
+    if (!eventType) return undefined
+    if (eventType === 'other') {
+      const trimmed = customType?.trim()
+      return trimmed || 'other'
+    }
+    return eventType
   }
 
   const buildRequestBody = (values: EventFormValues) => {
@@ -175,6 +205,7 @@ export const useEventsPageModel = ({
       startAt: buildUTCDateFromSeparatedDateAndTime(values.date, values.startTime),
       endAt: values.endTime ? buildUTCDateFromSeparatedDateAndTime(endDate, values.endTime) : undefined,
       avgCost: values.avgCost || undefined,
+      activityType: resolveTypeForRequest(values.eventType, values.customType),
       participantIds: values.participantIds ?? [],
     }
   }
@@ -310,24 +341,15 @@ export const useEventsPageModel = ({
     },
   })
 
-  const openAddDrawer = () => {
+  const openAddDrawer = useCallback(() => {
     if (!canAddEvent) {
       return
     }
 
     setEditingEvent(null)
-    form.reset({
-      date: '',
-      startTime: '',
-      endTime: '',
-      name: '',
-      address: '',
-      description: '',
-      avgCost: undefined,
-      participantIds: [],
-    })
+    form.reset(EMPTY_EVENT_FORM)
     setIsEventDrawerOpen(true)
-  }
+  }, [canAddEvent, form])
 
   const openEditDrawer = (event: EventSummary) => {
     if (!canManageEvent(event.createdBy)) {
@@ -343,6 +365,15 @@ export const useEventsPageModel = ({
     const startAtLocal = new Date(event.startAt)
     const endAtLocal = event.endAt ? new Date(event.endAt) : null
 
+    // Mapeia o `metadata.activityType` (string) pra dupla (eventType, customType):
+    // - se for slug conhecido → eventType = slug, customType = ''
+    // - se for string custom → eventType = 'other', customType = string
+    // - se ausente → ambos vazios
+    const storedType = event.metadata?.activityType ?? ''
+    const isKnownSlug = isEventTypeSlug(storedType)
+    const eventTypeValue = !storedType ? '' : isKnownSlug ? storedType : 'other'
+    const customTypeValue = !storedType || isKnownSlug ? '' : storedType
+
     form.reset({
       date: format(startAtLocal, 'yyyy-MM-dd'),
       startTime: format(startAtLocal, 'HH:mm'),
@@ -351,10 +382,40 @@ export const useEventsPageModel = ({
       address: event.address ?? '',
       description: event.description ?? '',
       avgCost: event.metadata?.avgCost as AvgCost,
+      eventType: eventTypeValue,
+      customType: customTypeValue,
     })
 
     setIsEventDrawerOpen(true)
   }
+
+  // Auto-abre o drawer correto quando a rota recebe ?drawer=add ou ?drawer=generate.
+  // Usado pelos CTAs do TripFeedHeroCard / TripFeedCard na tela inicial da viagem,
+  // que navegam pra cá e querem que o drawer já apareça aberto (sem clique extra).
+  //
+  // Importante: só agimos quando `canAddEvent` é true. Enquanto as permissões ainda
+  // estão carregando (cache frio / acesso direto), `canAddEvent` é false — nesse caso
+  // saímos cedo SEM limpar a URL, pra não perder o param antes de poder abrir o drawer.
+  // Quando as permissões resolvem, o efeito re-roda (canAddEvent é dependência), abre o
+  // drawer e só então limpa o search param.
+  useEffect(() => {
+    if (!autoOpenDrawer || !canAddEvent) {
+      return
+    }
+
+    if (autoOpenDrawer === 'generate') {
+      setIsGenerateDrawerOpen(true)
+    } else if (autoOpenDrawer === 'add') {
+      openAddDrawer()
+    }
+
+    navigate({
+      to: '/trips/$tripId/events',
+      params: { tripId },
+      search: {},
+      replace: true,
+    })
+  }, [autoOpenDrawer, canAddEvent, tripId, navigate, openAddDrawer])
 
   const handleEventFormSubmit = form.handleSubmit(values => {
     if (editingEvent) {
@@ -378,6 +439,8 @@ export const useEventsPageModel = ({
     eventsGroupedByDay,
     generateEvents,
     isGenerating,
+    isGenerateDrawerOpen,
+    setIsGenerateDrawerOpen,
     isEventDrawerOpen,
     setIsEventDrawerOpen,
     editingEvent,
