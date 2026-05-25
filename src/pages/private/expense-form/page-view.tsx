@@ -13,10 +13,11 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
@@ -104,6 +105,7 @@ export const ExpenseFormPageView = ({
   const titleId = useId()
   const descriptionId = useId()
   const amountId = useId()
+  const privateId = useId()
 
   const selectedCategory = useWatch({ control, name: 'category' })
   const selectedCurrency = useWatch({ control, name: 'currency' })
@@ -243,34 +245,50 @@ export const ExpenseFormPageView = ({
             </div>
 
             <Field>
-              <div className="flex items-center justify-between gap-3">
-                <FieldLabel>{t('Related event')}</FieldLabel>
-
-                {hasLinkedEvent && (
+              {hasLinkedEvent && (
+                <div className="flex items-center justify-end">
                   <Button type="button" variant="ghost" size="sm" onClick={handleClearLinkedEvent}>
                     {t('Remove')}
                   </Button>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="w-full rounded-md border border-border bg-card px-3 py-3 text-left"
-                onClick={() => setIsEventPickerOpen(true)}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{linkedEvent?.name ?? t('Link event')}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {linkedEvent
-                        ? t('Participants from event')
-                        : t('Choose an event to use its participants in this expense.')}
-                    </p>
-                  </div>
-
-                  <span className="text-xs text-muted-foreground">{t(linkedEvent ? 'Change' : 'Add')}</span>
                 </div>
-              </button>
+              )}
+
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-base font-medium truncate">{linkedEvent?.name ?? t('Link event')}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {linkedEvent
+                      ? t('Participants from event')
+                      : t('Choose an event to use its participants in this expense.')}
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => setIsEventPickerOpen(true)}
+                >
+                  {t(linkedEvent ? 'Change' : 'Add')}
+                </Button>
+              </div>
+            </Field>
+
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel htmlFor={privateId} className="text-sm font-medium">
+                  {t('Private expense')}
+                </FieldLabel>
+                <FieldDescription className="text-xs">{t('Only you can see this expense')}</FieldDescription>
+              </FieldContent>
+              <Controller
+                control={control}
+                name="isPrivate"
+                render={({ field: { value, onChange } }) => (
+                  <Switch id={privateId} checked={value} onCheckedChange={onChange} />
+                )}
+              />
             </Field>
 
             <Field>

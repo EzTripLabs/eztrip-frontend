@@ -23,4 +23,5 @@ export type ExpenseSummary = {
   participantsCount: number
   totalOwed: number
   relatedEvent?: ExpenseEventReference | null
+  isPrivate: boolean
 }

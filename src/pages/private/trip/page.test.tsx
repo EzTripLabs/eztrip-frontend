@@ -106,6 +106,7 @@ const createExpense = (overrides: Partial<ExpenseSummary> = {}): ExpenseSummary 
   assignments: [],
   participantsCount: 2,
   totalOwed: 120,
+  isPrivate: false,
   ...overrides,
 })
 
