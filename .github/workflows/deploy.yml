@@ -34,6 +34,11 @@ jobs:
           node-version: 24.15.0
           cache: "pnpm"
 
+      # ✅ Aprova builds nativos
+      - name: Allow native build dependencies
+        run: |
+          pnpm config set only-built-dependencies "@swc/core esbuild"
+
       # 📥 Install
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
