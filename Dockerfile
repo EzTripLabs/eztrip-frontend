@@ -1,5 +1,5 @@
 # ---------- STAGE 1: build ----------
-FROM node:20-alpine AS builder
+FROM node:24.15.0-alpine AS builder
 
 # Habilita pnpm
 RUN corepack enable
