@@ -25,7 +25,7 @@ export function RootComponent() {
       <Outlet />
       <Toaster />
       <ReactQueryDevtools buttonPosition="bottom-left" />
-      <TanStackRouterDevtools position="bottom-right" />
+      <TanStackRouterDevtools position="top-right" />
     </>
   )
 }

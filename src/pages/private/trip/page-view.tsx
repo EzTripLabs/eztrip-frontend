@@ -26,8 +26,6 @@ export const TripPageView = ({
   latestExpense,
   packingSummary,
   remainingTimeLabel,
-  generateEvents,
-  isGeneratingEvents,
   changeLanguage,
   logout,
 }: ReturnType<typeof useTripPageModel>) => {
@@ -97,9 +95,20 @@ export const TripPageView = ({
                 params: { tripId: tripSummary.id },
               })
             }
-            onAddEvent={() => navigate({ to: '/trips/$tripId/events', params: { tripId: tripSummary.id } })}
-            onGenerateEvents={generateEvents}
-            isGeneratingEvents={isGeneratingEvents}
+            onAddEvent={() =>
+              navigate({
+                to: '/trips/$tripId/events',
+                params: { tripId: tripSummary.id },
+                search: { drawer: 'add' },
+              })
+            }
+            onOpenGenerateEvents={() =>
+              navigate({
+                to: '/trips/$tripId/events',
+                params: { tripId: tripSummary.id },
+                search: { drawer: 'generate' },
+              })
+            }
           />
         </section>
 
@@ -134,16 +143,22 @@ export const TripPageView = ({
                     navigate({
                       to: '/trips/$tripId/events',
                       params: { tripId: tripSummary.id },
+                      // Em "Add event" abre o drawer de adicionar; nos demais casos só navega.
+                      search: !nextEvent && !lastEvent && canAddEvent ? { drawer: 'add' } : {},
                     }),
                   testId: 'trip-feed-card-event-primary-action',
                 }}
                 secondaryAction={
                   !nextEvent && !lastEvent && canAddEvent
                     ? {
-                        label: isGeneratingEvents ? t('Generating...') : t('Generate with AI'),
-                        onClick: generateEvents,
+                        label: t('Generate with AI'),
+                        onClick: () =>
+                          navigate({
+                            to: '/trips/$tripId/events',
+                            params: { tripId: tripSummary.id },
+                            search: { drawer: 'generate' },
+                          }),
                         testId: 'trip-feed-card-event-secondary-action',
-                        disabled: isGeneratingEvents,
                       }
                     : undefined
                 }

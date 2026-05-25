@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { PlusIcon } from 'lucide-react'
+import { PlusIcon, SparklesIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { EventFormDrawer } from './_components/event-form-drawer'
 import { EventParticipantsManagerDrawer } from './_components/event-participants-manager-drawer'
 import { EventsEmptyState } from './_components/events-empty-state'
 import { EventsPageLoading } from './_components/events-page-loading'
+import { GenerateEventsDrawer } from './_components/generate-events-drawer'
 import type { useEventsPageModel } from './page-model'
 
 export const EventsPageView = ({
@@ -20,6 +21,8 @@ export const EventsPageView = ({
   eventsGroupedByDay,
   generateEvents,
   isGenerating,
+  isGenerateDrawerOpen,
+  setIsGenerateDrawerOpen,
   isEventDrawerOpen,
   setIsEventDrawerOpen,
   editingEvent,
@@ -60,7 +63,7 @@ export const EventsPageView = ({
 
       {!hasEvent && (
         <EventsEmptyState
-          onGenerate={generateEvents}
+          onGenerate={() => setIsGenerateDrawerOpen(true)}
           isGenerating={isGenerating}
           onAddManually={openAddDrawer}
           showActions={canAddEvent}
@@ -91,13 +94,39 @@ export const EventsPageView = ({
       )}
 
       {hasEvent && canAddEvent && (
-        <section className="w-full p-4">
-          <Button className="w-full" onClick={openAddDrawer}>
+        <section className="w-full p-4 flex flex-row gap-2">
+          <Button className="flex-1" onClick={openAddDrawer}>
             <PlusIcon className="size-4" />
             {t('Add event')}
           </Button>
+
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t('Generate with AI')}
+            title={t('Generate with AI')}
+            onClick={() => setIsGenerateDrawerOpen(true)}
+          >
+            <SparklesIcon className="size-4" />
+          </Button>
         </section>
       )}
+
+      <GenerateEventsDrawer
+        isOpen={isGenerateDrawerOpen}
+        onOpenChange={setIsGenerateDrawerOpen}
+        onSubmit={values =>
+          generateEvents({
+            startAt: values.startAt.toISOString(),
+            endAt: values.endAt.toISOString(),
+            eventsPerDay: values.eventsPerDay,
+            eventTypes: values.eventTypes,
+          })
+        }
+        isGenerating={isGenerating}
+        tripStartAt={tripSummary?.startAt}
+        tripEndAt={tripSummary?.endAt}
+      />
 
       <EventFormDrawer
         isOpen={isEventDrawerOpen}

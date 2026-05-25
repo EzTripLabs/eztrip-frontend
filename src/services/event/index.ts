@@ -9,10 +9,17 @@ export const getEventsService: GetEventsService = async (tripId, signal) => {
   return data?.events ?? []
 }
 
-export type GenerateEventsService = (tripId: string) => Promise<void>
+export type GenerateEventsRequest = {
+  startAt: string
+  endAt: string
+  eventsPerDay: number
+  eventTypes: string[]
+}
 
-export const generateEventsService: GenerateEventsService = async tripId => {
-  const { data } = await eztripApi.post(`/trips/${tripId}/events/generate`)
+export type GenerateEventsService = (tripId: string, body: GenerateEventsRequest) => Promise<{ tripId: string }>
+
+export const generateEventsService: GenerateEventsService = async (tripId, body) => {
+  const { data } = await eztripApi.post(`/trips/${tripId}/events/generate`, body)
 
   return data
 }
@@ -24,6 +31,7 @@ export type AddEventRequest = {
   address?: string
   description?: string
   avgCost?: AvgCost
+  activityType?: string
   participantIds?: string[]
 }
 
@@ -42,6 +50,7 @@ export type UpdateEventRequest = {
   address?: string
   description?: string
   avgCost?: AvgCost
+  activityType?: string
 }
 
 export type UpdateEventService = (tripId: string, eventId: string, body: UpdateEventRequest) => Promise<void>
