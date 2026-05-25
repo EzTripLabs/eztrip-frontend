@@ -284,7 +284,7 @@ const EventTypeSelector = ({
             key={type}
             type="button"
             className={cn(
-              'px-3 py-1.5 rounded-full border text-xs font-medium transition-all',
+              'px-3 py-1.5 rounded-full border text-sm font-medium transition-all',
               isSelected
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-transparent text-muted-foreground hover:bg-accent',

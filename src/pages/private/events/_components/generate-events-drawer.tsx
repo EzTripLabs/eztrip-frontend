@@ -5,7 +5,15 @@ import type { DateRange } from 'react-day-picker'
 import { useTranslation } from 'react-i18next'
 import { DateRangePicker } from '@/components/date-range-picker'
 import { Button } from '@/components/ui/button'
-import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
@@ -92,19 +100,19 @@ export const GenerateEventsDrawer = ({
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange}>
       <DrawerContent>
-        <DrawerHeader>
+        <DrawerHeader className="items-center gap-2">
           <DrawerTitle className="flex items-center gap-2">
-            <SparklesIcon className="size-4 text-primary" />
+            <SparklesIcon className="size-5" />
             {t('Generate events with AI')}
           </DrawerTitle>
+
+          <DrawerDescription className="text-xs text-muted-foreground">
+            {t('Choose the date range, how many events per day and the types of experience you want.')}
+          </DrawerDescription>
         </DrawerHeader>
 
         <div className="flex flex-col flex-1 overflow-y-auto">
           <FieldGroup className="px-4 pb-4 flex-1">
-            <p className="text-xs text-muted-foreground">
-              {t('Choose the date range, how many events per day and the types of experience you want.')}
-            </p>
-
             <Field>
               <FieldLabel>{t('Period')}</FieldLabel>
               <DateRangePicker
@@ -151,7 +159,7 @@ export const GenerateEventsDrawer = ({
                       key={type}
                       type="button"
                       className={cn(
-                        'px-3 py-1.5 rounded-full border text-xs font-medium transition-all',
+                        'px-3 py-1.5 rounded-full border text-sm font-medium transition-all',
                         isSelected
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-border bg-transparent text-muted-foreground hover:bg-accent',
@@ -171,7 +179,7 @@ export const GenerateEventsDrawer = ({
 
         <DrawerFooter>
           <Button type="button" className="w-full" disabled={isGenerating} onClick={handleSubmit}>
-            {isGenerating ? <Spinner className="size-4" /> : <SparklesIcon className="size-4" />}
+            {isGenerating ? <Spinner className="size-5" /> : <SparklesIcon className="size-5" />}
             {isGenerating ? t('Generating...') : t('Generate')}
           </Button>
 

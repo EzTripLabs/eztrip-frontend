@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AppAvatar } from '@/components/avatar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -71,8 +72,8 @@ const statusBadgeConfig: Record<
 }
 
 // Bolha colorida desfocada no canto direito do card (estética glassmorphism).
-// past = blob neutro cinza; ongoing = blob roxo (destaque); upcoming = blob azul sutil.
-const blobColorByStatus: Record<EventStatus, string> = {
+// past = bubble neutro cinza; ongoing = bubble roxo (destaque); upcoming = bubble azul sutil.
+const bubbleColorByStatus: Record<EventStatus, string> = {
   past: 'bg-muted-foreground/20',
   ongoing: 'bg-primary/40',
   upcoming: 'bg-blue-400/30 dark:bg-blue-500/25',
@@ -113,7 +114,7 @@ export const EventCard = ({
   const isPast = status === 'past'
   const statusBadge = statusBadgeConfig[status]
   const StatusIcon = statusBadge?.icon
-  const blobColor = blobColorByStatus[status]
+  const bubbleColor = bubbleColorByStatus[status]
 
   return (
     <div className="relative flex gap-3">
@@ -136,32 +137,11 @@ export const EventCard = ({
         <div className="relative w-full rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm bg-card/80 backdrop-blur-sm overflow-hidden border border-border/50">
           {/* Bolha colorida desfocada no canto direito */}
           <div
-            className={cn('absolute -right-10 -top-10 size-32 rounded-full blur-3xl pointer-events-none', blobColor)}
+            className={cn('absolute -right-10 -top-10 size-32 rounded-full blur-3xl pointer-events-none', bubbleColor)}
           />
 
-          {/* Conteúdo do card — z-10 garante que fica acima do blob */}
+          {/* Conteúdo do card — z-10 garante que fica acima do bubble */}
           <div className="relative z-10 flex flex-col gap-2">
-            {(statusBadge || eventTypeLabel) && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {statusBadge && (
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full',
-                      statusBadge.className,
-                    )}
-                  >
-                    {StatusIcon && <StatusIcon className="size-3 shrink-0" />}
-                    {t(statusBadge.label)}
-                  </span>
-                )}
-
-                {eventTypeLabel && (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-accent/60 text-accent-foreground">
-                    {eventTypeLabel}
-                  </span>
-                )}
-              </div>
-            )}
             <div className="flex items-start justify-between gap-2">
               <h3
                 className={cn(
@@ -245,6 +225,26 @@ export const EventCard = ({
               )}
             </div>
 
+            <div className="w-full grid grid-cols-[minmax(auto,max-content)_auto] gap-2">
+              {statusBadge && (
+                <span
+                  className={cn(
+                    'max-w-max inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full truncate',
+                    statusBadge.className,
+                  )}
+                >
+                  {StatusIcon && <StatusIcon className="size-4 shrink-0" />}
+                  {t(statusBadge.label)}
+                </span>
+              )}
+
+              {eventTypeLabel && (
+                <Badge variant="outline" className="w-full max-w-max inline truncate">
+                  {eventTypeLabel}
+                </Badge>
+              )}
+            </div>
+
             {event.description && (
               <p className="text-xs text-muted-foreground leading-relaxed wrap-break-word">{event.description}</p>
             )}
@@ -258,7 +258,7 @@ export const EventCard = ({
             )}
 
             {!isPast && (
-              <div className="pt-1 border-t border-border">
+              <div className="pt-3 border-t border-border">
                 {isCurrentUserParticipant ? (
                   <Button
                     type="button"
