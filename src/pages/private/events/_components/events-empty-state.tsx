@@ -30,17 +30,22 @@ export const EventsEmptyState = ({ onGenerate, isGenerating, onAddManually, show
       </div>
 
       {showActions && (
-        <div className="w-full max-w-xs flex flex-col gap-3">
-          <Button size="lg" className="w-full gap-2" onClick={onGenerate} disabled={isGenerating}>
-            {isGenerating ? <Spinner className="size-4" /> : <SparklesIcon className="size-4" />}
-
-            <span>{isGenerating ? t('Generating...') : t('Generate with AI')}</span>
-          </Button>
-
-          <Button size="lg" variant="outline" className="w-full gap-2" onClick={onAddManually}>
+        <div className="w-full max-w-xs flex flex-row gap-3">
+          <Button size="lg" className="flex-1 gap-2" onClick={onAddManually}>
             <PlusIcon className="size-4" />
 
             <span>{t('Add event')}</span>
+          </Button>
+
+          <Button
+            size="icon-lg"
+            variant="outline"
+            aria-label={t('Generate with AI')}
+            title={t('Generate with AI')}
+            onClick={onGenerate}
+            disabled={isGenerating}
+          >
+            {isGenerating ? <Spinner className="size-4" /> : <SparklesIcon className="size-4" />}
           </Button>
         </div>
       )}
