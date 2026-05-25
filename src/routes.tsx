@@ -233,10 +233,15 @@ const participantPermissionsRoute = createRoute({
   component: () => <ParticipantPermissionsPage />,
 })
 
+const eventsRouteSearchSchema = z.object({
+  drawer: z.enum(['add', 'generate']).optional().catch(undefined),
+})
+
 const eventRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/events',
   component: () => <EventsPage />,
+  validateSearch: eventsRouteSearchSchema,
 })
 
 const expensesRoute = createRoute({

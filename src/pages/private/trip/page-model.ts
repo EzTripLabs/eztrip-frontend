@@ -1,11 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { type LogoutService } from '@/services/auth'
-import type { GenerateEventsService, GetEventsService } from '@/services/event'
+import type { GetEventsService } from '@/services/event'
 import type { GetExpensesService } from '@/services/expenses'
 import type { GetPackingListService } from '@/services/packing-lists'
 import type { GetTripByIdService } from '@/services/trips'
@@ -46,7 +45,6 @@ type UseTripPageModelProps = {
   getExpensesService: GetExpensesService
   getEventsService: GetEventsService
   getPackingListService: GetPackingListService
-  generateEventsService: GenerateEventsService
   changeLanguageService: ChangeLanguageService
   changeLanguageState: (language: string) => void
   logoutService: LogoutService
@@ -178,7 +176,6 @@ export const useTripPageModel = ({
   getExpensesService,
   getEventsService,
   getPackingListService,
-  generateEventsService,
   changeLanguageService,
   changeLanguageState,
   logoutService,
@@ -187,7 +184,6 @@ export const useTripPageModel = ({
   const navigate = useNavigate()
   const { i18n, t } = useTranslation()
   const { errorHandler } = useErrorHandler()
-  const queryClient = useQueryClient()
 
   const { tripId } = useParams({ from: '/private/trips/$tripId' })
 
@@ -213,15 +209,6 @@ export const useTripPageModel = ({
     queryKey: [QueryKeys.GetPackingList, tripId],
     queryFn: ({ signal }) => getPackingListService(tripId, signal),
     enabled: !!tripId,
-  })
-
-  const { mutateAsync: generateEvents, isPending: isGeneratingEvents } = useMutation({
-    mutationFn: () => generateEventsService(tripId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-      toast.success(t('Event generated successfully'))
-    },
-    onError: errorHandler,
   })
 
   const { mutateAsync: logout } = useMutation({
@@ -275,8 +262,6 @@ export const useTripPageModel = ({
     logout,
     nextEvent,
     lastEvent,
-    generateEvents,
-    isGeneratingEvents,
     latestExpense,
     packingSummary,
     remainingTimeLabel,
