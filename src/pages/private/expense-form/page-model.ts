@@ -238,7 +238,6 @@ export const useExpenseFormPageModel = ({
     isTripLoading,
     isEventLoading,
     isEditMode,
-    hasLinkedEvent,
     register: form.register,
     control: form.control,
     errors: form.formState.errors,
