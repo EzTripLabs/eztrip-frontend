@@ -11,7 +11,8 @@ import type { useLoginPageModel } from './page-model'
 export const LoginPageView = ({
   register,
   handleSubmit,
-  errors,
+  fieldErrors,
+  errorMessage,
   isPending,
   continueWithGoogle,
 }: ReturnType<typeof useLoginPageModel>) => {
@@ -44,7 +45,7 @@ export const LoginPageView = ({
               {...register('email')}
             />
 
-            <FieldError data-testid="email-error">{t(errors.email?.message ?? '')}</FieldError>
+            <FieldError data-testid="email-error">{t(fieldErrors.email?.message ?? '')}</FieldError>
           </Field>
 
           <Field>
@@ -58,8 +59,10 @@ export const LoginPageView = ({
               {...register('password')}
             />
 
-            <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
+            <FieldError data-testid="password-error">{t(fieldErrors.password?.message ?? '')}</FieldError>
           </Field>
+
+          {errorMessage && <FieldError>{t(errorMessage)}</FieldError>}
 
           <Link
             to="/forgot-password"
