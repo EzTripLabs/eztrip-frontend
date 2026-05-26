@@ -7,7 +7,7 @@ import {
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
-  LockIcon,
+  LockKeyholeIcon,
   PencilIcon,
   ShoppingBagIcon,
   TicketIcon,
@@ -331,7 +331,7 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <span className="text-sm font-medium truncate">{expense.title}</span>
+        <span className="text-sm truncate">{expense.title}</span>
         <span className="text-xs text-muted-foreground">
           {formatDate(
             new Date(expense.createdAt),
@@ -340,13 +340,13 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
         </span>
       </div>
 
-      <div className="flex flex-col items-end shrink-0">
+      <div className="flex flex-col items-end gap-1 shrink-0">
         <span className="text-sm font-semibold">{formatCurrency(expense.totalAmount, expense.currency)}</span>
         <div className="flex items-center gap-1 text-muted-foreground">
-          {expense.isPrivate && <LockIcon className="size-3.5 text-primary" />}
-          {expense.relatedEvent && <CalendarHeartIcon className="size-3.5 text-primary" />}
+          {expense.isPrivate && <LockKeyholeIcon className="size-4" />}
+          {expense.relatedEvent && <CalendarHeartIcon className="size-4" />}
           <div className="flex items-center gap-0.5">
-            <UsersIcon className="size-3" />
+            <UsersIcon className="size-4" />
             <span className="text-xs">{expense.participantsCount}</span>
           </div>
         </div>
