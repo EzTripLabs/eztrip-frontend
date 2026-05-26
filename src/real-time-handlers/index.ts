@@ -20,11 +20,13 @@ import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
 } from './notifications/notification-created-handler'
+import { type AdminTransferredMessage, adminTransferredHandler } from './participants/admin-transferred-handler'
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
 import { type PermissionsUpdatedMessage, permissionsUpdatedHandler } from './permissions/permissions-updated-handler'
 import { type TripDeletedMessage, tripDeletedHandler } from './trips/trip-deleted-handler'
 import { type TripUpdatedMessage, tripUpdatedHandler } from './trips/trip-updated-handler'
+import { type ForceLogoutMessage, forceLogoutHandler } from './user/force-logout-handler'
 
 enum RealTimeMessageType {
   TripDeleted = 'TripDeleted',
@@ -39,6 +41,8 @@ enum RealTimeMessageType {
   ExpenseCreated = 'ExpenseCreated',
   ExpenseUpdated = 'ExpenseUpdated',
   ExpenseDeleted = 'ExpenseDeleted',
+  AdminTransferred = 'AdminTransferred',
+  ForceLogout = 'ForceLogout',
 }
 
 export type RealTimeHandlerResources = {
@@ -66,6 +70,8 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.ExpenseCreated]: ExpenseCreatedMessage
   [RealTimeMessageType.ExpenseUpdated]: ExpenseUpdatedMessage
   [RealTimeMessageType.ExpenseDeleted]: ExpenseDeletedMessage
+  [RealTimeMessageType.AdminTransferred]: AdminTransferredMessage
+  [RealTimeMessageType.ForceLogout]: ForceLogoutMessage
 }
 
 type RealTimeHandlers = {
@@ -87,6 +93,8 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.ExpenseCreated]: expenseCreatedHandler,
   [RealTimeMessageType.ExpenseUpdated]: expenseUpdatedHandler,
   [RealTimeMessageType.ExpenseDeleted]: expenseDeletedHandler,
+  [RealTimeMessageType.AdminTransferred]: adminTransferredHandler,
+  [RealTimeMessageType.ForceLogout]: forceLogoutHandler,
 }
 
 const resourcesRef = {

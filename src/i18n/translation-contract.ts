@@ -394,6 +394,17 @@
   'Profile updated successfully': string
   'Remove account': string
   'Settings': string
+  'Your name': string
+  'Your account has been permanently deleted.': string
+  'Confirmation keyword': string
+  'Delete account': string
+  'New trip admin': string
+  'Since {{previousAdminName}} left, you are now the admin of this trip.': string
+  'To confirm, type {{keyword}}. This action cannot be undone.': string
+  'Type {{keyword}} to confirm': string
+  'You are now the trip admin': string
+  'Zoom': string
+  '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.': string
   'Join event': string
   'Leave event': string
   'You joined the event': string
@@ -422,6 +433,4 @@
   'Nature': string
   'Nightlife': string
   'Cultural': string
-  'Your name': string
-  'Zoom': string
 }
