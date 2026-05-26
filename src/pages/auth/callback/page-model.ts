@@ -13,8 +13,7 @@ export const useAuthCallbackPageModel = ({ refreshService }: { refreshService: R
   // biome-ignore lint/correctness/useExhaustiveDependencies: Deve executar apenas ao montar
   useLayoutEffect(() => {
     if (error) {
-      errorHandler(error)
-      navigate({ to: '/login', search: { redirectTo } })
+      navigate({ to: '/login', search: { redirectTo, error } })
       return
     }
 

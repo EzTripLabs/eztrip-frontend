@@ -5,7 +5,6 @@ import { groupedPermissions } from '@/pages/private/create-trip/page-model'
 import type { GetTripByIdService, GetTripPermissionsService, UpdateTripPermissionsService } from '@/services/trips'
 import type { Permission } from '@/types/permissions-types'
 import type { TripSummary } from '@/types/trip-types'
-import { sleep } from '@/utils/sleep'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
 import { useTripPermissionsPageModel } from './page-model'
 import { TripPermissionsPageView } from './page-view'
@@ -228,7 +227,9 @@ describe('<TripPermissionsPage />', () => {
   })
 
   it('disables save button while saving', async () => {
-    updateTripPermissionsServiceMock.mockImplementation(() => sleep(200))
+    const saveDeferred = createDeferred<void>()
+
+    updateTripPermissionsServiceMock.mockImplementationOnce(() => saveDeferred.promise)
 
     await setup()
 
@@ -242,6 +243,10 @@ describe('<TripPermissionsPage />', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('save-trip-permissions-button')).toBeDisabled()
+    })
+
+    await act(async () => {
+      saveDeferred.resolve()
     })
 
     await waitFor(() => {

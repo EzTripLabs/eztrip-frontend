@@ -80,6 +80,7 @@ const authFlowSearchSchema = z.object({
   redirectTo: z.string().optional().catch(''),
   email: z.string().optional().catch(''),
   token: z.string().optional().catch(''),
+  error: z.string().optional().catch(''),
 })
 
 const registerRoute = createRoute({
