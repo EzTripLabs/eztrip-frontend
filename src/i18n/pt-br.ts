@@ -106,6 +106,8 @@ export const translationPtBr: TranslationContract = {
   'The requested resource was not found.': 'O recurso solicitado não foi encontrado.',
   'A server error occurred. Please try again later.': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
   'An unexpected error occurred. Please try again.': 'Ocorreu um erro inesperado. Tente novamente.',
+  'Too many requests. Please wait {{seconds}} seconds before trying again.':
+    'Muitas requisições. Aguarde {{seconds}} segundos antes de tentar novamente.',
   'Finishing sign-in...': 'Finalizando login...',
   'This account uses Google sign-in. Please continue with Google.':
     'Esta conta usa login com Google. Continue com o Google.',

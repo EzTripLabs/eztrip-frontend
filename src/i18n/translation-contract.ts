@@ -98,6 +98,7 @@
   'The requested resource was not found.': string
   'A server error occurred. Please try again later.': string
   'An unexpected error occurred. Please try again.': string
+  'Too many requests. Please wait {{seconds}} seconds before trying again.': string
   'Finishing sign-in...': string
   'This account uses Google sign-in. Please continue with Google.': string
   'An account with this email already exists. Please sign in with your password first.': string
