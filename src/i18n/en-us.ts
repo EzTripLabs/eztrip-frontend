@@ -107,6 +107,8 @@ export const translationEnUs: TranslationContract = {
   'The requested resource was not found.': 'The requested resource was not found.',
   'A server error occurred. Please try again later.': 'A server error occurred. Please try again later.',
   'An unexpected error occurred. Please try again.': 'An unexpected error occurred. Please try again.',
+  'Too many requests. Please wait {{seconds}} seconds before trying again.':
+    'Too many requests. Please wait {{seconds}} seconds before trying again.',
   'Finishing sign-in...': 'Finishing sign-in...',
   'This account uses Google sign-in. Please continue with Google.':
     'This account uses Google sign-in. Please continue with Google.',
