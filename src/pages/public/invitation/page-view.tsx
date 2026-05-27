@@ -67,7 +67,7 @@ export const InvitationPageView = ({
   const periodDisplayText = `${formatDate(preview.trip.startAt)} - ${formatDate(preview.trip.endAt)}`
 
   return (
-    <div className="py-8 px-4 flex flex-col items-center">
+    <div className="py-8 px-4 flex flex-col items-center" data-testid="invitation-preview">
       <section className="w-full flex flex-col items-center gap-4">
         <EzTripIcon className="w-full h-16" />
 
@@ -98,7 +98,7 @@ export const InvitationPageView = ({
         </div>
 
         {isUserLoggedIn && (
-          <Button className="mt-2 w-full max-w-60" onClick={requestAccess}>
+          <Button className="mt-2 w-full max-w-60" onClick={requestAccess} data-testid="request-access-button">
             <SendIcon />
             {t('Request access')}
           </Button>
@@ -139,7 +139,7 @@ export const InvitationPageView = ({
 
 const InvitationPageLoading = () => {
   return (
-    <div className="py-8 px-4 flex flex-col items-center">
+    <div className="py-8 px-4 flex flex-col items-center" data-testid="invitation-loading">
       <section className="w-full flex flex-col items-center gap-4">
         <EzTripIcon className="w-full h-16" />
 
@@ -179,7 +179,7 @@ const InvitationPageLinkExpired = () => {
   })
 
   return (
-    <div className="h-8/10 py-8 px-4 flex flex-col items-center justify-center gap-4">
+    <div className="h-8/10 py-8 px-4 flex flex-col items-center justify-center gap-4" data-testid="invitation-expired">
       <ClockAlertIcon className="size-24 text-muted-foreground shrink-0" />
 
       <p className="text-center text-base text-muted-foreground">{t('The invitation link has expired')}</p>
@@ -207,7 +207,10 @@ const InvitationPageNotFound = () => {
   })
 
   return (
-    <div className="h-8/10 py-8 px-4 flex flex-col items-center justify-center gap-4">
+    <div
+      className="h-8/10 py-8 px-4 flex flex-col items-center justify-center gap-4"
+      data-testid="invitation-not-found"
+    >
       <MapPinnedIcon className="size-24 stroke-1 text-muted-foreground shrink-0" />
 
       <p className="text-center text-base text-muted-foreground">{t('Invitation not found')}</p>
