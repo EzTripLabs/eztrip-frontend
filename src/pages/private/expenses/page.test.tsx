@@ -82,6 +82,7 @@ describe('<ExpensesPage />', () => {
     ],
     participantsCount: 2,
     totalOwed: 150,
+    isPrivate: false,
     ...overrides,
   })
 
@@ -182,12 +183,14 @@ describe('<ExpensesPage />', () => {
     expect(await screen.findByText('My Expense')).toBeInTheDocument()
     expect(screen.getByText('Their Expense')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByText('My expenses'))
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(screen.getByRole('option', { name: 'My expenses' }))
 
     expect(screen.getByText('My Expense')).toBeInTheDocument()
     expect(screen.queryByText('Their Expense')).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByText('All expenses'))
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(screen.getByRole('option', { name: 'All expenses' }))
 
     expect(screen.getByText('My Expense')).toBeInTheDocument()
     expect(screen.getByText('Their Expense')).toBeInTheDocument()
@@ -236,6 +239,24 @@ describe('<ExpensesPage />', () => {
     await waitFor(() => {
       expect(deleteExpenseServiceMock).toHaveBeenCalled()
     })
+  })
+
+  it('should filter private expenses', async () => {
+    getExpensesServiceMock.mockImplementation(async () => [
+      expenseMock({ id: '1', title: 'Public Expense', isPrivate: false }),
+      expenseMock({ id: '2', title: 'Private Expense', isPrivate: true }),
+    ])
+
+    await setup()
+
+    expect(await screen.findByText('Public Expense')).toBeInTheDocument()
+    expect(screen.getByText('Private Expense')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(screen.getByRole('option', { name: 'Private expenses' }))
+
+    expect(screen.queryByText('Public Expense')).not.toBeInTheDocument()
+    expect(screen.getByText('Private Expense')).toBeInTheDocument()
   })
 
   it('should show add expense button only when user has permission', async () => {

@@ -218,6 +218,7 @@ describe('<ExpenseFormPage />', () => {
         assignments: [{ userId: 'user-1', owedAmount: 150 }],
         participantsCount: 1,
         totalOwed: 150,
+        isPrivate: false,
       }))
 
       await setup(<EditModeComponent />)
