@@ -153,7 +153,7 @@ describe('<VerifyEmailPage />', () => {
     })
   })
 
-  it('should render success state after resending the verification email', async () => {
+  it('should show countdown on resend button after successful resend', async () => {
     resendVerificationEmailServiceMock.mockResolvedValue(undefined)
 
     await renderWithProviders(<ComponentToRender />, {
@@ -163,15 +163,14 @@ describe('<VerifyEmailPage />', () => {
     await userEvent.click(screen.getByTestId('resend-button'))
 
     await waitFor(() => {
-      expect(screen.getByTestId('verify-email-title')).toHaveTextContent(
-        'We sent a verification link to test@example.com',
-      )
+      expect(screen.getByTestId('resend-button')).toBeDisabled()
     })
 
-    expect(screen.getByTestId('verify-email-description')).toHaveTextContent(
-      'Open your inbox and click the confirmation link to activate your account',
+    expect(screen.getByTestId('resend-button')).toHaveTextContent('Resend verification email')
+    expect(screen.getByTestId('resend-button')).toHaveTextContent('60s')
+    expect(screen.getByTestId('verify-email-title')).toHaveTextContent(
+      'We sent a verification link to test@example.com',
     )
-    expect(screen.queryByTestId('resend-button')).not.toBeInTheDocument()
     expect(screen.getByTestId('location-path')).toHaveTextContent('/verify-email')
     expect(toastSuccessMock).toHaveBeenCalledWith('Verification email sent')
   })

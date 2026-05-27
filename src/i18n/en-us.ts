@@ -107,6 +107,8 @@ export const translationEnUs: TranslationContract = {
   'The requested resource was not found.': 'The requested resource was not found.',
   'A server error occurred. Please try again later.': 'A server error occurred. Please try again later.',
   'An unexpected error occurred. Please try again.': 'An unexpected error occurred. Please try again.',
+  'Too many requests. Please wait {{seconds}} seconds before trying again.':
+    'Too many requests. Please wait {{seconds}} seconds before trying again.',
   'Finishing sign-in...': 'Finishing sign-in...',
   'This account uses Google sign-in. Please continue with Google.':
     'This account uses Google sign-in. Please continue with Google.',
@@ -426,6 +428,20 @@ export const translationEnUs: TranslationContract = {
   'Profile updated successfully': 'Profile updated successfully',
   'Remove account': 'Remove account',
   'Settings': 'Settings',
+  'Your name': 'Your name',
+  'Your account has been permanently deleted.': 'Your account has been permanently deleted.',
+  'Confirmation keyword': 'DELETE',
+  'Delete account': 'Delete account',
+  'New trip admin': 'New trip admin',
+  'Since {{previousAdminName}} left, you are now the admin of this trip.':
+    'Since {{previousAdminName}} left, you are now the admin of this trip.',
+  'To confirm, type {{keyword}}. This action cannot be undone.':
+    'To confirm, type {{keyword}}. This action cannot be undone.',
+  'Type {{keyword}} to confirm': 'Type {{keyword}} to confirm',
+  'You are now the trip admin': 'You are now the trip admin',
+  'Zoom': 'Zoom',
+  '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.':
+    '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.',
   'Join event': 'Join event',
   'Leave event': 'Leave event',
   'You joined the event': 'You joined the event',
@@ -455,6 +471,4 @@ export const translationEnUs: TranslationContract = {
   'Nature': 'Nature',
   'Nightlife': 'Nightlife',
   'Cultural': 'Cultural',
-  'Your name': 'Your name',
-  'Zoom': 'Zoom',
 }

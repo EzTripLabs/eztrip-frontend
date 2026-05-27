@@ -5,6 +5,7 @@ import { EzTripIcon } from '@/components/eztrip-icon'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useCountdown } from '@/hooks/helpers/use-countdown'
 import type { useForgotPasswordPageModel } from './page-model'
 
 export const ForgotPasswordPageView = ({
@@ -12,6 +13,10 @@ export const ForgotPasswordPageView = ({
   errors,
   isPending,
   isSuccess,
+  isOnCooldown,
+  cooldownKey,
+  cooldownSeconds,
+  stopCooldown,
   successMessage,
   handleSubmit,
 }: ReturnType<typeof useForgotPasswordPageModel>) => {
@@ -49,9 +54,18 @@ export const ForgotPasswordPageView = ({
             <FieldError data-testid="email-error">{t(errors.email?.message ?? '')}</FieldError>
           </Field>
 
-          <Button data-testid="submit-button" className="w-full" disabled={isPending}>
-            {t('Send reset link')}
-          </Button>
+          {isOnCooldown ? (
+            <CooldownButton
+              key={cooldownKey}
+              seconds={cooldownSeconds}
+              onComplete={stopCooldown}
+              label={t('Send reset link')}
+            />
+          ) : (
+            <Button data-testid="submit-button" className="w-full" disabled={isPending}>
+              {t('Send reset link')}
+            </Button>
+          )}
 
           <FieldDescription className="px-6 text-center">
             <Link to="/login" data-testid="back-to-login-link" className="underline">
@@ -61,5 +75,15 @@ export const ForgotPasswordPageView = ({
         </FieldGroup>
       </form>
     </main>
+  )
+}
+
+const CooldownButton = ({ seconds, onComplete, label }: { seconds: number; onComplete: () => void; label: string }) => {
+  const { secondsRemaining } = useCountdown({ initialCountInSeconds: seconds, onReachingZero: onComplete })
+
+  return (
+    <Button data-testid="submit-button" className="w-full" disabled>
+      {label} ({Math.ceil(secondsRemaining)}s)
+    </Button>
   )
 }

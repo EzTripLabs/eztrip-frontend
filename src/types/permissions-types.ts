@@ -6,9 +6,6 @@ export const DEFAULT_PERMISSIONS = {
   'Invitations.AcceptInvitations': false,
   'Events.Add': true,
   'Expenses.Add': true,
-  'Tasks.Add': true,
-  'Memories.Add': true,
-  'Polls.Add': true,
 } as const
 
 export const DEFAULT_PERMISSIONS_KEYS = Object.keys(DEFAULT_PERMISSIONS) as PermissionKey[]
