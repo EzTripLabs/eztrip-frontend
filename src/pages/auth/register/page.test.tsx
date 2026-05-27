@@ -43,6 +43,7 @@ describe('<RegisterPage />', () => {
       initialLocation: '/register',
     })
 
+    await userEvent.click(screen.getByTestId('agree-privacy-and-terms-checkbox'))
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('name-error')).toBeInTheDocument()
@@ -56,6 +57,7 @@ describe('<RegisterPage />', () => {
     })
 
     await userEvent.type(screen.getByTestId('email-input'), 'invalid-email@domain')
+    await userEvent.click(screen.getByTestId('agree-privacy-and-terms-checkbox'))
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('email-error')).toBeInTheDocument()
@@ -68,6 +70,7 @@ describe('<RegisterPage />', () => {
 
     await userEvent.type(screen.getByTestId('email-input'), 'valid@email.com')
     await userEvent.type(screen.getByTestId('password-input'), 'weak')
+    await userEvent.click(screen.getByTestId('agree-privacy-and-terms-checkbox'))
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('password-error')).toBeInTheDocument()
@@ -81,6 +84,7 @@ describe('<RegisterPage />', () => {
     await userEvent.type(screen.getByTestId('email-input'), 'valid@email.com')
     await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
     await userEvent.type(screen.getByTestId('confirm-password-input'), 'Test@987!')
+    await userEvent.click(screen.getByTestId('agree-privacy-and-terms-checkbox'))
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('confirm-password-error')).toBeInTheDocument()
@@ -99,6 +103,7 @@ describe('<RegisterPage />', () => {
     await userEvent.type(screen.getByTestId('email-input'), validEmail)
     await userEvent.type(screen.getByTestId('password-input'), validPassword)
     await userEvent.type(screen.getByTestId('confirm-password-input'), validPassword)
+    await userEvent.click(screen.getByTestId('agree-privacy-and-terms-checkbox'))
 
     await userEvent.click(screen.getByTestId('submit-button'))
 
@@ -134,6 +139,7 @@ describe('<RegisterPage />', () => {
     await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
     await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
     await userEvent.type(screen.getByTestId('confirm-password-input'), 'Test@123!')
+    await userEvent.click(screen.getByTestId('agree-privacy-and-terms-checkbox'))
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('location-path')).toHaveTextContent('/verify-email')
@@ -153,6 +159,7 @@ describe('<RegisterPage />', () => {
     await userEvent.type(screen.getByTestId('email-input'), validEmail)
     await userEvent.type(screen.getByTestId('password-input'), validPassword)
     await userEvent.type(screen.getByTestId('confirm-password-input'), validPassword)
+    await userEvent.click(screen.getByTestId('agree-privacy-and-terms-checkbox'))
 
     await userEvent.click(screen.getByTestId('submit-button'))
 

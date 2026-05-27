@@ -471,4 +471,10 @@ export const translationEnUs: TranslationContract = {
   'Nature': 'Nature',
   'Nightlife': 'Nightlife',
   'Cultural': 'Cultural',
+  'Privacy Policy': 'Privacy Policy',
+  'Terms of Service': 'Terms of Service',
+  'Last updated: May 27, 2026': 'Last updated: May 27, 2026',
+  'Back to Login': 'Back to Login',
+  'agreeToTerms':
+    'I agree to the <privacyLink>Privacy Policy</privacyLink> and <termsLink>Terms of Service</termsLink>',
 }

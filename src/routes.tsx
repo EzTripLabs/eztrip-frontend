@@ -22,6 +22,8 @@ import { TripPermissionsPage } from '@/pages/private/trip-permissions/page'
 import { TripSettingsPage } from '@/pages/private/trip-settings/page'
 import { TripsPage } from '@/pages/private/trips/page'
 import { InvitationPage } from '@/pages/public/invitation/page'
+import { PrivacyPolicyPage } from '@/pages/public/privacy/page'
+import { TermsOfServicePage } from '@/pages/public/terms/page'
 import { ProfilePage } from './pages/private/profile/page'
 import { ProfileEditPage } from './pages/private/profile-edit/page'
 import { RootComponent } from './root-component'
@@ -137,6 +139,18 @@ const resetPasswordRoute = createRoute({
   path: '/reset-password',
   component: () => <ResetPasswordPage />,
   validateSearch: authFlowSearchSchema,
+})
+
+const privacyRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/privacy',
+  component: () => <PrivacyPolicyPage />,
+})
+
+const termsRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/terms',
+  component: () => <TermsOfServicePage />,
 })
 
 const invitationRoute = createRoute({
@@ -304,6 +318,8 @@ const routeTree = rootRoute.addChildren([
     verifyEmailRoute,
     resetPasswordRoute,
     invitationRoute,
+    privacyRoute,
+    termsRoute,
   ]),
   privateRoute.addChildren([
     profileRoute,

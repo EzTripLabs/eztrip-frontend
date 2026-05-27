@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EzTripIcon } from '@/components/eztrip-icon'
 import { GoogleIcon } from '@/components/google-icon'
+import { LegalFooter } from '@/components/legal-footer'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -95,6 +96,8 @@ export const LoginPageView = ({
             </Link>
           </FieldDescription>
         </FieldGroup>
+
+        <LegalFooter />
       </form>
     </main>
   )

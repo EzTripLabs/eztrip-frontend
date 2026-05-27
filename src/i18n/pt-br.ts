@@ -472,4 +472,10 @@ export const translationPtBr: TranslationContract = {
   'Nature': 'Natureza',
   'Nightlife': 'Vida noturna',
   'Cultural': 'Cultural',
+  'Privacy Policy': 'Política de Privacidade',
+  'Terms of Service': 'Termos de Serviço',
+  'Last updated: May 27, 2026': 'Última atualização: 27 de maio de 2026',
+  'Back to Login': 'Voltar ao Login',
+  'agreeToTerms':
+    'Eu concordo com a <privacyLink>Política de Privacidade</privacyLink> e os <termsLink>Termos de Serviço</termsLink>',
 }

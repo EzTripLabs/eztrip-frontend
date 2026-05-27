@@ -437,4 +437,9 @@
   'Nature': string
   'Nightlife': string
   'Cultural': string
+  'Privacy Policy': string
+  'Terms of Service': string
+  'Last updated: May 27, 2026': string
+  'Back to Login': string
+  'agreeToTerms': string
 }
