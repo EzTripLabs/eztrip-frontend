@@ -3,8 +3,11 @@ import {
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
+  PencilIcon,
+  PlusCircleIcon,
   ShoppingBagIcon,
   TicketIcon,
+  Trash2Icon,
   UtensilsIcon,
 } from 'lucide-react'
 import { useId } from 'react'
@@ -13,14 +16,16 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
 import { EventPickerDialog } from './_components/event-picker-dialog'
+import { RelatedEventCard } from './_components/related-event-card'
 import type { useExpenseFormPageModel } from './page-model'
 
 const EXPENSE_CATEGORIES: {
@@ -89,7 +94,6 @@ export const ExpenseFormPageView = ({
   navigate,
   canAddExpense,
   canManageExpense,
-  hasLinkedEvent,
   linkedEvent,
   isEventPickerOpen,
   setIsEventPickerOpen,
@@ -104,6 +108,7 @@ export const ExpenseFormPageView = ({
   const titleId = useId()
   const descriptionId = useId()
   const amountId = useId()
+  const privateId = useId()
 
   const selectedCategory = useWatch({ control, name: 'category' })
   const selectedCurrency = useWatch({ control, name: 'currency' })
@@ -242,35 +247,58 @@ export const ExpenseFormPageView = ({
               </Field>
             </div>
 
-            <Field>
-              <div className="flex items-center justify-between gap-3">
-                <FieldLabel>{t('Related event')}</FieldLabel>
+            <Field className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <FieldLabel className="mr-auto text-base">{t('Related event')}</FieldLabel>
 
-                {hasLinkedEvent && (
-                  <Button type="button" variant="ghost" size="sm" onClick={handleClearLinkedEvent}>
-                    {t('Remove')}
-                  </Button>
+                {!!linkedEvent && (
+                  <>
+                    <Button type="button" variant="secondary" size="icon" onClick={() => setIsEventPickerOpen(true)}>
+                      <PencilIcon />
+                    </Button>
+
+                    <Button type="button" variant="destructive" size="icon" onClick={handleClearLinkedEvent}>
+                      <Trash2Icon />
+                    </Button>
+                  </>
                 )}
               </div>
 
-              <button
-                type="button"
-                className="w-full rounded-md border border-border bg-card px-3 py-3 text-left"
-                onClick={() => setIsEventPickerOpen(true)}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{linkedEvent?.name ?? t('Link event')}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {linkedEvent
-                        ? t('Participants from event')
-                        : t('Choose an event to use its participants in this expense.')}
-                    </p>
-                  </div>
+              {!!linkedEvent && (
+                <RelatedEventCard
+                  eventSummary={linkedEvent}
+                  eventParticipants={participants.filter(p => linkedEvent?.participantsIds.includes(p.userId))}
+                  onSelect={() => setIsEventPickerOpen(true)}
+                />
+              )}
 
-                  <span className="text-xs text-muted-foreground">{t(linkedEvent ? 'Change' : 'Add')}</span>
-                </div>
-              </button>
+              {!linkedEvent && (
+                <button
+                  type="button"
+                  className="w-full p-3 flex items-center justify-center gap-2 border-2 border-dashed border-border rounded-md"
+                  onClick={() => setIsEventPickerOpen(true)}
+                >
+                  <PlusCircleIcon className="size-6 text-muted-foreground shrink-0" />
+
+                  <span className="text-base text-muted-foreground">{t('Link event')}</span>
+                </button>
+              )}
+            </Field>
+
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel htmlFor={privateId} className="text-sm font-medium">
+                  {t('Private expense')}
+                </FieldLabel>
+                <FieldDescription className="text-xs">{t('Only you can see this expense')}</FieldDescription>
+              </FieldContent>
+              <Controller
+                control={control}
+                name="isPrivate"
+                render={({ field: { value, onChange } }) => (
+                  <Switch id={privateId} checked={value} onCheckedChange={onChange} />
+                )}
+              />
             </Field>
 
             <Field>

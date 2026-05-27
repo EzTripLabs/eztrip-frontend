@@ -312,6 +312,9 @@
   'Pending payment': string
   'All expenses': string
   'My expenses': string
+  'Private expenses': string
+  'Private expense': string
+  'Only you can see this expense': string
   'No expenses found': string
   'Add Expense': string
   'Title': string
