@@ -168,7 +168,9 @@ describe('<VerifyEmailPage />', () => {
 
     expect(screen.getByTestId('resend-button')).toHaveTextContent('Resend verification email')
     expect(screen.getByTestId('resend-button')).toHaveTextContent('60s')
-    expect(screen.getByTestId('verify-email-title')).toHaveTextContent('Request a new verification email')
+    expect(screen.getByTestId('verify-email-title')).toHaveTextContent(
+      'We sent a verification link to test@example.com',
+    )
     expect(screen.getByTestId('location-path')).toHaveTextContent('/verify-email')
     expect(toastSuccessMock).toHaveBeenCalledWith('Verification email sent')
   })
