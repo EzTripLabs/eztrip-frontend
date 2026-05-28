@@ -2,13 +2,20 @@ import {
   BusIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
+  CompassIcon,
+  FuelIcon,
+  GiftIcon,
+  HeartPulseIcon,
   HomeIcon,
   PencilIcon,
+  PlaneIcon,
   PlusCircleIcon,
+  ShieldCheckIcon,
   ShoppingBagIcon,
   TicketIcon,
   Trash2Icon,
   UtensilsIcon,
+  WifiIcon,
 } from 'lucide-react'
 import { useId } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
@@ -38,6 +45,13 @@ const EXPENSE_CATEGORIES: {
   { value: 'Accommodation', label: 'Accommodation', icon: HomeIcon },
   { value: 'Shopping', label: 'Shopping', icon: ShoppingBagIcon },
   { value: 'Entertainment', label: 'Entertainment', icon: TicketIcon },
+  { value: 'Flight', label: 'Flight', icon: PlaneIcon },
+  { value: 'Tour', label: 'Tour', icon: CompassIcon },
+  { value: 'Health', label: 'Health', icon: HeartPulseIcon },
+  { value: 'Insurance', label: 'Insurance', icon: ShieldCheckIcon },
+  { value: 'Communication', label: 'Communication', icon: WifiIcon },
+  { value: 'Fuel', label: 'Fuel', icon: FuelIcon },
+  { value: 'Gifts', label: 'Gifts', icon: GiftIcon },
   { value: 'Other', label: 'Other', icon: CircleDollarSignIcon },
 ]
 
@@ -59,9 +73,37 @@ const categoryPlaceholders: Record<string, { title: string; description: string 
     title: 'e.g. Museum tickets',
     description: 'e.g. Entry for 4 people',
   },
-  Other: {
+  Flight: {
+    title: 'e.g. Flight ticket',
+    description: 'e.g. Round trip to New York',
+  },
+  Tour: {
+    title: 'e.g. City tour',
+    description: 'e.g. Half-day guided tour',
+  },
+  Health: {
+    title: 'e.g. Pharmacy',
+    description: 'e.g. Motion sickness pills',
+  },
+  Insurance: {
     title: 'e.g. Travel insurance',
-    description: 'e.g. Coverage for the trip',
+    description: 'e.g. 15-day coverage',
+  },
+  Communication: {
+    title: 'e.g. SIM card',
+    description: 'e.g. 10GB data plan',
+  },
+  Fuel: {
+    title: 'e.g. Gas station',
+    description: 'e.g. Full tank',
+  },
+  Gifts: {
+    title: 'e.g. Gift shop',
+    description: 'e.g. Souvenirs for family',
+  },
+  Other: {
+    title: 'e.g. Other expense',
+    description: 'e.g. Miscellaneous costs',
   },
 }
 

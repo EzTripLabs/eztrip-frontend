@@ -344,6 +344,13 @@
   'Shopping': string
   'Entertainment': string
   'Other': string
+  'Flight': string
+  'Tour': string
+  'Health': string
+  'Insurance': string
+  'Communication': string
+  'Fuel': string
+  'Gifts': string
   'Title is required': string
   'Category is required': string
   'Amount must be greater than 0': string
@@ -361,6 +368,21 @@
   'e.g. Entry for 4 people': string
   'e.g. Travel insurance': string
   'e.g. Coverage for the trip': string
+  'e.g. Flight ticket': string
+  'e.g. Round trip to New York': string
+  'e.g. City tour': string
+  'e.g. Half-day guided tour': string
+  'e.g. Pharmacy': string
+  'e.g. Motion sickness pills': string
+  'e.g. 15-day coverage': string
+  'e.g. SIM card': string
+  'e.g. 10GB data plan': string
+  'e.g. Gas station': string
+  'e.g. Full tank': string
+  'e.g. Gift shop': string
+  'e.g. Souvenirs for family': string
+  'e.g. Other expense': string
+  'e.g. Miscellaneous costs': string
   'Date is required': string
   'Time is required': string
   'Access denied': string
