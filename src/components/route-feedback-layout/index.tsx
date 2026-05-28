@@ -20,7 +20,7 @@ export const RouteFeedbackLayout = ({
       <p className="text-muted-foreground">{description}</p>
 
       <Button asChild className="w-full max-w-56">
-        <Link to="/">{action}</Link>
+        <Link to="/trips">{action}</Link>
       </Button>
     </section>
   </main>
