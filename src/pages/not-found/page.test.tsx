@@ -12,6 +12,6 @@ describe('<RouteNotFoundPage />', () => {
     expect(screen.getByText('Page not found')).toBeInTheDocument()
     expect(screen.getByText('The page you tried to access does not exist or has been moved.')).toBeInTheDocument()
     expect(screen.getByText('Go to home')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Go to home' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Go to home' })).toHaveAttribute('href', '/trips')
   })
 })

@@ -14,6 +14,6 @@ describe('<RouteErrorPage />', () => {
       screen.getByText('There was a problem loading this page. Please try again in a few moments.'),
     ).toBeInTheDocument()
     expect(screen.getByText('Back to home')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/trips')
   })
 })

@@ -30,11 +30,11 @@ describe('<AccessDeniedPage />', () => {
     expect(screen.getByText('Redirecting in 3 seconds')).toBeInTheDocument()
   })
 
-  it('should have a link to home page', async () => {
+  it('should have a link to trips page', async () => {
     countdownState.secondsRemaining = 7
 
     await renderWithProviders(<AccessDeniedPage onReachingZero={() => {}} />, { initialLocation: '/access-denied' })
 
-    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/trips')
   })
 })
