@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UploadService } from '@/services/uploads'
 import type { UpdateUserProfileService } from '@/services/users'
-import { sleep } from '@/utils/sleep'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
 import { useProfileEditPageModel } from './page-model'
 import { ProfileEditPageView } from './page-view'
@@ -67,6 +66,14 @@ const userSummaryResponse = {
     color: '#7c3aed',
   },
   language: 'en',
+}
+
+const createDeferred = <T,>() => {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>(resolvedValue => {
+    resolve = resolvedValue
+  })
+  return { promise, resolve }
 }
 
 describe('<ProfileEditPage />', () => {
@@ -185,10 +192,9 @@ describe('<ProfileEditPage />', () => {
   })
 
   it('disables save button while saving', async () => {
-    updateUserProfileServiceMock.mockImplementation(async () => {
-      await sleep(200)
-      return userSummaryResponse
-    })
+    const saveDeferred = createDeferred<typeof userSummaryResponse>()
+
+    updateUserProfileServiceMock.mockImplementationOnce(() => saveDeferred.promise)
 
     await setup()
 

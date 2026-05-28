@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EzTripIcon } from '@/components/eztrip-icon'
 import { GoogleIcon } from '@/components/google-icon'
+import { LegalFooter } from '@/components/legal-footer'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -11,7 +12,8 @@ import type { useLoginPageModel } from './page-model'
 export const LoginPageView = ({
   register,
   handleSubmit,
-  errors,
+  fieldErrors,
+  errorMessage,
   isPending,
   continueWithGoogle,
 }: ReturnType<typeof useLoginPageModel>) => {
@@ -44,7 +46,7 @@ export const LoginPageView = ({
               {...register('email')}
             />
 
-            <FieldError data-testid="email-error">{t(errors.email?.message ?? '')}</FieldError>
+            <FieldError data-testid="email-error">{t(fieldErrors.email?.message ?? '')}</FieldError>
           </Field>
 
           <Field>
@@ -58,8 +60,10 @@ export const LoginPageView = ({
               {...register('password')}
             />
 
-            <FieldError data-testid="password-error">{t(errors.password?.message ?? '')}</FieldError>
+            <FieldError data-testid="password-error">{t(fieldErrors.password?.message ?? '')}</FieldError>
           </Field>
+
+          {errorMessage && <FieldError>{t(errorMessage)}</FieldError>}
 
           <Link
             to="/forgot-password"
@@ -92,6 +96,8 @@ export const LoginPageView = ({
             </Link>
           </FieldDescription>
         </FieldGroup>
+
+        <LegalFooter />
       </form>
     </main>
   )

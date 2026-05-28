@@ -16,6 +16,10 @@ import { renderWithProviders } from '@/utils/tests/render-with-providers'
 import { useParticipantsPageModel } from './page-model'
 import { ParticipantsPageView } from './page-view'
 
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), info: vi.fn() },
+}))
+
 const permissionsState = {
   isAdmin: false,
   permissions: new Set<PermissionKey>(['Invitations.InviteOtherParticipants', 'Invitations.AcceptInvitations']),
@@ -26,55 +30,23 @@ vi.mock('@/hooks/helpers/use-permissions', () => ({
     isAdmin: permissionsState.isAdmin,
     permissions: permissionsState.permissions,
     hasPermission: (permission: PermissionKey) =>
-      permissionsState.isAdmin || permissionsState.permissions.has(permission),
+      permissionsState.permissions.has(permission) || permissionsState.isAdmin,
     hasAnyPermission: (targetPermissions: PermissionKey[]) =>
       permissionsState.isAdmin || targetPermissions.some(p => permissionsState.permissions.has(p)),
     hasAllPermission: (targetPermissions: PermissionKey[]) =>
       permissionsState.isAdmin || targetPermissions.every(p => permissionsState.permissions.has(p)),
+    canManageExpense: () => false,
+    canManageEvent: () => false,
   }),
 }))
 
-vi.mock('sonner', () => ({
-  toast: { success: vi.fn() },
+vi.mock('@/hooks/helpers/use-clipboard', () => ({
+  useClipboard: () => ({ copy: vi.fn() }),
 }))
 
-const tripId = 'trip-123'
-const currentUserId = 'user-current'
-
-const userSummaryMock: UserSummary = {
-  id: currentUserId,
-  name: 'Current User',
-  avatar: { url: '', initials: 'CU', color: '#000' },
-  language: 'en',
-}
-
-const tripSummaryMock: TripSummary = {
-  id: tripId,
-  name: 'Trip to Paris',
-  destination: 'Paris, France',
-  startAt: new Date('2026-06-01'),
-  endAt: new Date('2026-06-10'),
-  finished: false,
-  createdBy: currentUserId,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  participants: [
-    {
-      tripId,
-      userId: currentUserId,
-      name: 'Current User',
-      isAdmin: true,
-      avatar: { url: '', initials: 'CU', color: '#000' },
-    },
-    {
-      tripId,
-      userId: 'user-other',
-      name: 'Other User',
-      isAdmin: false,
-      avatar: { url: '', initials: 'OU', color: '#fff' },
-    },
-  ],
-}
+vi.mock('@/hooks/helpers/use-share', () => ({
+  useShare: () => ({ share: vi.fn(), isShareSupported: true }),
+}))
 
 describe('<ParticipantsPage />', () => {
   const getTripByIdServiceMock = vi.fn<GetTripByIdService>()
@@ -84,23 +56,65 @@ describe('<ParticipantsPage />', () => {
   const getEmailInvitationsServiceMock = vi.fn<GetEmailInvitationsService>()
   const revokeEmailInvitationServiceMock = vi.fn<RevokeEmailInvitationService>()
 
+  const userMock: UserSummary = {
+    id: 'user-1',
+    name: 'Current User',
+    avatar: { url: '', initials: 'CU', color: '#111', updatedAt: '2026-01-01T00:00:00Z' },
+    language: 'en',
+  }
+
+  const tripId = 'trip-123'
+
+  const tripSummaryMock: TripSummary = {
+    id: tripId,
+    name: 'Summer Trip',
+    destination: 'Beach',
+    startAt: new Date('2026-07-01'),
+    endAt: new Date('2026-07-10'),
+    finished: false,
+    createdBy: 'user-1',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    participants: [
+      {
+        tripId,
+        userId: 'user-1',
+        name: 'Current User',
+        isAdmin: true,
+        avatar: { url: '', initials: 'CU', color: '#111' },
+      },
+      { tripId, userId: 'user-2', name: 'Alice', isAdmin: false, avatar: { url: '', initials: 'A', color: '#222' } },
+      { tripId, userId: 'user-3', name: 'Bob', isAdmin: false, avatar: { url: '', initials: 'B', color: '#333' } },
+    ],
+  }
+
   beforeEach(() => {
     vi.clearAllMocks()
     permissionsState.isAdmin = false
-    permissionsState.permissions = new Set(['Invitations.InviteOtherParticipants', 'Invitations.AcceptInvitations'])
+    permissionsState.permissions = new Set<PermissionKey>([
+      'Invitations.InviteOtherParticipants',
+      'Invitations.AcceptInvitations',
+    ])
 
-    getTripByIdServiceMock.mockResolvedValue(tripSummaryMock)
-    generateInvitationLinkServiceMock.mockResolvedValue({
-      invitationUrl: 'https://example.com/invite/token',
-      expiresAt: new Date('2026-07-01'),
-    })
-    removeParticipantServiceMock.mockResolvedValue()
-    sendEmailInvitationsServiceMock.mockResolvedValue({ sent: 1, errors: [] })
+    getTripByIdServiceMock.mockReset()
+    generateInvitationLinkServiceMock.mockReset()
+    removeParticipantServiceMock.mockReset()
+    sendEmailInvitationsServiceMock.mockReset()
+    getEmailInvitationsServiceMock.mockReset()
+    revokeEmailInvitationServiceMock.mockReset()
+
+    getTripByIdServiceMock.mockImplementation(async () => tripSummaryMock)
+    generateInvitationLinkServiceMock.mockImplementation(async () => ({
+      invitationUrl: 'https://invite.test/abc',
+      expiresAt: new Date(),
+    }))
+    removeParticipantServiceMock.mockImplementation(async () => {})
+    sendEmailInvitationsServiceMock.mockImplementation(async () => ({ sent: 1, errors: [] }))
   })
 
   const ComponentToRender = () => {
     const props = useParticipantsPageModel({
-      userSummary: userSummaryMock,
+      userSummary: userMock,
       getTripByIdService: getTripByIdServiceMock,
       generateInvitationLinkService: generateInvitationLinkServiceMock,
       removeParticipantService: removeParticipantServiceMock,
@@ -126,112 +140,110 @@ describe('<ParticipantsPage />', () => {
             path: '/trips',
             children: [
               { path: '/$tripId/participants', renderChildren: true },
-              { path: '/$tripId/participants/$participantId/permissions' },
+              { path: '/$tripId/not-found', component: () => <div data-testid="not-found-page">Not Found</div> },
+              {
+                path: '/$tripId/participants/$participantId/permissions',
+                component: () => <div data-testid="permissions-page">Permissions</div>,
+              },
             ],
           },
         ],
       },
     })
 
-  it('renders the participants page with trip participants sorted (current user first)', async () => {
+  it('should render page header', async () => {
     await setup()
 
-    await waitFor(() => {
-      expect(screen.getByText('Participants')).toBeInTheDocument()
-    })
+    expect(screen.getByText('Participants')).toBeInTheDocument()
+  })
+
+  it('should render participant list with current user first', async () => {
+    await setup()
+
+    expect(await screen.findByText('You')).toBeInTheDocument()
+    expect(screen.getByText('Alice')).toBeInTheDocument()
+    expect(screen.getByText('Bob')).toBeInTheDocument()
 
     const participantElements = screen.getAllByTestId('participant-name')
     expect(participantElements[0]).toHaveTextContent('You')
-    expect(participantElements[1]).toHaveTextContent('Other User')
   })
 
-  it('shows invite by email and share invitation link buttons when user has invite permission', async () => {
+  it('should render invite by email and share invitation link buttons when user has invite permission', async () => {
     await setup()
 
-    await waitFor(() => {
-      expect(screen.getByText('Share invitation link')).toBeInTheDocument()
-    })
-
+    expect(await screen.findByText('Share invitation link')).toBeInTheDocument()
     expect(screen.getByText('Invite by email')).toBeInTheDocument()
   })
 
-  it('hides invite buttons when user lacks invite permission', async () => {
-    permissionsState.permissions = new Set([])
+  it('should hide invite actions when user lacks invite permission', async () => {
+    permissionsState.permissions = new Set<PermissionKey>([])
 
     await setup()
 
     await waitFor(() => {
-      expect(screen.getByText('Participants')).toBeInTheDocument()
+      expect(screen.queryByText('Share invitation link')).not.toBeInTheDocument()
     })
-
-    expect(screen.queryByText('Share invitation link')).not.toBeInTheDocument()
     expect(screen.queryByText('Invite by email')).not.toBeInTheDocument()
   })
 
-  it('shows access requests drawer when user has accept invitation permission', async () => {
+  it('should render access requests drawer trigger when user can accept invitations', async () => {
     await setup()
 
-    await waitFor(() => {
-      expect(screen.getByText('Participants')).toBeInTheDocument()
-    })
+    expect(await screen.findByText('Participants')).toBeInTheDocument()
   })
 
-  it('shows admin badge for current user when they are admin', async () => {
+  it('should render admin and member badges', async () => {
     await setup()
 
-    await waitFor(() => {
-      expect(screen.getByText('Admin')).toBeInTheDocument()
-    })
+    expect(await screen.findByText('Admin')).toBeInTheDocument()
+    expect(screen.getAllByText('Member').length).toBeGreaterThan(0)
   })
 
-  it('shows member badge for non-admin participants', async () => {
-    await setup()
-
-    await waitFor(() => {
-      expect(screen.getAllByText('Member').length).toBeGreaterThan(0)
-    })
-  })
-
-  it('shows popover menu for non-current-user participants when user can manage', async () => {
+  it('should navigate to participant permissions page', async () => {
     permissionsState.isAdmin = true
 
     await setup()
 
-    await waitFor(() => {
-      expect(screen.getByText('Participants')).toBeInTheDocument()
-    })
+    const menuButtons = await screen.findAllByRole('button', { name: '' })
+    const ellipsisButton = menuButtons.find(btn => btn.querySelector('svg'))
+    expect(ellipsisButton).not.toBeNull()
 
-    const ellipsisButtons = screen.getAllByRole('button', { name: '' })
-    const menuButton = ellipsisButtons.find(btn => btn.querySelector('svg'))
-    expect(menuButton).toBeInTheDocument()
-  })
-
-  it('does not show popover for current user', async () => {
-    permissionsState.isAdmin = true
-
-    await setup()
-
-    await waitFor(() => {
-      expect(screen.getByText('You')).toBeInTheDocument()
-    })
-  })
-
-  it('opens settings page when clicking permissions in the popover', async () => {
-    permissionsState.isAdmin = true
-
-    await setup()
-
-    await waitFor(() => {
-      expect(screen.getByText('Other User')).toBeInTheDocument()
-    })
-
-    const ellipsisButton = screen.getAllByRole('button').find(btn => btn.querySelector('svg.lucide-ellipsis-vertical'))
     if (ellipsisButton) {
       await userEvent.click(ellipsisButton)
     }
 
+    const permissionsOption = await screen.findByText('Permissions')
+    await userEvent.click(permissionsOption)
+
+    expect(await screen.findByTestId('permissions-page')).toBeInTheDocument()
+  })
+
+  it('should navigate to not-found when trip does not exist', async () => {
+    getTripByIdServiceMock.mockImplementation(async () => undefined as never)
+
+    await setup()
+
+    expect(await screen.findByTestId('not-found-page')).toBeInTheDocument()
+  })
+
+  it('should call removeParticipant when remove option is clicked', async () => {
+    permissionsState.isAdmin = true
+
+    await setup()
+
+    const menuButtons = await screen.findAllByRole('button', { name: '' })
+    const ellipsisButton = menuButtons.find(btn => btn.querySelector('svg'))
+    expect(ellipsisButton).not.toBeNull()
+
+    if (ellipsisButton) {
+      await userEvent.click(ellipsisButton)
+    }
+
+    const removeOption = await screen.findByText('Remove')
+    await userEvent.click(removeOption)
+
     await waitFor(() => {
-      expect(screen.getByText('Permissions')).toBeInTheDocument()
+      expect(removeParticipantServiceMock).toHaveBeenCalled()
     })
   })
 })

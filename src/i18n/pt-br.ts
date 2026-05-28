@@ -106,6 +106,8 @@ export const translationPtBr: TranslationContract = {
   'The requested resource was not found.': 'O recurso solicitado não foi encontrado.',
   'A server error occurred. Please try again later.': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
   'An unexpected error occurred. Please try again.': 'Ocorreu um erro inesperado. Tente novamente.',
+  'Too many requests. Please wait {{seconds}} seconds before trying again.':
+    'Muitas requisições. Aguarde {{seconds}} segundos antes de tentar novamente.',
   'Finishing sign-in...': 'Finalizando login...',
   'This account uses Google sign-in. Please continue with Google.':
     'Esta conta usa login com Google. Continue com o Google.',
@@ -374,6 +376,9 @@ export const translationPtBr: TranslationContract = {
   'Pending payment': 'Pagamento pendente',
   'All expenses': 'Todos os gastos',
   'My expenses': 'Meus gastos',
+  'Private expenses': 'Gastos privativos',
+  'Private expense': 'Gasto privado',
+  'Only you can see this expense': 'Só você pode ver este gasto',
   'No expenses found': 'Nenhum gasto encontrado',
   'Add Expense': 'Adicionar Gasto',
   'Title': 'Título',
@@ -458,6 +463,20 @@ export const translationPtBr: TranslationContract = {
   'Profile updated successfully': 'Perfil atualizado com sucesso',
   'Remove account': 'Remover conta',
   'Settings': 'Configurações',
+  'Your name': 'Seu nome',
+  'Your account has been permanently deleted.': 'Sua conta foi permanentemente removida.',
+  'Confirmation keyword': 'APAGAR',
+  'Delete account': 'Remover conta',
+  'New trip admin': 'Novo administrador da viagem',
+  'Since {{previousAdminName}} left, you are now the admin of this trip.':
+    'Como {{previousAdminName}} saiu, agora você é o administrador desta viagem.',
+  'To confirm, type {{keyword}}. This action cannot be undone.':
+    'Para confirmar, digite {{keyword}}. Esta ação não pode ser desfeita.',
+  'Type {{keyword}} to confirm': 'Digite {{keyword}} para confirmar',
+  'You are now the trip admin': 'Você é o novo administrador da viagem',
+  'Zoom': 'Zoom',
+  '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.':
+    '{{previousAdminName}} saiu da viagem. {{newAdminName}} é o novo administrador.',
   'Join event': 'Participar do evento',
   'Leave event': 'Sair do evento',
   'You joined the event': 'Você entrou no evento',
@@ -487,6 +506,10 @@ export const translationPtBr: TranslationContract = {
   'Nature': 'Natureza',
   'Nightlife': 'Vida noturna',
   'Cultural': 'Cultural',
-  'Your name': 'Seu nome',
-  'Zoom': 'Zoom',
+  'Privacy Policy': 'Política de Privacidade',
+  'Terms of Service': 'Termos de Serviço',
+  'Last updated: May 27, 2026': 'Última atualização: 27 de maio de 2026',
+  'Back to Login': 'Voltar ao Login',
+  'agreeToTerms':
+    'Eu concordo com a <privacyLink>Política de Privacidade</privacyLink> e os <termsLink>Termos de Serviço</termsLink>',
 }

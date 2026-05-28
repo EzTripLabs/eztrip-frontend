@@ -38,6 +38,16 @@ export const useErrorHandler = () => {
 
       // 2.2 Erros genéricos por status HTTP
       switch (status) {
+        case 429: {
+          const retryAfterSeconds = data?.retryAfterSeconds ?? error.response.headers?.['retry-after']
+          toastError(
+            t('Too many requests. Please wait {{seconds}} seconds before trying again.', {
+              seconds: retryAfterSeconds,
+            }),
+          )
+          break
+        }
+
         case 400:
           toastError(t('Something went wrong with your request. Please try again.'))
           break

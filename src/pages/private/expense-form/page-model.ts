@@ -37,6 +37,7 @@ const emptyFormValues = {
   currency: 'BRL',
   participantIds: [] as string[],
   eventId: null as string | null,
+  isPrivate: false,
 }
 
 const expenseFormSchema = z.object({
@@ -55,6 +56,7 @@ const expenseFormSchema = z.object({
   currency: z.string().min(1),
   participantIds: z.array(z.string()).min(1, { message: 'Select at least one participant' }),
   eventId: z.string().nullable().optional(),
+  isPrivate: z.boolean(),
 })
 
 type ExpenseFormInput = z.input<typeof expenseFormSchema>
@@ -110,6 +112,7 @@ export const useExpenseFormPageModel = ({
       currency: editingExpense.currency,
       participantIds: editingExpense.assignments.map(a => a.userId),
       eventId: editingExpense.relatedEvent?.id ?? null,
+      isPrivate: editingExpense.isPrivate,
     }
   }, [editingExpense])
 
@@ -170,6 +173,7 @@ export const useExpenseFormPageModel = ({
       category: values.category,
       totalAmount: values.totalAmount,
       currency: values.currency,
+      isPrivate: values.isPrivate,
     }
 
     if (isEditMode && expenseId) {
@@ -234,7 +238,6 @@ export const useExpenseFormPageModel = ({
     isTripLoading,
     isEventLoading,
     isEditMode,
-    hasLinkedEvent,
     register: form.register,
     control: form.control,
     errors: form.formState.errors,

@@ -23,6 +23,8 @@ import { TripSettingsPage } from '@/pages/private/trip-settings/page'
 import { TripsPage } from '@/pages/private/trips/page'
 import { InvitationPage } from '@/pages/public/invitation/page'
 import { InvitationEmailPage } from '@/pages/public/invitation-email/page'
+import { PrivacyPolicyPage } from '@/pages/public/privacy/page'
+import { TermsOfServicePage } from '@/pages/public/terms/page'
 import { ProfilePage } from './pages/private/profile/page'
 import { ProfileEditPage } from './pages/private/profile-edit/page'
 import { RootComponent } from './root-component'
@@ -81,6 +83,7 @@ const authFlowSearchSchema = z.object({
   redirectTo: z.string().optional().catch(''),
   email: z.string().optional().catch(''),
   token: z.string().optional().catch(''),
+  error: z.string().optional().catch(''),
 })
 
 const registerRoute = createRoute({
@@ -137,6 +140,18 @@ const resetPasswordRoute = createRoute({
   path: '/reset-password',
   component: () => <ResetPasswordPage />,
   validateSearch: authFlowSearchSchema,
+})
+
+const privacyRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/privacy',
+  component: () => <PrivacyPolicyPage />,
+})
+
+const termsRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/terms',
+  component: () => <TermsOfServicePage />,
 })
 
 const invitationRoute = createRoute({
@@ -311,6 +326,8 @@ const routeTree = rootRoute.addChildren([
     resetPasswordRoute,
     invitationRoute,
     invitationEmailRoute,
+    privacyRoute,
+    termsRoute,
   ]),
   privateRoute.addChildren([
     profileRoute,

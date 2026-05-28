@@ -1,6 +1,7 @@
 ﻿import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod/v4'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
@@ -20,14 +21,16 @@ type UseLoginPageModelProps = {
 
 export const useLoginPageModel = ({ loginService, redirectToGoogleSignInService }: UseLoginPageModelProps) => {
   const navigate = useNavigate()
-  const { redirectTo } = useSearch({ strict: false })
+  const { redirectTo, error: errorFromUrl } = useSearch({ from: '/public/login' })
   const { errorHandler } = useErrorHandler()
   const { authenticate } = useAuthStore()
+
+  const [errorMessage, setErrorMessage] = useState('')
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors: fieldErrors },
   } = useForm({
     resolver: zodResolver(loginFormSchema),
   })
@@ -48,11 +51,24 @@ export const useLoginPageModel = ({ loginService, redirectToGoogleSignInService 
     },
   })
 
+  useEffect(() => {
+    if (errorFromUrl) {
+      setErrorMessage(errorFromUrl)
+
+      navigate({
+        to: '/login',
+        search: ({ error, ...params }) => params,
+        replace: true,
+      })
+    }
+  }, [errorFromUrl, navigate])
+
   return {
     register,
     handleSubmit: handleSubmit(data => mutate(data)),
     isPending,
-    errors,
+    fieldErrors,
+    errorMessage,
     continueWithGoogle: () => redirectToGoogleSignInService(redirectTo),
   }
 }

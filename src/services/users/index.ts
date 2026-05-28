@@ -1,3 +1,5 @@
+import { defaultQueryClient } from '@/lib/query-client'
+import { browserStorage } from '@/stores/browser-storage'
 import type { UserSummary } from '@/types/user-types'
 import { eztripApi } from '../eztrip-api'
 
@@ -24,4 +26,14 @@ export const updateUserProfileService: UpdateUserProfileService = async body => 
   const { data } = await eztripApi.put('/users/profile', body)
 
   return data
+}
+
+export type DeleteAccountService = () => Promise<void>
+
+export const deleteAccountService: DeleteAccountService = async () => {
+  browserStorage.remove('logged-in')
+
+  defaultQueryClient.clear()
+
+  await eztripApi.delete('/users/account')
 }

@@ -1,3 +1,4 @@
+import { useLocation } from '@tanstack/react-router'
 import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { AxiosError } from 'axios'
@@ -21,6 +22,12 @@ const fakeLoginServiceResponse = {
   },
 }
 
+const LocationDisplay = () => {
+  const location = useLocation()
+
+  return <div data-testid="location-path">{location.href}</div>
+}
+
 describe('<LoginPage />', () => {
   const loginServiceMock = vi.fn<LoginService>()
   const redirectToGoogleSignInServiceMock = vi.fn<RedirectToGoogleSignInService>()
@@ -39,12 +46,25 @@ describe('<LoginPage />', () => {
     return <LoginPageView {...props} />
   }
 
-  it('should render all required form elements', async () => {
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
+  const setup = (options?: { initialLocation?: string }) =>
+    renderWithProviders(<ComponentToRender />, {
+      initialLocation: options?.initialLocation ?? '/login',
+      mockRouteTree: {
+        id: 'public',
+        children: [
+          { path: '/login', renderChildren: true },
+          { path: '/register', component: () => <LocationDisplay /> },
+          { path: '/forgot-password', component: () => <LocationDisplay /> },
+          { path: '/verify-email', component: () => <LocationDisplay /> },
+          { path: '/trips', component: () => <LocationDisplay /> },
+        ],
+      },
     })
 
-    expect(screen.getByTestId('login-form')).toBeInTheDocument()
+  it('should render all required form elements', async () => {
+    await setup()
+
+    expect(await screen.findByTestId('login-form')).toBeInTheDocument()
     expect(screen.getByTestId('email-input')).toBeInTheDocument()
     expect(screen.getByTestId('password-input')).toBeInTheDocument()
     expect(screen.getByTestId('submit-button')).toBeInTheDocument()
@@ -54,21 +74,17 @@ describe('<LoginPage />', () => {
   })
 
   it('should show validation errors when submitting empty form', async () => {
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
+    await setup()
 
-    await userEvent.click(screen.getByTestId('submit-button'))
+    await userEvent.click(await screen.findByTestId('submit-button'))
 
     expect(screen.getByTestId('email-error')).toHaveTextContent('Invalid email')
   })
 
   it('should show error when email is invalid', async () => {
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
+    await setup()
 
-    await userEvent.type(screen.getByTestId('email-input'), 'invalid-email@domain')
+    await userEvent.type(await screen.findByTestId('email-input'), 'invalid-email@domain')
     await userEvent.click(screen.getByTestId('submit-button'))
 
     expect(screen.getByTestId('email-error')).toHaveTextContent('Invalid email')
@@ -80,11 +96,9 @@ describe('<LoginPage />', () => {
     const validEmail = 'test@example.com'
     const validPassword = 'Test@123!'
 
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
+    await setup()
 
-    await userEvent.type(screen.getByTestId('email-input'), validEmail)
+    await userEvent.type(await screen.findByTestId('email-input'), validEmail)
     await userEvent.type(screen.getByTestId('password-input'), validPassword)
     await userEvent.click(screen.getByTestId('submit-button'))
 
@@ -98,45 +112,37 @@ describe('<LoginPage />', () => {
   })
 
   it('should navigate to register page when clicking sign up link', async () => {
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
+    await setup()
 
-    await userEvent.click(screen.getByTestId('register-link'))
+    await userEvent.click(await screen.findByTestId('register-link'))
 
-    expect(screen.getByTestId('location-path')).toHaveTextContent('/register')
+    expect(await screen.findByTestId('location-path')).toHaveTextContent('/register')
   })
 
   it('should navigate to forgot password page when clicking forgot password link', async () => {
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
+    await setup()
 
-    await userEvent.click(screen.getByTestId('forgot-password-link'))
+    await userEvent.click(await screen.findByTestId('forgot-password-link'))
 
-    expect(screen.getByTestId('location-path')).toHaveTextContent('/forgot-password')
+    expect(await screen.findByTestId('location-path')).toHaveTextContent('/forgot-password')
   })
 
   it('should navigate to trips page after successful login', async () => {
     loginServiceMock.mockImplementation(async () => fakeLoginServiceResponse)
 
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
+    await setup()
 
-    await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
+    await userEvent.type(await screen.findByTestId('email-input'), 'test@example.com')
     await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
     await userEvent.click(screen.getByTestId('submit-button'))
 
-    expect(screen.getByTestId('location-path')).toHaveTextContent('/trips')
+    expect(await screen.findByTestId('location-path')).toHaveTextContent('/trips')
   })
 
   it('should redirect user to google sign-in flow', async () => {
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login?redirectTo=%2Finvitation%2Fabc',
-    })
+    await setup({ initialLocation: '/login?redirectTo=%2Finvitation%2Fabc' })
 
-    await userEvent.click(screen.getByTestId('google-sign-in-button'))
+    await userEvent.click(await screen.findByTestId('google-sign-in-button'))
 
     expect(redirectToGoogleSignInServiceMock).toHaveBeenCalledWith('/invitation/abc')
   })
@@ -154,16 +160,24 @@ describe('<LoginPage />', () => {
       }),
     )
 
-    await renderWithProviders(<ComponentToRender />, {
-      initialLocation: '/login',
-    })
+    await setup()
 
-    await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
+    await userEvent.type(await screen.findByTestId('email-input'), 'test@example.com')
     await userEvent.type(screen.getByTestId('password-input'), 'Test@123!')
     await userEvent.click(screen.getByTestId('submit-button'))
 
     await waitFor(() => {
       expect(screen.getByTestId('location-path')).toHaveTextContent('/verify-email')
+    })
+  })
+
+  it('should display error message from url and then clear it from search params', async () => {
+    await setup({ initialLocation: '/login?error=Some+error+message' })
+
+    expect(await screen.findByText('Some error message')).toBeInTheDocument()
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-path')).not.toHaveTextContent(/error=/)
     })
   })
 })

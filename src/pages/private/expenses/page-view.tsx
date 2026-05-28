@@ -7,6 +7,7 @@ import {
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
+  LockKeyholeIcon,
   PencilIcon,
   ShoppingBagIcon,
   TicketIcon,
@@ -23,13 +24,14 @@ import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import type { useExpensesPageModel } from './page-model'
+import { type ExpenseFilter, useExpensesPageModel } from './page-model'
 
 const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {
   Transport: { icon: BusIcon, label: 'Transport' },
@@ -120,23 +122,16 @@ export const ExpensesPageView = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <Button
-                variant={filter === 'all' ? 'default' : 'outline'}
-                size="sm"
-                className="rounded-full"
-                onClick={() => setFilter('all')}
-              >
-                {t('All expenses')}
-              </Button>
-
-              <Button
-                variant={filter === 'mine' ? 'default' : 'outline'}
-                size="sm"
-                className="rounded-full"
-                onClick={() => setFilter('mine')}
-              >
-                {t('My expenses')}
-              </Button>
+              <Select value={filter} onValueChange={value => setFilter(value as ExpenseFilter)}>
+                <SelectTrigger size="sm" className="w-52 rounded-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t('All expenses')}</SelectItem>
+                  <SelectItem value="mine">{t('My expenses')}</SelectItem>
+                  <SelectItem value="private">{t('Private expenses')}</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="flex flex-col gap-2 pb-2">
@@ -336,7 +331,7 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <span className="text-sm font-medium truncate">{expense.title}</span>
+        <span className="text-sm truncate">{expense.title}</span>
         <span className="text-xs text-muted-foreground">
           {formatDate(
             new Date(expense.createdAt),
@@ -345,12 +340,13 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
         </span>
       </div>
 
-      <div className="flex flex-col items-end shrink-0">
+      <div className="flex flex-col items-end gap-1 shrink-0">
         <span className="text-sm font-semibold">{formatCurrency(expense.totalAmount, expense.currency)}</span>
         <div className="flex items-center gap-1 text-muted-foreground">
-          {expense.relatedEvent && <CalendarHeartIcon className="size-3.5 text-primary" />}
+          {expense.isPrivate && <LockKeyholeIcon className="size-4" />}
+          {expense.relatedEvent && <CalendarHeartIcon className="size-4" />}
           <div className="flex items-center gap-0.5">
-            <UsersIcon className="size-3" />
+            <UsersIcon className="size-4" />
             <span className="text-xs">{expense.participantsCount}</span>
           </div>
         </div>
@@ -487,10 +483,7 @@ const ExpensesPageLoading = () => {
 
         <Skeleton className="h-16 w-full rounded-lg" />
 
-        <div className="flex gap-2">
-          <Skeleton className="h-8 w-32 rounded-full" />
-          <Skeleton className="h-8 w-28 rounded-full" />
-        </div>
+        <Skeleton className="h-8 w-52 rounded-full" />
 
         <Skeleton className="h-16 w-full rounded-lg" />
         <Skeleton className="h-16 w-full rounded-lg" />

@@ -45,4 +45,20 @@ describe('<ForgotPasswordPage />', () => {
       expect(forgotPasswordServiceMock).toHaveBeenCalledWith({ email: 'test@example.com' }, expect.anything())
     })
   })
+
+  it('should show countdown on submit button after successful submission', async () => {
+    forgotPasswordServiceMock.mockResolvedValue(undefined)
+
+    await renderWithProviders(<ComponentToRender />, { initialLocation: '/forgot-password' })
+
+    await userEvent.type(screen.getByTestId('email-input'), 'test@example.com')
+    await userEvent.click(screen.getByTestId('submit-button'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('submit-button')).toBeDisabled()
+    })
+
+    expect(screen.getByTestId('submit-button')).toHaveTextContent('Send reset link')
+    expect(screen.getByTestId('submit-button')).toHaveTextContent('60s')
+  })
 })

@@ -29,6 +29,7 @@ type AddExpenseRequest = {
   currency: string
   participantIds: string[]
   eventId?: string | null
+  isPrivate: boolean
 }
 
 export type AddExpenseService = (body: AddExpenseRequest) => Promise<void>
@@ -59,6 +60,7 @@ type UpdateExpenseRequest = {
   paidByUserId: string
   participantIds: string[]
   eventId?: string | null
+  isPrivate: boolean
 }
 
 export type UpdateExpenseService = (body: UpdateExpenseRequest) => Promise<void>

@@ -10,6 +10,8 @@ import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 
+export type ExpenseFilter = 'all' | 'mine' | 'private'
+
 type UseExpensesPageModelProps = {
   userSummary: UserSummary | undefined
   getTripByIdService: GetTripByIdService
@@ -29,7 +31,7 @@ export const useExpensesPageModel = ({
   const { errorHandler } = useErrorHandler()
   const { hasPermission, canManageExpense } = usePermissions({ tripId })
 
-  const [filter, setFilter] = useState<'all' | 'mine'>('all')
+  const [filter, setFilter] = useState<ExpenseFilter>('all')
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null)
   const [expenseToDelete, setExpenseToDelete] = useState<string | null>(null)
 
@@ -84,8 +86,16 @@ export const useExpensesPageModel = ({
     [canManageExpense, expenses, navigate, tripId],
   )
 
-  const filteredExpenses =
-    filter === 'mine' ? expenses.filter(e => e.assignments.some(a => a.userId === userSummary?.id)) : expenses
+  const filteredExpenses = (() => {
+    switch (filter) {
+      case 'mine':
+        return expenses.filter(e => e.isPrivate || e.assignments.some(a => a.userId === userSummary?.id))
+      case 'private':
+        return expenses.filter(e => e.isPrivate)
+      default:
+        return expenses
+    }
+  })()
 
   type CurrencyGroup = {
     currency: string

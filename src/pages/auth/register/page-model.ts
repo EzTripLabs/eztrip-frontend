@@ -1,6 +1,7 @@
 ﻿import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -37,6 +38,8 @@ export const useRegisterPageModel = ({ registerService, redirectToGoogleSignInSe
   const { redirectTo } = useSearch({ strict: false })
   const { errorHandler } = useErrorHandler()
 
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
+
   const {
     register,
     handleSubmit,
@@ -67,6 +70,8 @@ export const useRegisterPageModel = ({ registerService, redirectToGoogleSignInSe
     ),
     errors,
     isPending,
+    acceptedTerms,
+    setAcceptedTerms,
     continueWithGoogle: () => redirectToGoogleSignInService(redirectTo),
   }
 }

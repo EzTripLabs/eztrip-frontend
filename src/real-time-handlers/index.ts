@@ -32,11 +32,13 @@ import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
 } from './notifications/notification-created-handler'
+import { type AdminTransferredMessage, adminTransferredHandler } from './participants/admin-transferred-handler'
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
 import { type PermissionsUpdatedMessage, permissionsUpdatedHandler } from './permissions/permissions-updated-handler'
 import { type TripDeletedMessage, tripDeletedHandler } from './trips/trip-deleted-handler'
 import { type TripUpdatedMessage, tripUpdatedHandler } from './trips/trip-updated-handler'
+import { type ForceLogoutMessage, forceLogoutHandler } from './user/force-logout-handler'
 
 enum RealTimeMessageType {
   TripDeleted = 'TripDeleted',
@@ -54,6 +56,8 @@ enum RealTimeMessageType {
   EmailInvitationCreated = 'EmailInvitationCreated',
   EmailInvitationRevoked = 'EmailInvitationRevoked',
   EmailInvitationAccepted = 'EmailInvitationAccepted',
+  AdminTransferred = 'AdminTransferred',
+  ForceLogout = 'ForceLogout',
 }
 
 export type RealTimeHandlerResources = {
@@ -84,6 +88,8 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.EmailInvitationCreated]: EmailInvitationCreatedMessage
   [RealTimeMessageType.EmailInvitationRevoked]: EmailInvitationRevokedMessage
   [RealTimeMessageType.EmailInvitationAccepted]: EmailInvitationAcceptedMessage
+  [RealTimeMessageType.AdminTransferred]: AdminTransferredMessage
+  [RealTimeMessageType.ForceLogout]: ForceLogoutMessage
 }
 
 type RealTimeHandlers = {
@@ -108,6 +114,8 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.EmailInvitationCreated]: emailInvitationCreatedHandler,
   [RealTimeMessageType.EmailInvitationRevoked]: emailInvitationRevokedHandler,
   [RealTimeMessageType.EmailInvitationAccepted]: emailInvitationAcceptedHandler,
+  [RealTimeMessageType.AdminTransferred]: adminTransferredHandler,
+  [RealTimeMessageType.ForceLogout]: forceLogoutHandler,
 }
 
 const resourcesRef = {
