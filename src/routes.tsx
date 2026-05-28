@@ -23,6 +23,7 @@ import { TripPermissionsPage } from '@/pages/private/trip-permissions/page'
 import { TripSettingsPage } from '@/pages/private/trip-settings/page'
 import { TripsPage } from '@/pages/private/trips/page'
 import { InvitationPage } from '@/pages/public/invitation/page'
+import { InvitationEmailPage } from '@/pages/public/invitation-email/page'
 import { LandingPage } from '@/pages/public/landing/page'
 import { PrivacyPolicyPage } from '@/pages/public/privacy/page'
 import { TermsOfServicePage } from '@/pages/public/terms/page'
@@ -180,6 +181,12 @@ const invitationRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/invitation/$token',
   component: () => <InvitationPage />,
+})
+
+const invitationEmailRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/invitation/email/$token',
+  component: () => <InvitationEmailPage />,
 })
 
 const privateRoute = createRoute({
@@ -341,6 +348,7 @@ const routeTree = rootRoute.addChildren([
     verifyEmailRoute,
     resetPasswordRoute,
     invitationRoute,
+    invitationEmailRoute,
     privacyRoute,
     termsRoute,
   ]),

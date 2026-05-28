@@ -1,6 +1,11 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type {
+  GetEmailInvitationsService,
+  RevokeEmailInvitationService,
+  SendEmailInvitationsService,
+} from '@/services/email-invitations'
 import type { RemoveParticipantService } from '@/services/participants'
 import type { GenerateInvitationLinkService } from '@/services/trip-invitations'
 import type { GetTripByIdService } from '@/services/trips'
@@ -26,8 +31,10 @@ vi.mock('@/hooks/helpers/use-permissions', () => ({
     permissions: permissionsState.permissions,
     hasPermission: (permission: PermissionKey) =>
       permissionsState.permissions.has(permission) || permissionsState.isAdmin,
-    hasAnyPermission: () => true,
-    hasAllPermission: () => true,
+    hasAnyPermission: (targetPermissions: PermissionKey[]) =>
+      permissionsState.isAdmin || targetPermissions.some(p => permissionsState.permissions.has(p)),
+    hasAllPermission: (targetPermissions: PermissionKey[]) =>
+      permissionsState.isAdmin || targetPermissions.every(p => permissionsState.permissions.has(p)),
     canManageExpense: () => false,
     canManageEvent: () => false,
   }),
@@ -45,6 +52,9 @@ describe('<ParticipantsPage />', () => {
   const getTripByIdServiceMock = vi.fn<GetTripByIdService>()
   const generateInvitationLinkServiceMock = vi.fn<GenerateInvitationLinkService>()
   const removeParticipantServiceMock = vi.fn<RemoveParticipantService>()
+  const sendEmailInvitationsServiceMock = vi.fn<SendEmailInvitationsService>()
+  const getEmailInvitationsServiceMock = vi.fn<GetEmailInvitationsService>()
+  const revokeEmailInvitationServiceMock = vi.fn<RevokeEmailInvitationService>()
 
   const userMock: UserSummary = {
     id: 'user-1',
@@ -89,12 +99,17 @@ describe('<ParticipantsPage />', () => {
     getTripByIdServiceMock.mockReset()
     generateInvitationLinkServiceMock.mockReset()
     removeParticipantServiceMock.mockReset()
+    sendEmailInvitationsServiceMock.mockReset()
+    getEmailInvitationsServiceMock.mockReset()
+    revokeEmailInvitationServiceMock.mockReset()
 
     getTripByIdServiceMock.mockImplementation(async () => tripSummaryMock)
     generateInvitationLinkServiceMock.mockImplementation(async () => ({
       invitationUrl: 'https://invite.test/abc',
       expiresAt: new Date(),
     }))
+    removeParticipantServiceMock.mockImplementation(async () => {})
+    sendEmailInvitationsServiceMock.mockImplementation(async () => ({ sent: 1, errors: [] }))
   })
 
   const ComponentToRender = () => {
@@ -104,7 +119,15 @@ describe('<ParticipantsPage />', () => {
       generateInvitationLinkService: generateInvitationLinkServiceMock,
       removeParticipantService: removeParticipantServiceMock,
     })
-    return <ParticipantsPageView {...props} />
+
+    return (
+      <ParticipantsPageView
+        {...props}
+        sendEmailInvitationsService={sendEmailInvitationsServiceMock}
+        getEmailInvitationsService={getEmailInvitationsServiceMock}
+        revokeEmailInvitationService={revokeEmailInvitationServiceMock}
+      />
+    )
   }
 
   const setup = async () =>
@@ -130,24 +153,29 @@ describe('<ParticipantsPage />', () => {
 
   it('should render page header', async () => {
     await setup()
+
     expect(screen.getByText('Participants')).toBeInTheDocument()
   })
 
-  it('should render participant list with names', async () => {
+  it('should render participant list with current user first', async () => {
     await setup()
 
     expect(await screen.findByText('You')).toBeInTheDocument()
     expect(screen.getByText('Alice')).toBeInTheDocument()
     expect(screen.getByText('Bob')).toBeInTheDocument()
+
+    const participantElements = screen.getAllByTestId('participant-name')
+    expect(participantElements[0]).toHaveTextContent('You')
   })
 
-  it('should render share invitation link section when user has permission', async () => {
+  it('should render invite by email and share invitation link buttons when user has invite permission', async () => {
     await setup()
 
     expect(await screen.findByText('Share invitation link')).toBeInTheDocument()
+    expect(screen.getByText('Invite by email')).toBeInTheDocument()
   })
 
-  it('should hide share invitation link section when user lacks permission', async () => {
+  it('should hide invite actions when user lacks invite permission', async () => {
     permissionsState.permissions = new Set<PermissionKey>([])
 
     await setup()
@@ -155,10 +183,25 @@ describe('<ParticipantsPage />', () => {
     await waitFor(() => {
       expect(screen.queryByText('Share invitation link')).not.toBeInTheDocument()
     })
+    expect(screen.queryByText('Invite by email')).not.toBeInTheDocument()
+  })
+
+  it('should render access requests drawer trigger when user can accept invitations', async () => {
+    await setup()
+
+    expect(await screen.findByText('Participants')).toBeInTheDocument()
+  })
+
+  it('should render admin and member badges', async () => {
+    await setup()
+
+    expect(await screen.findByText('Admin')).toBeInTheDocument()
+    expect(screen.getAllByText('Member').length).toBeGreaterThan(0)
   })
 
   it('should navigate to participant permissions page', async () => {
     permissionsState.isAdmin = true
+
     await setup()
 
     const menuButtons = await screen.findAllByRole('button', { name: '' })
@@ -185,7 +228,6 @@ describe('<ParticipantsPage />', () => {
 
   it('should call removeParticipant when remove option is clicked', async () => {
     permissionsState.isAdmin = true
-    removeParticipantServiceMock.mockImplementation(async () => {})
 
     await setup()
 

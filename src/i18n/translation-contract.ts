@@ -138,6 +138,38 @@
   'Remove': string
   'participant has been removed from the trip': string
 
+  'You joined the trip!': string
+  'Accept invitation': string
+  'Joining...': string
+  'Create trip': string
+  'This invitation was sent to a different email address.': string
+  'Invite people by email (optional)': string
+  'They will receive an invitation email and can join the trip directly.': string
+  'email@example.com': string
+  'Invite by email': string
+  'Enter the email addresses of the people you want to invite. They will receive an invitation by email.': string
+  'Send invitations': string
+  'Sending...': string
+  '{{sent}} invitations sent, {{failed}} failed': string
+  '{{count}} invitations sent successfully!': string
+  'Failed to send invitations. Please try again.': string
+
+  'Invitations sent successfully': string
+  'Invitation revoked successfully': string
+  'Failed to revoke invitation': string
+  'Pending invitations': string
+  'Pending': string
+  'Expires today': string
+  'Expires in {{days}} days': string
+  'Revoke invitation': string
+  'Confirm revoke?': string
+  'No pending invitations': string
+  'Email already added': string
+  'This email already has a pending invitation': string
+  'The email {{email}} already has a pending invitation': string
+  'Too many pending invitations for the email {{email}}': string
+  'The email {{email}} belongs to a participant of the trip': string
+
   // #region Notifications translation keys
   'New trip access request': string
   '{{requesterName}} wants to join this trip. Approve or reject the request.': string

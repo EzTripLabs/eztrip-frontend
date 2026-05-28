@@ -18,8 +18,6 @@ export const accessRequestAcceptedHandler: IRealTimeHandler<AccessRequestAccepte
 
     alertTheUserAboutTheNewTrip(payload, resources)
 
-    resources.sendToServer('JoinTripGroupAsync', payload.tripSummary.id)
-
     return
   }
 
