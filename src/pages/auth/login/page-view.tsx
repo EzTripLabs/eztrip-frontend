@@ -29,7 +29,9 @@ export const LoginPageView = ({
         onSubmit={handleSubmit}
         data-testid="login-form"
       >
-        <EzTripIcon className="h-20 w-auto" />
+        <Link to="/" className="shrink-0">
+          <EzTripIcon className="h-20 w-auto" />
+        </Link>
 
         <h1>{t('Login to your account')}</h1>
 

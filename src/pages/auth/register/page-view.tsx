@@ -35,7 +35,9 @@ export const RegisterPageView = ({
         onSubmit={handleSubmit}
         data-testid="register-form"
       >
-        <EzTripIcon className="h-20 w-auto" />
+        <Link to="/" className="shrink-0">
+          <EzTripIcon className="h-20 w-auto" />
+        </Link>
 
         <h1>{t('Create your account')}</h1>
 

@@ -1,5 +1,6 @@
 ﻿import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import z from 'zod'
+import i18n from '@/lib/i18n'
 import { AuthCallbackPage } from '@/pages/auth/callback/page'
 import { ForgotPasswordPage } from '@/pages/auth/forgot-password/page'
 import { LoginPage } from '@/pages/auth/login/page'
@@ -22,6 +23,7 @@ import { TripPermissionsPage } from '@/pages/private/trip-permissions/page'
 import { TripSettingsPage } from '@/pages/private/trip-settings/page'
 import { TripsPage } from '@/pages/private/trips/page'
 import { InvitationPage } from '@/pages/public/invitation/page'
+import { LandingPage } from '@/pages/public/landing/page'
 import { PrivacyPolicyPage } from '@/pages/public/privacy/page'
 import { TermsOfServicePage } from '@/pages/public/terms/page'
 import { ProfilePage } from './pages/private/profile/page'
@@ -39,6 +41,13 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: () => <RootComponent />,
   errorComponent: () => <RouteErrorPage />,
   notFoundComponent: () => <RouteNotFoundPage />,
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+      { title: 'EzTrip' },
+    ],
+  }),
 })
 
 const publicRoute = createRoute({
@@ -73,9 +82,23 @@ const publicRoute = createRoute({
 })
 
 const indexRoute = createRoute({
-  getParentRoute: () => publicRoute,
+  getParentRoute: () => rootRoute,
   path: '/',
-  beforeLoad: () => redirect({ to: '/trips' }),
+  component: () => <LandingPage />,
+  head: () => {
+    const isPt = i18n.language.startsWith('pt')
+    return {
+      meta: [
+        { title: isPt ? 'EzTrip — Planeje viagens juntos' : 'EzTrip — Plan trips together' },
+        {
+          name: 'description',
+          content: isPt
+            ? 'EzTrip ajuda grupos a organizar viagens juntos: itinerário, despesas, listas de bagagem e mais. Planeje sua próxima viagem em grupo.'
+            : 'EzTrip helps groups organize trips together: itinerary, expenses, packing lists, and more. Plan your next group trip.',
+        },
+      ],
+    }
+  },
 })
 
 const authFlowSearchSchema = z.object({
@@ -307,8 +330,8 @@ const tripPermissionsSettingsRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
+  indexRoute,
   publicRoute.addChildren([
-    indexRoute,
     registerRoute,
     signUpRoute,
     loginRoute,

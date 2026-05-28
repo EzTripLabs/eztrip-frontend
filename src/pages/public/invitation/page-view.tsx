@@ -48,7 +48,7 @@ export const InvitationPageView = ({
     if (!isPreviewLoading && preview?.isRequesterParticipant) {
       toast.info(t("You're already part of this trip"))
 
-      navigate({ to: '/' })
+      navigate({ to: '/trips' })
     }
   }, [preview, isPreviewLoading, navigate, t])
 
@@ -175,7 +175,7 @@ const InvitationPageLinkExpired = () => {
 
   const { secondsRemaining } = useCountdown({
     initialCountInSeconds: 7,
-    onReachingZero: () => navigate({ to: '/' }),
+    onReachingZero: () => navigate({ to: '/trips' }),
   })
 
   return (
@@ -203,7 +203,7 @@ const InvitationPageNotFound = () => {
 
   const { secondsRemaining } = useCountdown({
     initialCountInSeconds: 7,
-    onReachingZero: () => navigate({ to: '/' }),
+    onReachingZero: () => navigate({ to: '/trips' }),
   })
 
   return (
