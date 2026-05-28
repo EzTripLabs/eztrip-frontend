@@ -407,6 +407,13 @@ export const translationEnUs: TranslationContract = {
   'Shopping': 'Shopping',
   'Entertainment': 'Entertainment',
   'Other': 'Other',
+  'Flight': 'Flight',
+  'Tour': 'Tour',
+  'Health': 'Health',
+  'Insurance': 'Insurance',
+  'Communication': 'Communication',
+  'Fuel': 'Fuel',
+  'Gifts': 'Gifts',
   'Title is required': 'Title is required',
   'Category is required': 'Category is required',
   'Amount must be greater than 0': 'Amount must be greater than 0',
@@ -424,6 +431,21 @@ export const translationEnUs: TranslationContract = {
   'e.g. Entry for 4 people': 'e.g. Entry for 4 people',
   'e.g. Travel insurance': 'e.g. Travel insurance',
   'e.g. Coverage for the trip': 'e.g. Coverage for the trip',
+  'e.g. Flight ticket': 'e.g. Flight ticket',
+  'e.g. Round trip to New York': 'e.g. Round trip to New York',
+  'e.g. City tour': 'e.g. City tour',
+  'e.g. Half-day guided tour': 'e.g. Half-day guided tour',
+  'e.g. Pharmacy': 'e.g. Pharmacy',
+  'e.g. Motion sickness pills': 'e.g. Motion sickness pills',
+  'e.g. 15-day coverage': 'e.g. 15-day coverage',
+  'e.g. SIM card': 'e.g. SIM card',
+  'e.g. 10GB data plan': 'e.g. 10GB data plan',
+  'e.g. Gas station': 'e.g. Gas station',
+  'e.g. Full tank': 'e.g. Full tank',
+  'e.g. Gift shop': 'e.g. Gift shop',
+  'e.g. Souvenirs for family': 'e.g. Souvenirs for family',
+  'e.g. Other expense': 'e.g. Other expense',
+  'e.g. Miscellaneous costs': 'e.g. Miscellaneous costs',
   'Date is required': 'Date is required',
   'Time is required': 'Time is required',
   'Access denied': 'Access denied',
@@ -512,4 +534,54 @@ export const translationEnUs: TranslationContract = {
   'Back to Login': 'Back to Login',
   'agreeToTerms':
     'I agree to the <privacyLink>Privacy Policy</privacyLink> and <termsLink>Terms of Service</termsLink>',
+  'Features': 'Features',
+  'How it works': 'How it works',
+  'Plan trips together': 'Plan trips together',
+  'Get Started': 'Get Started',
+  'Learn More': 'Learn More',
+  'Ready to plan your next trip?': 'Ready to plan your next trip?',
+  '© {{year}} EzTripLabs. All rights reserved.': '© {{year}} EzTripLabs. All rights reserved.',
+
+  'Organize every step together':
+    'EzTrip helps groups organize every step of their journey — itinerary, expenses, packing, and more. All in sync, all in one place.',
+  'Everything your group needs': 'Everything your group needs',
+  'From the first idea to the last souvenir':
+    'From the first idea to the last souvenir — EzTrip keeps your trip organized.',
+
+  'Trip Planning': 'Trip Planning',
+  'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.':
+    'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.',
+
+  'Expense Splitting': 'Expense Splitting',
+  'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.':
+    'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.',
+
+  'AI Itinerary': 'AI Itinerary',
+  'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.':
+    'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.',
+
+  'Packing Lists': 'Packing Lists',
+  'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.':
+    'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.',
+
+  'Real-time Sync': 'Real-time Sync',
+  'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.':
+    'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.',
+
+  'Group Collaboration': 'Group Collaboration',
+  'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.':
+    'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.',
+
+  'Three simple steps to plan your next group trip.': 'Three simple steps to plan your next group trip.',
+  'Set up your trip': 'Set up your trip',
+  'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.':
+    'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.',
+  'Plan together': 'Plan together',
+  'Build the itinerary, split expenses, and organize the packing list — all collaboratively.':
+    'Build the itinerary, split expenses, and organize the packing list — all collaboratively.',
+  'Enjoy the ride': 'Enjoy the ride',
+  'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.':
+    'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.',
+  'Create your free account and start organizing trips your group will love.':
+    'Create your free account and start organizing trips your group will love.',
 }

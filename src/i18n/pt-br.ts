@@ -407,6 +407,13 @@ export const translationPtBr: TranslationContract = {
   'Shopping': 'Compras',
   'Entertainment': 'Entretenimento',
   'Other': 'Outro',
+  'Flight': 'Passagem Aérea',
+  'Tour': 'Passeio',
+  'Health': 'Saúde',
+  'Insurance': 'Seguro',
+  'Communication': 'Comunicação',
+  'Fuel': 'Combustível',
+  'Gifts': 'Presentes',
   'Title is required': 'Título é obrigatório',
   'Category is required': 'Categoria é obrigatória',
   'Amount must be greater than 0': 'O valor deve ser maior que 0',
@@ -424,6 +431,21 @@ export const translationPtBr: TranslationContract = {
   'e.g. Entry for 4 people': 'ex: Entrada para 4 pessoas',
   'e.g. Travel insurance': 'ex: Seguro viagem',
   'e.g. Coverage for the trip': 'ex: Cobertura para a viagem',
+  'e.g. Flight ticket': 'ex: Passagem aérea',
+  'e.g. Round trip to New York': 'ex: Ida e volta para Nova York',
+  'e.g. City tour': 'ex: City tour',
+  'e.g. Half-day guided tour': 'ex: Tour guiado de meio dia',
+  'e.g. Pharmacy': 'ex: Farmácia',
+  'e.g. Motion sickness pills': 'ex: Remédio para enjoo',
+  'e.g. 15-day coverage': 'ex: Cobertura de 15 dias',
+  'e.g. SIM card': 'ex: Chip de celular',
+  'e.g. 10GB data plan': 'ex: Plano de dados 10GB',
+  'e.g. Gas station': 'ex: Posto de gasolina',
+  'e.g. Full tank': 'ex: Tanque cheio',
+  'e.g. Gift shop': 'ex: Loja de presentes',
+  'e.g. Souvenirs for family': 'ex: Lembranças para a família',
+  'e.g. Other expense': 'ex: Outro gasto',
+  'e.g. Miscellaneous costs': 'ex: Custos diversos',
   'Date is required': 'A data é obrigatória',
   'Time is required': 'O horário é obrigatório',
   'Access denied': 'Acesso negado',
@@ -512,4 +534,54 @@ export const translationPtBr: TranslationContract = {
   'Back to Login': 'Voltar ao Login',
   'agreeToTerms':
     'Eu concordo com a <privacyLink>Política de Privacidade</privacyLink> e os <termsLink>Termos de Serviço</termsLink>',
+  'Features': 'Recursos',
+  'How it works': 'Como funciona',
+  'Plan trips together': 'Planeje viagens juntos',
+  'Get Started': 'Começar agora',
+  'Learn More': 'Saiba mais',
+  'Ready to plan your next trip?': 'Pronto para planejar sua próxima viagem?',
+  '© {{year}} EzTripLabs. All rights reserved.': '© {{year}} EzTripLabs. Todos os direitos reservados.',
+
+  'Organize every step together':
+    'O EzTrip ajuda grupos a organizar cada etapa da jornada — roteiro, gastos, bagagem e muito mais. Tudo sincronizado, tudo em um lugar.',
+  'Everything your group needs': 'Tudo que seu grupo precisa',
+  'From the first idea to the last souvenir':
+    'Da primeira ideia à última lembrança — o EzTrip mantém sua viagem organizada.',
+
+  'Trip Planning': 'Planejamento de viagem',
+  'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.':
+    'Convide o grupo, defina as datas, escolha o destino. O EzTrip dá a todos uma visão compartilhada do plano.',
+
+  'Expense Splitting': 'Divisão de gastos',
+  'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.':
+    'Acompanhe quem pagou o quê e divida os custos de forma justa. Todos veem o saldo em tempo real — sem planilhas.',
+
+  'AI Itinerary': 'Roteiro com IA',
+  'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.':
+    'Diga seu destino e interesses ao EzTrip. Nossa IA monta um roteiro personalizado em segundos.',
+
+  'Packing Lists': 'Lista de bagagem',
+  'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.':
+    'Crie listas de bagagem compartilhadas com modelos prontos. Atribua itens para ninguém esquecer nada.',
+
+  'Real-time Sync': 'Sincronia em tempo real',
+  'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.':
+    'Cada alteração sincroniza na hora. Adicionou um gasto? Atualizou o roteiro? Todos veem na mesma hora.',
+
+  'Group Collaboration': 'Colaboração em grupo',
+  'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.':
+    'Convide participantes, gerencie funções e controle permissões. Todos contribuem, ninguém fica de fora.',
+
+  'Three simple steps to plan your next group trip.': 'Três passos simples para planejar sua próxima viagem em grupo.',
+  'Set up your trip': 'Crie a viagem',
+  'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.':
+    'Escolha o destino, defina as datas e convide o grupo. Todo mundo entra com um toque.',
+  'Plan together': 'Planejem juntos',
+  'Build the itinerary, split expenses, and organize the packing list — all collaboratively.':
+    'Montem o roteiro, dividam os gastos e organizem a bagagem — tudo de forma colaborativa.',
+  'Enjoy the ride': 'Aproveitem a viagem',
+  'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.':
+    'Tudo fica sincronizado em tempo real. Foquem em criar memórias, não em coordenar logística.',
+  'Create your free account and start organizing trips your group will love.':
+    'Crie sua conta gratuita e comece a organizar viagens que seu grupo vai amar.',
 }

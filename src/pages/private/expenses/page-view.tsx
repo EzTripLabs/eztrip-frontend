@@ -6,14 +6,21 @@ import {
   CalendarHeartIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
+  CompassIcon,
+  FuelIcon,
+  GiftIcon,
+  HeartPulseIcon,
   HomeIcon,
   LockKeyholeIcon,
   PencilIcon,
+  PlaneIcon,
+  ShieldCheckIcon,
   ShoppingBagIcon,
   TicketIcon,
   Trash2Icon,
   UsersIcon,
   UtensilsIcon,
+  WifiIcon,
 } from 'lucide-react'
 import type React from 'react'
 import { useMemo } from 'react'
@@ -39,6 +46,13 @@ const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }>
   Accommodation: { icon: HomeIcon, label: 'Accommodation' },
   Shopping: { icon: ShoppingBagIcon, label: 'Shopping' },
   Entertainment: { icon: TicketIcon, label: 'Entertainment' },
+  Flight: { icon: PlaneIcon, label: 'Flight' },
+  Tour: { icon: CompassIcon, label: 'Tour' },
+  Health: { icon: HeartPulseIcon, label: 'Health' },
+  Insurance: { icon: ShieldCheckIcon, label: 'Insurance' },
+  Communication: { icon: WifiIcon, label: 'Communication' },
+  Fuel: { icon: FuelIcon, label: 'Fuel' },
+  Gifts: { icon: GiftIcon, label: 'Gifts' },
   Other: { icon: CircleDollarSignIcon, label: 'Other' },
 }
 
@@ -48,6 +62,13 @@ const categoryColors: Record<string, string> = {
   Accommodation: 'oklch(0.68 0.20 50)',
   Shopping: 'oklch(0.62 0.22 10)',
   Entertainment: 'oklch(0.70 0.20 310)',
+  Flight: 'oklch(0.72 0.18 220)',
+  Tour: 'oklch(0.67 0.20 35)',
+  Health: 'oklch(0.65 0.25 10)',
+  Insurance: 'oklch(0.70 0.15 160)',
+  Communication: 'oklch(0.60 0.20 240)',
+  Fuel: 'oklch(0.68 0.22 80)',
+  Gifts: 'oklch(0.75 0.20 30)',
   Other: 'oklch(0.66 0.18 200)',
 }
 
