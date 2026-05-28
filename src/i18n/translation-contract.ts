@@ -464,4 +464,42 @@
   'Last updated: May 27, 2026': string
   'Back to Login': string
   'agreeToTerms': string
+  'Features': string
+  'How it works': string
+  'Plan trips together': string
+  'Get Started': string
+  'Learn More': string
+  'Ready to plan your next trip?': string
+  '© {{year}} EzTripLabs. All rights reserved.': string
+
+  'Organize every step together': string
+  'Everything your group needs': string
+  'From the first idea to the last souvenir': string
+
+  'Trip Planning': string
+  'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.': string
+
+  'Expense Splitting': string
+  'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.': string
+
+  'AI Itinerary': string
+  'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.': string
+
+  'Packing Lists': string
+  'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.': string
+
+  'Real-time Sync': string
+  'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.': string
+
+  'Group Collaboration': string
+  'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.': string
+
+  'Three simple steps to plan your next group trip.': string
+  'Set up your trip': string
+  'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.': string
+  'Plan together': string
+  'Build the itinerary, split expenses, and organize the packing list — all collaboratively.': string
+  'Enjoy the ride': string
+  'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.': string
+  'Create your free account and start organizing trips your group will love.': string
 }

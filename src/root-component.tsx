@@ -1,5 +1,5 @@
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { Outlet } from '@tanstack/react-router'
+import { HeadContent, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,10 +22,11 @@ export function RootComponent() {
 
   return (
     <>
+      <HeadContent />
       <Outlet />
       <Toaster />
       <ReactQueryDevtools buttonPosition="bottom-left" />
-      <TanStackRouterDevtools position="top-right" />
+      <TanStackRouterDevtools position="bottom-right" />
     </>
   )
 }
