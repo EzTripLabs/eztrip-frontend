@@ -62,7 +62,7 @@ export const ParticipantsPageView = ({
 
       <main className="w-full p-4 flex flex-col gap-4">
         {hasPermission('Invitations.InviteOtherParticipants') && (
-          <section className="flex flex-col items-center gap-2">
+          <section className="flex flex-col items-center gap-3">
             <h2 className="text-base">{t('Invite people on the trip')}</h2>
 
             <ShareInvitationLinkDrawer
