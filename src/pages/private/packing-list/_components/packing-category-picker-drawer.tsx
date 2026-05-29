@@ -46,14 +46,14 @@ export function PackingCategoryPickerDrawer({
 
   return (
     <AdaptiveDialogRoot open={open} onOpenChange={onOpenChange}>
-      <AdaptiveDialogContent className="p-4" data-testid="packing-category-drawer">
+      <AdaptiveDialogContent className="p-4">
         <AdaptiveDialogHeader>
           <AdaptiveDialogTitle>{t('Add category')}</AdaptiveDialogTitle>
 
           <AdaptiveDialogDescription>{t('Select or create a category')}</AdaptiveDialogDescription>
         </AdaptiveDialogHeader>
 
-        <div className="flex flex-col gap-4 overflow-y-auto">
+        <div className="flex flex-col gap-4 overflow-y-auto" data-testid="packing-category-drawer">
           {availableTemplates.length === 0 && (
             <p className="text-center text-xs text-muted-foreground">{t('All preset categories added')}</p>
           )}
