@@ -189,8 +189,8 @@ export const ExpenseFormPageView = ({
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
       <PageHeader title={t(isEditMode ? 'Edit Expense' : 'Add Expense')} goBackTo="/trips/$tripId/expenses" />
 
-      <form className="flex-1 w-full flex flex-col overflow-y-hidden" onSubmit={handleSubmitExpense}>
-        <main className="flex-1 w-full p-4 flex flex-col gap-1 overflow-y-auto">
+      <form className="flex-1 w-full max-w-4xl flex flex-col overflow-y-hidden" onSubmit={handleSubmitExpense}>
+        <main className="flex-1 w-full p-4 flex flex-col gap-1 overflow-y-auto scrollbar-hidden">
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor={titleId}>{t('Title')}</FieldLabel>

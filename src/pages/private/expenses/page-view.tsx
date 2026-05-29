@@ -114,7 +114,7 @@ export const ExpensesPageView = ({
       <PageHeader title={t('Expenses')} />
 
       {expenses.length === 0 && filter === 'all' ? (
-        <main className="flex-1 w-full p-4 flex flex-col items-center justify-center gap-5">
+        <main className="flex-1 w-full max-w-6xl p-4 flex flex-col items-center justify-center gap-5">
           <div className="size-55 flex items-center justify-center bg-muted rounded-full">
             <BanknoteArrowDownIcon className="size-27.5 text-muted-foreground stroke-1 shrink-0" />
           </div>
@@ -129,9 +129,9 @@ export const ExpensesPageView = ({
           )}
         </main>
       ) : (
-        <main className="flex-1 w-full flex flex-col overflow-y-hidden">
-          <section className="flex-1 w-full px-4 flex flex-col gap-3 overflow-y-auto">
-            <div className="pt-4 flex flex-col gap-3">
+        <main className="flex-1 w-full max-w-6xl flex flex-col overflow-y-hidden">
+          <section className="flex-1 w-full flex flex-col md:flex-row gap-4 overflow-y-auto scrollbar-hidden px-4">
+            <div className="pt-4 flex flex-col gap-3 md:w-1/3 md:min-w-72">
               {currencyGroups.map(group => (
                 <ExpensesDonutChart
                   key={group.currency}
@@ -142,33 +142,42 @@ export const ExpensesPageView = ({
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <Select value={filter} onValueChange={value => setFilter(value as ExpenseFilter)}>
-                <SelectTrigger size="sm" className="w-52 rounded-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('All expenses')}</SelectItem>
-                  <SelectItem value="mine">{t('My expenses')}</SelectItem>
-                  <SelectItem value="private">{t('Private expenses')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <div className="flex flex-col gap-3 md:w-2/3 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <Select value={filter} onValueChange={value => setFilter(value as ExpenseFilter)}>
+                  <SelectTrigger size="sm" className="w-52 rounded-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{t('All expenses')}</SelectItem>
+                    <SelectItem value="mine">{t('My expenses')}</SelectItem>
+                    <SelectItem value="private">{t('Private expenses')}</SelectItem>
+                  </SelectContent>
+                </Select>
 
-            <div className="flex flex-col gap-2 pb-2">
-              {expenses.length === 0 ? (
-                <p className="py-8 text-sm text-muted-foreground text-center">{t('No expenses found')}</p>
-              ) : (
-                expenses.map(expense => (
-                  <ExpenseItem key={expense.id} expense={expense} onClick={() => setSelectedExpenseId(expense.id)} />
-                ))
-              )}
+                {canAddExpense && (
+                  <Button type="button" className="hidden sm:flex" onClick={openAddExpense}>
+                    <CirclePlusIcon className="size-4" />
+                    {t('Add expense')}
+                  </Button>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2 pb-2">
+                {expenses.length === 0 ? (
+                  <p className="py-8 text-sm text-muted-foreground text-center">{t('No expenses found')}</p>
+                ) : (
+                  expenses.map(expense => (
+                    <ExpenseItem key={expense.id} expense={expense} onClick={() => setSelectedExpenseId(expense.id)} />
+                  ))
+                )}
+              </div>
             </div>
           </section>
 
           {canAddExpense && (
-            <section className="w-full p-4">
-              <Button type="button" className="w-full" onClick={openAddExpense}>
+            <section className="w-full p-4 sm:hidden">
+              <Button type="button" className="w-full max-w-lg mx-auto" onClick={openAddExpense}>
                 <CirclePlusIcon className="size-4" />
                 {t('Add expense')}
               </Button>
@@ -272,51 +281,53 @@ const ExpensesDonutChart = ({
   }, [categoryTotals])
 
   return (
-    <div className="w-full bg-card rounded-lg p-4">
+    <div className="w-full flex flex-col gap-4 bg-card rounded-lg p-4">
       <span className="block text-sm text-muted-foreground text-center">{t('Total trip expense')}</span>
-      <div className="border-b border-border mt-3" />
+      <Separator />
 
-      <div className="flex items-center">
-        <div className="flex flex-col items-center flex-1">
-          <ChartContainer config={chartConfig} className="aspect-square max-h-50 w-full">
-            <PieChart>
-              <Pie
-                data={chartData}
-                dataKey="amount"
-                nameKey="category"
-                innerRadius={70}
-                outerRadius={80}
-                strokeWidth={2}
-                stroke="var(--background)"
-                cornerRadius={8}
-              >
-                <Label
-                  content={({ viewBox }) => {
-                    if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-                      const formatted = formatCurrency(totalAmount, currency)
-                      const fontSize = Math.min(18, Math.floor(182 / formatted.length))
-                      return (
-                        <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                          <tspan
-                            x={viewBox.cx}
-                            y={(viewBox.cy ?? 0) - 8}
-                            className="fill-foreground font-bold"
-                            fontSize={fontSize}
-                          >
-                            {formatted}
-                          </tspan>
-                          <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-muted-foreground text-xs">
-                            {t('Total')}
-                          </tspan>
-                        </text>
-                      )
-                    }
-                  }}
-                />
-              </Pie>
-            </PieChart>
-          </ChartContainer>
-        </div>
+      <div className="flex sm:flex-col justify-between gap-4">
+        <ChartContainer
+          config={chartConfig}
+          className="p-0 w-40 h-40 aspect-square max-h-50 sm:self-center overflow-hidden"
+        >
+          <PieChart margin={{ bottom: 0, left: 0, right: 0, top: 0 }}>
+            <Pie
+              data={chartData}
+              dataKey="amount"
+              nameKey="category"
+              innerRadius={70}
+              outerRadius={80}
+              strokeWidth={2}
+              stroke="var(--background)"
+              cornerRadius={8}
+              spacing={0}
+            >
+              <Label
+                content={({ viewBox }) => {
+                  if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                    const formatted = formatCurrency(totalAmount, currency)
+                    const fontSize = Math.min(18, Math.floor(182 / formatted.length))
+                    return (
+                      <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                        <tspan
+                          x={viewBox.cx}
+                          y={(viewBox.cy ?? 0) - 8}
+                          className="fill-foreground font-bold"
+                          fontSize={fontSize}
+                        >
+                          {formatted}
+                        </tspan>
+                        <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-muted-foreground text-xs">
+                          {t('Total')}
+                        </tspan>
+                      </text>
+                    )
+                  }
+                }}
+              />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
 
         <div className="flex flex-col gap-2">
           {Object.entries(categoryTotals).map(([category]) => (
