@@ -26,7 +26,7 @@ export const RelatedEventCard = ({ eventSummary, eventParticipants, onSelect }: 
       className="w-full p-3 flex flex-col gap-2 rounded-md border border-border bg-card text-left hover:bg-accent/50"
       onClick={onSelect}
     >
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="grid grid-cols-[20px_1fr] items-center gap-2 min-w-0">
         <CalendarHeartIcon className="size-5 shrink-0" />
 
         <p className="text-sm truncate">{eventSummary.name}</p>
