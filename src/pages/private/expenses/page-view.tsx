@@ -130,8 +130,8 @@ export const ExpensesPageView = ({
         </main>
       ) : (
         <main className="flex-1 w-full max-w-6xl flex flex-col overflow-y-hidden">
-          <section className="flex-1 w-full flex flex-col md:flex-row gap-4 overflow-y-auto scrollbar-hidden px-4">
-            <div className="pt-4 flex flex-col gap-3 md:w-1/3 md:min-w-72">
+          <section className="flex-1 w-full flex flex-col lg:flex-row gap-4 overflow-y-auto scrollbar-hidden px-4">
+            <div className="pt-4 flex flex-col gap-3 lg:w-1/3">
               {currencyGroups.map(group => (
                 <ExpensesDonutChart
                   key={group.currency}
@@ -142,7 +142,7 @@ export const ExpensesPageView = ({
               ))}
             </div>
 
-            <div className="flex flex-col gap-3 md:w-2/3 pt-4">
+            <div className="flex flex-col gap-3 lg:w-2/3 pt-4">
               <div className="flex items-center justify-between gap-2">
                 <Select value={filter} onValueChange={value => setFilter(value as ExpenseFilter)}>
                   <SelectTrigger size="sm" className="w-52 rounded-full">
@@ -177,7 +177,7 @@ export const ExpensesPageView = ({
 
           {canAddExpense && (
             <section className="w-full p-4 sm:hidden">
-              <Button type="button" className="w-full max-w-lg mx-auto" onClick={openAddExpense}>
+              <Button type="button" className="w-full mx-auto" onClick={openAddExpense}>
                 <CirclePlusIcon className="size-4" />
                 {t('Add expense')}
               </Button>
@@ -285,10 +285,10 @@ const ExpensesDonutChart = ({
       <span className="block text-sm text-muted-foreground text-center">{t('Total trip expense')}</span>
       <Separator />
 
-      <div className="flex sm:flex-col justify-between gap-4">
+      <div className="flex lg:flex-col justify-between gap-4">
         <ChartContainer
           config={chartConfig}
-          className="p-0 w-40 h-40 aspect-square max-h-50 sm:self-center overflow-hidden"
+          className="p-0 w-40 h-40 aspect-square max-h-50 lg:self-center overflow-hidden"
         >
           <PieChart margin={{ bottom: 0, left: 0, right: 0, top: 0 }}>
             <Pie
