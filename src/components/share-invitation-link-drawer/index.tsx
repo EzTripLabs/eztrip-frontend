@@ -1,8 +1,15 @@
 import { CopyIcon, ShareIcon } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useTranslation } from 'react-i18next'
+import {
+  AdaptiveDialogContent,
+  AdaptiveDialogDescription,
+  AdaptiveDialogHeader,
+  AdaptiveDialogRoot,
+  AdaptiveDialogTitle,
+  AdaptiveDialogTrigger,
+} from '@/components/ui/adaptive-dialog'
 import { Button } from '@/components/ui/button'
-import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer'
 import { Spinner } from '@/components/ui/spinner'
 
 type ShareInvitationLinkDrawerProps = {
@@ -25,36 +32,38 @@ export const ShareInvitationLinkDrawer = ({
   const { t } = useTranslation()
 
   return (
-    <Drawer onOpenChange={onOpenChange}>
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
+    <AdaptiveDialogRoot onOpenChange={onOpenChange}>
+      <AdaptiveDialogTrigger asChild>{children}</AdaptiveDialogTrigger>
 
-      <DrawerContent className="flex flex-col items-center">
-        <div className="w-full px-4 py-5 flex flex-col items-center gap-4">
-          <h1 className="text-2xl font-normal">{t('Share invitation link')}</h1>
+      <AdaptiveDialogContent>
+        <AdaptiveDialogHeader>
+          <AdaptiveDialogTitle>{t('Share invitation link')}</AdaptiveDialogTitle>
 
-          <p className="max-w-48 text-center text-xs text-muted-foreground">
+          <AdaptiveDialogDescription>
             {t('Through this link, participants can request access to the trip.')}
-          </p>
+          </AdaptiveDialogDescription>
+        </AdaptiveDialogHeader>
 
+        <div className="w-full px-4 pb-4 sm:p-0 flex flex-col items-center gap-4">
           {invitationLink && (
             <div className="bg-white p-2 rounded">
               <QRCodeSVG value={invitationLink} size={180} />
             </div>
           )}
 
-          <div className="w-full p-3 flex items-center gap-2 border border-border rounded-xl transition-all">
-            {isInvitationLinkLoading && <Spinner />}
-
-            <span className="text-xs truncate">
+          <button
+            type="button"
+            className="w-full p-3 flex items-center gap-2 border border-border rounded-xl transition-all"
+            onClick={onCopy}
+          >
+            <span className="text-sm truncate mr-auto">
               {isInvitationLinkLoading ? t('Generating invitation...') : invitationLink}
             </span>
 
-            {invitationLink && (
-              <button type="button" onClick={onCopy}>
-                <CopyIcon className="size-6 text-foreground" />
-              </button>
-            )}
-          </div>
+            {isInvitationLinkLoading && <Spinner />}
+
+            {invitationLink && <CopyIcon className="size-6 text-foreground" />}
+          </button>
 
           {!!navigator.share && (
             <Button className="w-full" disabled={isInvitationLinkLoading} onClick={onShare}>
@@ -63,7 +72,7 @@ export const ShareInvitationLinkDrawer = ({
             </Button>
           )}
         </div>
-      </DrawerContent>
-    </Drawer>
+      </AdaptiveDialogContent>
+    </AdaptiveDialogRoot>
   )
 }
