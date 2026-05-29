@@ -143,7 +143,7 @@ const ParticipantListItem = ({
       {!isCurrentUser && canManageParticipants && (
         <Popover>
           <PopoverTrigger>
-            <EllipsisVerticalIcon className="size-5" />
+            <EllipsisVerticalIcon className="size-5" data-testid="participant-options-btn" />
           </PopoverTrigger>
 
           <PopoverContent align="end" className="bg-secondary rounded-md">
