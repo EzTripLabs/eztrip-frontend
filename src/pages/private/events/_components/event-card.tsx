@@ -1,4 +1,5 @@
 import { PopoverClose } from '@radix-ui/react-popover'
+import { Link } from '@tanstack/react-router'
 import {
   CheckCircle2Icon,
   ClockIcon,
@@ -10,7 +11,6 @@ import {
   RadioIcon,
   Trash2Icon,
   UserPlusIcon,
-  UsersIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AppAvatar } from '@/components/avatar'
@@ -44,9 +44,7 @@ type EventCardProps = {
   index: number
   participants: ParticipantSummary[]
   canManage: boolean
-  onEdit: () => void
   onDelete: () => void
-  onManageParticipants: () => void
   isCurrentUserParticipant: boolean
   onJoin: () => void
   onLeave: () => void
@@ -85,9 +83,7 @@ export const EventCard = ({
   index,
   participants,
   canManage,
-  onEdit,
   onDelete,
-  onManageParticipants,
   isCurrentUserParticipant,
   onJoin,
   onLeave,
@@ -171,27 +167,21 @@ export const EventCard = ({
                       className="z-50 w-auto min-w-36 p-1 bg-secondary border-0"
                     >
                       <PopoverClose asChild>
-                        <Item onClick={onEdit}>
-                          <ItemMedia>
-                            <PencilIcon className="size-5" />
-                          </ItemMedia>
+                        <Link
+                          to="/trips/$tripId/events/$eventId/edit"
+                          from="/trips/$tripId/events"
+                          params={p => ({ ...p, eventId: event.id })}
+                        >
+                          <Item>
+                            <ItemMedia>
+                              <PencilIcon className="size-5" />
+                            </ItemMedia>
 
-                          <ItemContent>
-                            <ItemTitle>{t('Edit')}</ItemTitle>
-                          </ItemContent>
-                        </Item>
-                      </PopoverClose>
-
-                      <PopoverClose asChild>
-                        <Item onClick={onManageParticipants}>
-                          <ItemMedia>
-                            <UsersIcon className="size-5" />
-                          </ItemMedia>
-
-                          <ItemContent>
-                            <ItemTitle>{t('Participants')}</ItemTitle>
-                          </ItemContent>
-                        </Item>
+                            <ItemContent>
+                              <ItemTitle>{t('Edit')}</ItemTitle>
+                            </ItemContent>
+                          </Item>
+                        </Link>
                       </PopoverClose>
 
                       <PopoverClose asChild>

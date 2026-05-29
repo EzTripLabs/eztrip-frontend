@@ -4,12 +4,10 @@ import type { JSX } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   AddEventParticipantsService,
-  AddEventService,
   DeleteEventService,
   GenerateEventsService,
   GetEventsService,
   RemoveEventParticipantService,
-  UpdateEventService,
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import type { PermissionKey } from '@/types/permissions-types'
@@ -47,8 +45,6 @@ describe('<EventsPage />', () => {
   const getTripByIdServiceMock = vi.fn<GetTripByIdService>()
   const getEventsServiceMock = vi.fn<GetEventsService>()
   const generateEventsServiceMock = vi.fn<GenerateEventsService>()
-  const addEventServiceMock = vi.fn<AddEventService>()
-  const updateEventServiceMock = vi.fn<UpdateEventService>()
   const deleteEventServiceMock = vi.fn<DeleteEventService>()
   const addEventParticipantsServiceMock = vi.fn<AddEventParticipantsService>()
   const removeEventParticipantServiceMock = vi.fn<RemoveEventParticipantService>()
@@ -99,8 +95,6 @@ describe('<EventsPage />', () => {
     getTripByIdServiceMock.mockReset()
     getEventsServiceMock.mockReset()
     generateEventsServiceMock.mockReset()
-    addEventServiceMock.mockReset()
-    updateEventServiceMock.mockReset()
     deleteEventServiceMock.mockReset()
     addEventParticipantsServiceMock.mockReset()
     removeEventParticipantServiceMock.mockReset()
@@ -114,8 +108,6 @@ describe('<EventsPage />', () => {
       getTripByIdService: getTripByIdServiceMock,
       getEventsService: getEventsServiceMock,
       generateEventsService: generateEventsServiceMock,
-      addEventService: addEventServiceMock,
-      updateEventService: updateEventServiceMock,
       deleteEventService: deleteEventServiceMock,
       addEventParticipantsService: addEventParticipantsServiceMock,
       removeEventParticipantService: removeEventParticipantServiceMock,
