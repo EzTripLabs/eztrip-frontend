@@ -3,8 +3,13 @@ import { ArrowUpRightSquareIcon, CheckIcon, UsersIcon, XIcon } from 'lucide-reac
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AppAvatar } from '@/components/avatar'
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
-import { Separator } from '@/components/ui/separator'
+import {
+  AdaptiveDialogContent,
+  AdaptiveDialogHeader,
+  AdaptiveDialogRoot,
+  AdaptiveDialogTitle,
+  AdaptiveDialogTrigger,
+} from '@/components/ui/adaptive-dialog'
 import { useGetAccessRequests } from '@/hooks/actions/use-get-access-requests'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
@@ -108,9 +113,9 @@ export function AccessRequestsDrawer({ tripId, defaultOpen }: AccessRequestsDraw
   const requestsCount = accessRequests?.length ?? 0
 
   return (
-    <Drawer defaultOpen={defaultOpen}>
+    <AdaptiveDialogRoot defaultOpen={defaultOpen}>
       {requestsCount > 0 && (
-        <DrawerTrigger className="relative" asChild>
+        <AdaptiveDialogTrigger className="relative" asChild>
           <Item className="w-full p-3 flex items-center justify-between gap-2 bg-card rounded-sm aria-expanded:hidden">
             <ItemTitle className="text-base">
               {t('{{count}} Pending access requests', { count: requestsCount })}
@@ -118,49 +123,49 @@ export function AccessRequestsDrawer({ tripId, defaultOpen }: AccessRequestsDraw
 
             <ArrowUpRightSquareIcon className="size-6 animate-pulse" />
           </Item>
-        </DrawerTrigger>
+        </AdaptiveDialogTrigger>
       )}
 
-      <DrawerContent className="min-h-1/2 w-full px-4 pt-5 pb-6 flex flex-col items-center">
-        <DrawerHeader className="p-0 pt-4 flex flex-row items-center justify-between gap-2">
-          <DrawerTitle className="text-2xl font-normal">{t('Access requests')}</DrawerTitle>
-        </DrawerHeader>
+      <AdaptiveDialogContent className="min-h-1/2 sm:min-h-auto">
+        <AdaptiveDialogHeader>
+          <AdaptiveDialogTitle>{t('Access requests')}</AdaptiveDialogTitle>
+        </AdaptiveDialogHeader>
 
-        <Separator className="mt-4" />
+        <div className="px-4 pb-4 sm:p-0">
+          {isLoading && (
+            <div className="w-full flex flex-col gap-4 overflow-hidden">
+              {Array.from({ length: 3 }, (_, i) => (
+                <AccessRequestItemSkeleton key={i.toString()} />
+              ))}
+            </div>
+          )}
 
-        {isLoading && (
-          <div className="pt-4 w-full flex flex-col gap-4 overflow-hidden">
-            {Array.from({ length: 3 }, (_, i) => (
-              <AccessRequestItemSkeleton key={i.toString()} />
-            ))}
-          </div>
-        )}
+          {!isLoading && accessRequests.length === 0 && (
+            <div className="py-10 w-full flex-1 flex flex-col gap-2 items-center justify-center">
+              <UsersIcon className="size-12 text-muted-foreground" />
 
-        {!isLoading && accessRequests.length === 0 && (
-          <div className="w-full flex-1 flex flex-col gap-2 items-center justify-center">
-            <UsersIcon className="size-12 text-muted-foreground" />
+              <span className="text-muted-foreground">{t('No access request found')}</span>
+            </div>
+          )}
 
-            <span className="text-muted-foreground">{t('No access request found')}</span>
-          </div>
-        )}
-
-        {!isLoading && accessRequests.length > 0 && (
-          <section
-            ref={listRef}
-            className={cn('pt-4 w-full flex flex-col gap-4 overflow-y-auto', hasScrollbar && 'sm:pr-2')}
-          >
-            {accessRequests.map(accessRequest => (
-              <AccessRequestItem
-                key={accessRequest.id}
-                accessRequest={accessRequest}
-                onAccept={() => handleAcceptAccessRequest(accessRequest.id)}
-                onReject={() => handleRejectAccessRequest(accessRequest.id)}
-              />
-            ))}
-          </section>
-        )}
-      </DrawerContent>
-    </Drawer>
+          {!isLoading && accessRequests.length > 0 && (
+            <section
+              ref={listRef}
+              className={cn('w-full flex flex-col gap-4 overflow-y-auto', hasScrollbar && 'sm:pr-2')}
+            >
+              {accessRequests.map(accessRequest => (
+                <AccessRequestItem
+                  key={accessRequest.id}
+                  accessRequest={accessRequest}
+                  onAccept={() => handleAcceptAccessRequest(accessRequest.id)}
+                  onReject={() => handleRejectAccessRequest(accessRequest.id)}
+                />
+              ))}
+            </section>
+          )}
+        </div>
+      </AdaptiveDialogContent>
+    </AdaptiveDialogRoot>
   )
 }
 

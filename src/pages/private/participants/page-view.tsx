@@ -72,7 +72,7 @@ export const ParticipantsPageView = ({
               onShare={shareInvitationLink}
               onOpenChange={onShareInvitationLinkDrawerOpenChange}
             >
-              <Button className="w-full aria-expanded:hidden">
+              <Button className="w-full">
                 <ShareIcon className="size-5" />
                 <span>{t('Share invitation link')}</span>
               </Button>
