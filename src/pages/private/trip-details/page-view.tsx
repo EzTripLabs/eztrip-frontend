@@ -34,7 +34,7 @@ export const TripDetailsPageView = ({
   return (
     <div className="h-dvh flex md:items-center justify-center">
       <div className="h-full md:max-h-9/10 w-full md:max-w-180 md:p-4 flex flex-col items-center md:bg-card md:border border-border md:rounded-xl shadow-[0px_10px_18px_0px] shadow-black/50">
-        <PageHeader title={t('Trip details')} goBackTo="/trips/$tripId/settings" />
+        <PageHeader title={t('Trip informations')} goBackTo="/trips/$tripId/settings" />
 
         <div className="w-full h-full py-4 md:p-2 px-4 flex flex-col gap-6 overflow-y-auto">
           <form className="flex-1 flex flex-col gap-10" onSubmit={handleSubmit}>

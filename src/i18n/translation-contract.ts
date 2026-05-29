@@ -70,7 +70,7 @@
   'Permissions can be changed individually later': string
   'Finish': string
   'Next': string
-  'Edit trip details': string
+  'Edit trip informations': string
   'Invitations': string
   'Events': string
   'Expenses': string
@@ -421,7 +421,7 @@
   'You no longer have permission to manage this trip.': string
   'Back to trip': string
   'Trip settings': string
-  'Trip details': string
+  'Trip informations': string
   'Edit the name, destination and dates': string
   'Trip details updated successfully': string
   'Remove trip': string
