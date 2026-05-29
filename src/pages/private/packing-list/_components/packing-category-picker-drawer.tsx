@@ -1,8 +1,14 @@
 import { BoxIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  AdaptiveDialogContent,
+  AdaptiveDialogDescription,
+  AdaptiveDialogHeader,
+  AdaptiveDialogRoot,
+  AdaptiveDialogTitle,
+} from '@/components/ui/adaptive-dialog'
 import { Button } from '@/components/ui/button'
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Input } from '@/components/ui/input'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Separator } from '@/components/ui/separator'
@@ -36,14 +42,16 @@ export function PackingCategoryPickerDrawer({
     }
   }
 
-  return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="min-h-1/2 w-full px-4 pt-5 pb-6" data-testid="packing-category-drawer">
-        <DrawerHeader className="p-0 py-4 text-left">
-          <DrawerTitle className="text-xl font-semibold">{t('Add category')}</DrawerTitle>
+  const inputRef = useRef<HTMLInputElement>(null)
 
-          <DrawerDescription>{t('Select or create a category')}</DrawerDescription>
-        </DrawerHeader>
+  return (
+    <AdaptiveDialogRoot open={open} onOpenChange={onOpenChange}>
+      <AdaptiveDialogContent className="p-4" data-testid="packing-category-drawer">
+        <AdaptiveDialogHeader>
+          <AdaptiveDialogTitle>{t('Add category')}</AdaptiveDialogTitle>
+
+          <AdaptiveDialogDescription>{t('Select or create a category')}</AdaptiveDialogDescription>
+        </AdaptiveDialogHeader>
 
         <div className="flex flex-col gap-4 overflow-y-auto">
           {availableTemplates.length === 0 && (
@@ -74,7 +82,7 @@ export function PackingCategoryPickerDrawer({
 
           <Separator className="my-3" />
 
-          <div className="flex flex-col items-center gap-4 pb-6">
+          <div className="flex flex-col items-center gap-4 pb-0">
             <div className="flex items-center gap-2 text-sm font-medium">
               <BoxIcon className="size-5 shrink-0" />
 
@@ -82,10 +90,23 @@ export function PackingCategoryPickerDrawer({
             </div>
 
             <Input
+              ref={inputRef}
               maxLength={100}
               value={customCategoryName}
               placeholder={t('Category name')}
               onChange={e => setCustomCategoryName(e.currentTarget.value)}
+              onFocus={() => {
+                if (!inputRef.current) {
+                  return
+                }
+
+                setTimeout(() => {
+                  inputRef.current?.scrollIntoView({
+                    behavior: 'auto',
+                    block: 'end',
+                  })
+                }, 100)
+              }}
               data-testid="packing-custom-category-input"
             />
 
@@ -99,7 +120,7 @@ export function PackingCategoryPickerDrawer({
             </Button>
           </div>
         </div>
-      </DrawerContent>
-    </Drawer>
+      </AdaptiveDialogContent>
+    </AdaptiveDialogRoot>
   )
 }

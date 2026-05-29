@@ -55,7 +55,7 @@ export function PackingListPageView({
     <div className="w-full h-dvh flex flex-col items-center">
       <PageHeader title={t('Packing list')} />
 
-      <main className="w-full p-4 flex flex-col gap-4 overflow-y-hidden">
+      <main className="w-full max-w-6xl mx-auto p-4 flex flex-col gap-4 overflow-y-hidden">
         <PackingProgressCard
           tripName={tripSummary.name}
           remainingTimeLabel={remainingTimeLabel}
@@ -72,7 +72,7 @@ export function PackingListPageView({
         )}
 
         {hasAnyCategory && (
-          <div className="h-full flex flex-col gap-4 overflow-y-auto pb-2">
+          <div className="h-full grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pb-2">
             {packingList?.categories.map(category => (
               <PackingCategoryItem
                 key={category.id}
