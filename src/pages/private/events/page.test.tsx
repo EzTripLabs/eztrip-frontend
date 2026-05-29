@@ -125,6 +125,7 @@ describe('<EventsPage />', () => {
             path: '/trips',
             children: [
               { path: '/$tripId/events', renderChildren: true },
+              { path: '/$tripId/events/add', component: () => <div data-testid="not-found-page">Add place</div> },
               { path: '/$tripId/not-found', component: () => <div data-testid="not-found-page">Not Found</div> },
             ],
           },
