@@ -46,6 +46,17 @@ export type UpdateTripService = (body: UpdateTripRequest) => Promise<void>
 
 export const updateTripService: UpdateTripService = ({ tripId, ...body }) => eztripApi.put(`/trips/${tripId}`, body)
 
+type SetParticipantBudgetRequest = {
+  tripId: string
+  amount: number
+  currency: string
+}
+
+export type SetParticipantBudgetService = (body: SetParticipantBudgetRequest) => Promise<void>
+
+export const setParticipantBudgetService: SetParticipantBudgetService = ({ tripId, ...body }) =>
+  eztripApi.put(`/trips/${tripId}/budget`, body)
+
 export type DeleteTripService = (tripId: string) => Promise<void>
 
 export const deleteTripService: DeleteTripService = tripId => eztripApi.delete(`/trips/${tripId}`)

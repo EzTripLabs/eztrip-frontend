@@ -1,5 +1,5 @@
 import { deleteExpenseService, getExpensesService } from '@/services/expenses'
-import { getTripByIdService } from '@/services/trips'
+import { getTripByIdService, setParticipantBudgetService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
 import { useExpensesPageModel } from './page-model'
 import { ExpensesPageView } from './page-view'
@@ -12,6 +12,7 @@ export const ExpensesPage = () => {
     getTripByIdService,
     getExpensesService,
     deleteExpenseService,
+    setParticipantBudgetService,
   })
 
   return <ExpensesPageView {...props} />

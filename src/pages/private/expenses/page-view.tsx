@@ -1,9 +1,17 @@
 import { useNavigate } from '@tanstack/react-router'
 import { differenceInDays } from 'date-fns'
 import {
+  ArrowDownNarrowWideIcon,
+  ArrowDownUpIcon,
+  ArrowUpWideNarrowIcon,
   BanknoteArrowDownIcon,
+  BanknoteArrowUpIcon,
   BusIcon,
+  CalendarArrowDownIcon,
+  CalendarArrowUpIcon,
   CalendarHeartIcon,
+  CheckIcon,
+  ChevronRightIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
   HomeIcon,
@@ -14,24 +22,27 @@ import {
   Trash2Icon,
   UsersIcon,
   UtensilsIcon,
+  WalletIcon,
 } from 'lucide-react'
 import type React from 'react'
-import { useMemo } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Label, Pie, PieChart } from 'recharts'
 import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
-import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
+import { cn } from '@/lib/utils'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { type ExpenseFilter, useExpensesPageModel } from './page-model'
+import { BudgetFormDrawer } from './_components/budget-form-drawer'
+import { type ExpenseFilter, type ExpenseSort, useExpensesPageModel } from './page-model'
 
 const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {
   Transport: { icon: BusIcon, label: 'Transport' },
@@ -61,7 +72,18 @@ export const ExpensesPageView = ({
   expenses,
   filter,
   setFilter,
+  sort,
+  setSort,
   currencyGroups,
+  budgetSummary,
+  canManageBudget,
+  isBudgetDrawerOpen,
+  setIsBudgetDrawerOpen,
+  budgetForm,
+  handleBudgetSubmit,
+  isSavingBudget,
+  isEditingBudget,
+  openBudgetDrawer,
   openAddExpense,
   expenseToDelete,
   setExpenseToDelete,
@@ -92,7 +114,7 @@ export const ExpensesPageView = ({
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
       <PageHeader title={t('Expenses')} />
 
-      {expenses.length === 0 && filter === 'all' ? (
+      {expenses.length === 0 && filter === 'all' && !budgetSummary ? (
         <main className="flex-1 w-full p-4 flex flex-col items-center justify-center gap-5">
           <div className="size-55 flex items-center justify-center bg-muted rounded-full">
             <BanknoteArrowDownIcon className="size-27.5 text-muted-foreground stroke-1 shrink-0" />
@@ -108,50 +130,61 @@ export const ExpensesPageView = ({
           )}
         </main>
       ) : (
-        <main className="flex-1 w-full flex flex-col overflow-y-hidden">
-          <section className="flex-1 w-full px-4 flex flex-col gap-3 overflow-y-auto">
-            <div className="pt-4 flex flex-col gap-3">
-              {currencyGroups.map(group => (
-                <ExpensesDonutChart
-                  key={group.currency}
+        <main className="relative flex-1 w-full flex flex-col overflow-y-hidden">
+          <section className="flex-1 w-full px-4 pt-6 pb-24 flex flex-col gap-8 overflow-y-auto">
+            {budgetSummary ? (
+              <BudgetCard budget={budgetSummary} onEdit={canManageBudget ? openBudgetDrawer : undefined} />
+            ) : canManageBudget ? (
+              <AddBudgetCTA onClick={openBudgetDrawer} />
+            ) : null}
+
+            {currencyGroups.map(group => (
+              <div key={group.currency} className="flex flex-col gap-5">
+                <ExpenseDistributionSection
                   categoryTotals={group.categoryTotals}
                   totalAmount={group.totalAmount}
                   currency={group.currency}
                 />
-              ))}
-            </div>
 
-            <div className="flex items-center gap-2">
-              <Select value={filter} onValueChange={value => setFilter(value as ExpenseFilter)}>
-                <SelectTrigger size="sm" className="w-52 rounded-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('All expenses')}</SelectItem>
-                  <SelectItem value="mine">{t('My expenses')}</SelectItem>
-                  <SelectItem value="private">{t('Private expenses')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+                <TotalSection totalAmount={group.totalAmount} currency={group.currency} />
+              </div>
+            ))}
 
-            <div className="flex flex-col gap-2 pb-2">
-              {expenses.length === 0 ? (
-                <p className="py-8 text-sm text-muted-foreground text-center">{t('No expenses found')}</p>
-              ) : (
-                expenses.map(expense => (
-                  <ExpenseItem key={expense.id} expense={expense} onClick={() => setSelectedExpenseId(expense.id)} />
-                ))
-              )}
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <Select value={filter} onValueChange={value => setFilter(value as ExpenseFilter)}>
+                  <SelectTrigger size="sm" className="w-52 rounded-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{t('All expenses')}</SelectItem>
+                    <SelectItem value="mine">{t('My expenses')}</SelectItem>
+                    <SelectItem value="private">{t('Private expenses')}</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <SortPopover sort={sort} onChange={setSort} />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {expenses.length === 0 ? (
+                  <p className="py-8 text-sm text-muted-foreground text-center">{t('No expenses found')}</p>
+                ) : (
+                  expenses.map(expense => (
+                    <ExpenseItem key={expense.id} expense={expense} onClick={() => setSelectedExpenseId(expense.id)} />
+                  ))
+                )}
+              </div>
             </div>
           </section>
 
           {canAddExpense && (
-            <section className="w-full p-4">
-              <Button type="button" className="w-full" onClick={openAddExpense}>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col p-4 pt-10 bg-linear-to-t from-background via-background/95 to-transparent">
+              <Button type="button" className="w-full pointer-events-auto" onClick={openAddExpense}>
                 <CirclePlusIcon className="size-4" />
                 {t('Add expense')}
               </Button>
-            </section>
+            </div>
           )}
         </main>
       )}
@@ -180,6 +213,15 @@ export const ExpensesPageView = ({
         onClose={() => setExpenseToDelete(null)}
         onConfirm={handleDeleteExpense}
         isDeleting={isDeletingExpense}
+      />
+
+      <BudgetFormDrawer
+        isOpen={isBudgetDrawerOpen}
+        onOpenChange={setIsBudgetDrawerOpen}
+        form={budgetForm}
+        onSubmit={handleBudgetSubmit}
+        isSubmitting={isSavingBudget}
+        isEditing={isEditingBudget}
       />
     </div>
   )
@@ -218,7 +260,207 @@ const DeleteExpenseDialog = ({
   )
 }
 
-const ExpensesDonutChart = ({
+type BudgetSummary = NonNullable<ReturnType<typeof useExpensesPageModel>['budgetSummary']>
+
+const BudgetCard = ({ budget, onEdit }: { budget: BudgetSummary; onEdit?: () => void }) => {
+  const { t } = useTranslation()
+  const formatCurrency = useFormatCurrency()
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2.5 bg-secondary rounded-full shrink-0">
+            <WalletIcon className="size-5 text-primary" />
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <span className="text-sm">{t('Budget')}</span>
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={onEdit}
+                  aria-label={t('Edit budget')}
+                  className="hover:text-foreground transition-colors"
+                >
+                  <PencilIcon className="size-3.5" />
+                </button>
+              )}
+            </div>
+            <span className="text-2xl font-bold truncate">{formatCurrency(budget.amount, budget.currency)}</span>
+          </div>
+        </div>
+
+        <CircularProgress value={budget.usedPercent} />
+      </div>
+
+      <Progress value={budget.usedPercent} />
+
+      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="truncate">
+          {formatCurrency(budget.used, budget.currency)} {t('Used').toLowerCase()}
+        </span>
+        <span className="truncate">
+          {formatCurrency(budget.remaining, budget.currency)} {t('Remaining').toLowerCase()}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+const AddBudgetCTA = ({ onClick }: { onClick: () => void }) => {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="p-2.5 bg-secondary rounded-full shrink-0">
+        <WalletIcon className="size-5 text-primary" />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium">{t('Budget')}</p>
+        <p className="text-xs text-muted-foreground">{t('Set a budget to track your spending')}</p>
+      </div>
+
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex items-center gap-1 text-sm font-medium text-primary shrink-0 hover:opacity-80 transition-opacity"
+      >
+        {t('Add')}
+        <ChevronRightIcon className="size-4" />
+      </button>
+    </div>
+  )
+}
+
+const SORT_OPTIONS: { value: ExpenseSort; label: string; icon: React.ElementType }[] = [
+  { value: 'date-asc', label: 'Date ascending', icon: CalendarArrowUpIcon },
+  { value: 'date-desc', label: 'Date descending', icon: CalendarArrowDownIcon },
+  { value: 'amount-asc', label: 'Amount ascending', icon: BanknoteArrowUpIcon },
+  { value: 'amount-desc', label: 'Amount descending', icon: BanknoteArrowDownIcon },
+]
+
+const SortPopover = ({ sort, onChange }: { sort: ExpenseSort; onChange: (value: ExpenseSort) => void }) => {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [hasSelected, setHasSelected] = useState(false)
+
+  const TriggerIcon = hasSelected
+    ? sort.endsWith('-asc')
+      ? ArrowDownNarrowWideIcon
+      : ArrowUpWideNarrowIcon
+    : ArrowDownUpIcon
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={t('Sort by')}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card hover:bg-card/80 transition-colors"
+        >
+          <TriggerIcon className="size-4 text-primary" />
+        </button>
+      </PopoverTrigger>
+
+      <PopoverContent align="end" className="w-56 p-1">
+        {SORT_OPTIONS.map(option => {
+          const Icon = option.icon
+          const isActive = sort === option.value
+
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                onChange(option.value)
+                setHasSelected(true)
+                setOpen(false)
+              }}
+              className={cn(
+                'w-full flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-accent',
+                isActive ? 'text-primary' : 'text-foreground',
+              )}
+            >
+              <Icon className="size-4 shrink-0" />
+              <span className="flex-1 text-left">{t(option.label)}</span>
+              {isActive && <CheckIcon className="size-4 shrink-0" />}
+            </button>
+          )
+        })}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+const CircularProgress = ({ value }: { value: number }) => {
+  const { t } = useTranslation()
+
+  const radius = 26
+  const circumference = 2 * Math.PI * radius
+  const clamped = Math.min(Math.max(value, 0), 100)
+  const offset = circumference - (clamped / 100) * circumference
+
+  return (
+    <div className="relative size-16 shrink-0">
+      <svg viewBox="0 0 64 64" className="size-full -rotate-90" role="img" aria-label={`${Math.round(clamped)}%`}>
+        <circle cx="32" cy="32" r={radius} fill="none" strokeWidth="6" className="stroke-secondary" />
+        <circle
+          cx="32"
+          cy="32"
+          r={radius}
+          fill="none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          className="stroke-primary"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+        <span className="text-sm font-semibold">{Math.round(clamped)}%</span>
+        <span className="mt-0.5 text-[9px] text-muted-foreground">{t('Used').toLowerCase()}</span>
+      </div>
+    </div>
+  )
+}
+
+const CategoryDonut = ({ segments }: { segments: { key: string; value: number; color: string }[] }) => {
+  const radius = 50
+  const circumference = 2 * Math.PI * radius
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0)
+  let offset = 0
+
+  return (
+    <svg viewBox="0 0 120 120" className="size-28 shrink-0 -rotate-90" role="img" aria-label="distribution">
+      <circle cx="60" cy="60" r={radius} fill="none" strokeWidth="16" className="stroke-secondary" />
+      {total > 0 &&
+        segments.map(segment => {
+          const dash = (segment.value / total) * circumference
+          const arc = (
+            <circle
+              key={segment.key}
+              cx="60"
+              cy="60"
+              r={radius}
+              fill="none"
+              strokeWidth="16"
+              stroke={segment.color}
+              strokeDasharray={`${dash} ${circumference - dash}`}
+              strokeDashoffset={-offset}
+            />
+          )
+          offset += dash
+          return arc
+        })}
+    </svg>
+  )
+}
+
+const ExpenseDistributionSection = ({
   categoryTotals,
   totalAmount,
   currency,
@@ -230,87 +472,69 @@ const ExpensesDonutChart = ({
   const { t } = useTranslation()
   const formatCurrency = useFormatCurrency()
 
-  const { chartData, chartConfig } = useMemo(() => {
-    const entries = Object.entries(categoryTotals)
-
-    const data = entries.map(([category, amount]) => ({
-      category,
-      amount,
-      fill: categoryColors[category] ?? fallbackColor,
-    }))
-
-    const config: ChartConfig = entries.reduce<ChartConfig>((acc, [category]) => {
-      acc[category] = {
-        label: CATEGORY_ICONS[category]?.label ?? category,
-        color: categoryColors[category] ?? fallbackColor,
-      }
-      return acc
-    }, {})
-
-    return { chartData: data, chartConfig: config }
-  }, [categoryTotals])
+  const entries = Object.entries(categoryTotals)
+  const segments = entries.map(([category, amount]) => ({
+    key: category,
+    value: amount,
+    color: categoryColors[category] ?? fallbackColor,
+  }))
 
   return (
-    <div className="w-full bg-card rounded-lg p-4">
-      <span className="block text-sm text-muted-foreground text-center">{t('Total trip expense')}</span>
-      <div className="border-b border-border mt-3" />
+    <div className="flex flex-col gap-3">
+      <span className="text-sm font-medium">{t('Expense distribution')}</span>
 
-      <div className="flex items-center">
-        <div className="flex flex-col items-center flex-1">
-          <ChartContainer config={chartConfig} className="aspect-square max-h-50 w-full">
-            <PieChart>
-              <Pie
-                data={chartData}
-                dataKey="amount"
-                nameKey="category"
-                innerRadius={70}
-                outerRadius={80}
-                strokeWidth={2}
-                stroke="var(--background)"
-                cornerRadius={8}
-              >
-                <Label
-                  content={({ viewBox }) => {
-                    if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-                      const formatted = formatCurrency(totalAmount, currency)
-                      const fontSize = Math.min(18, Math.floor(182 / formatted.length))
-                      return (
-                        <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                          <tspan
-                            x={viewBox.cx}
-                            y={(viewBox.cy ?? 0) - 8}
-                            className="fill-foreground font-bold"
-                            fontSize={fontSize}
-                          >
-                            {formatted}
-                          </tspan>
-                          <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-muted-foreground text-xs">
-                            {t('Total')}
-                          </tspan>
-                        </text>
-                      )
-                    }
-                  }}
-                />
-              </Pie>
-            </PieChart>
-          </ChartContainer>
-        </div>
+      <div className="flex items-center gap-4">
+        <CategoryDonut segments={segments} />
 
-        <div className="flex flex-col gap-2">
-          {Object.entries(categoryTotals).map(([category]) => (
-            <div key={category} className="flex items-center gap-1.5">
-              <div
-                className="size-2.5 rounded-full shrink-0"
-                style={{
-                  backgroundColor: categoryColors[category] ?? fallbackColor,
-                }}
-              />
-              <span className="text-xs text-muted-foreground">{t(CATEGORY_ICONS[category]?.label ?? category)}</span>
-            </div>
-          ))}
+        <div className="flex-1 min-w-0 flex flex-col gap-3">
+          {entries.map(([category, amount]) => {
+            const Icon = CATEGORY_ICONS[category]?.icon ?? CircleDollarSignIcon
+            const color = categoryColors[category] ?? fallbackColor
+            const percent = totalAmount > 0 ? Math.round((amount / totalAmount) * 100) : 0
+
+            return (
+              <div key={category} className="flex items-center gap-2">
+                <div className="p-1.5 bg-secondary rounded-full shrink-0">
+                  <Icon className="size-4" style={{ color }} />
+                </div>
+
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs truncate">{t(CATEGORY_ICONS[category]?.label ?? category)}</span>
+                    <span className="text-xs font-semibold shrink-0">{percent}%</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="h-1 flex-1 rounded-full bg-secondary overflow-hidden">
+                      <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: color }} />
+                    </div>
+                    <span className="text-[10px] text-muted-foreground shrink-0">
+                      {formatCurrency(amount, currency)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
+    </div>
+  )
+}
+
+const TotalSection = ({ totalAmount, currency }: { totalAmount: number; currency: string }) => {
+  const { t } = useTranslation()
+  const formatCurrency = useFormatCurrency()
+
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2">
+        <div className="p-1.5 bg-secondary rounded-full shrink-0">
+          <CircleDollarSignIcon className="size-4 text-primary" />
+        </div>
+        <span className="text-sm text-muted-foreground">{t('Total')}</span>
+      </div>
+      <span className="text-base font-semibold truncate">{formatCurrency(totalAmount, currency)}</span>
     </div>
   )
 }
@@ -479,9 +703,12 @@ const ExpensesPageLoading = () => {
       <PageHeader title={t('Expenses')} />
 
       <div className="w-full p-4 flex flex-col gap-4">
-        <Skeleton className="h-65 w-full rounded-lg" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
 
-        <Skeleton className="h-16 w-full rounded-lg" />
+        <div className="grid grid-cols-2 gap-3">
+          <Skeleton className="h-24 w-full rounded-lg" />
+          <Skeleton className="h-24 w-full rounded-lg" />
+        </div>
 
         <Skeleton className="h-8 w-52 rounded-full" />
 
