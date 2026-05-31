@@ -9,6 +9,7 @@ type EventDaySectionProps = {
   day: EventsGroupedByDate
   participants: ParticipantSummary[]
   canManageEvent: (eventOwnerId?: string) => boolean
+  onSelect: (event: EventSummary) => void
   onEdit: (event: EventSummary) => void
   onDelete: (eventId: string) => void
   onManageParticipants: (event: EventSummary) => void
@@ -23,6 +24,7 @@ export const EventDaySection = ({
   day,
   participants,
   canManageEvent,
+  onSelect,
   onEdit,
   onDelete,
   onManageParticipants,
@@ -64,6 +66,7 @@ export const EventDaySection = ({
               index={index}
               participants={participants}
               canManage={canManageEvent(event.createdBy)}
+              onSelect={() => onSelect(event)}
               onEdit={() => onEdit(event)}
               onDelete={() => onDelete(event.id)}
               onManageParticipants={() => onManageParticipants(event)}

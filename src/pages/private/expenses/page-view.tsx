@@ -2,27 +2,13 @@ import { useNavigate } from '@tanstack/react-router'
 import { differenceInDays } from 'date-fns'
 import {
   BanknoteArrowDownIcon,
-  BusIcon,
   CalendarHeartIcon,
-  CircleDollarSignIcon,
   CirclePlusIcon,
-  CompassIcon,
-  FuelIcon,
-  GiftIcon,
-  HeartPulseIcon,
-  HomeIcon,
   LockKeyholeIcon,
   PencilIcon,
-  PlaneIcon,
-  ShieldCheckIcon,
-  ShoppingBagIcon,
-  TicketIcon,
   Trash2Icon,
   UsersIcon,
-  UtensilsIcon,
-  WifiIcon,
 } from 'lucide-react'
-import type React from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Label, Pie, PieChart } from 'recharts'
@@ -36,25 +22,10 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
+import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '@/lib/expense-categories'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { type ExpenseFilter, useExpensesPageModel } from './page-model'
-
-const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {
-  Transport: { icon: BusIcon, label: 'Transport' },
-  Food: { icon: UtensilsIcon, label: 'Food' },
-  Accommodation: { icon: HomeIcon, label: 'Accommodation' },
-  Shopping: { icon: ShoppingBagIcon, label: 'Shopping' },
-  Entertainment: { icon: TicketIcon, label: 'Entertainment' },
-  Flight: { icon: PlaneIcon, label: 'Flight' },
-  Tour: { icon: CompassIcon, label: 'Tour' },
-  Health: { icon: HeartPulseIcon, label: 'Health' },
-  Insurance: { icon: ShieldCheckIcon, label: 'Insurance' },
-  Communication: { icon: WifiIcon, label: 'Communication' },
-  Fuel: { icon: FuelIcon, label: 'Fuel' },
-  Gifts: { icon: GiftIcon, label: 'Gifts' },
-  Other: { icon: CircleDollarSignIcon, label: 'Other' },
-}
 
 const categoryColors: Record<string, string> = {
   Food: 'oklch(0.72 0.18 140)',
@@ -337,7 +308,7 @@ const ExpensesDonutChart = ({
 }
 
 const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: () => void }) => {
-  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
+  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? DEFAULT_CATEGORY_ICON
   const { formatDate } = useFormatDate()
   const formatCurrency = useFormatCurrency()
 
@@ -399,7 +370,7 @@ const ExpenseDetailDialog = ({
     return null
   }
 
-  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
+  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? DEFAULT_CATEGORY_ICON
   const payer = participants.find(p => p.userId === expense.paidByUserId)
 
   return (

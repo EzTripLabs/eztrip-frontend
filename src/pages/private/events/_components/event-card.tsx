@@ -44,6 +44,7 @@ type EventCardProps = {
   index: number
   participants: ParticipantSummary[]
   canManage: boolean
+  onSelect: () => void
   onEdit: () => void
   onDelete: () => void
   onManageParticipants: () => void
@@ -85,6 +86,7 @@ export const EventCard = ({
   index,
   participants,
   canManage,
+  onSelect,
   onEdit,
   onDelete,
   onManageParticipants,
@@ -134,7 +136,18 @@ export const EventCard = ({
       </div>
 
       <div className="flex-1 min-w-0 pb-1 mb-2">
-        <div className="relative w-full rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm bg-card/80 backdrop-blur-sm overflow-hidden border border-border/50">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={onSelect}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              onSelect()
+            }
+          }}
+          className="relative w-full text-left rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm bg-card/80 backdrop-blur-sm overflow-hidden border border-border/50 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {/* Bolha colorida desfocada no canto direito */}
           <div
             className={cn('absolute -right-10 -top-10 size-32 rounded-full blur-3xl pointer-events-none', bubbleColor)}
@@ -162,7 +175,7 @@ export const EventCard = ({
                 {canManage && (
                   <Popover>
                     <PopoverTrigger asChild>
-                      <EllipsisVerticalIcon className="size-5" />
+                      <EllipsisVerticalIcon className="size-5" onClick={e => e.stopPropagation()} />
                     </PopoverTrigger>
 
                     <PopoverContent
@@ -266,7 +279,10 @@ export const EventCard = ({
                     size="sm"
                     className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
                     disabled={isSelfActionPending}
-                    onClick={onLeave}
+                    onClick={e => {
+                      e.stopPropagation()
+                      onLeave()
+                    }}
                   >
                     {isLeavingEvent ? (
                       <LoaderCircleIcon className="size-4 animate-spin" />
@@ -282,7 +298,10 @@ export const EventCard = ({
                     size="sm"
                     className="w-full"
                     disabled={isSelfActionPending}
-                    onClick={onJoin}
+                    onClick={e => {
+                      e.stopPropagation()
+                      onJoin()
+                    }}
                   >
                     {isJoiningEvent ? (
                       <LoaderCircleIcon className="size-4 animate-spin" />

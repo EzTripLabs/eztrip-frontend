@@ -336,6 +336,8 @@ export const translationEnUs: TranslationContract = {
   'In this event': 'In this event',
   'Add participants': 'Add participants',
   'No participants in this trip yet.': 'No participants in this trip yet.',
+  'Event details': 'Event details',
+  'Linked expenses': 'Linked expenses',
   'Event generated successfully': 'Event generated successfully',
   'Event added successfully': 'Event added successfully',
   'Event updated successfully': 'Event updated successfully',

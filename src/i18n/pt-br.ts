@@ -336,6 +336,8 @@ export const translationPtBr: TranslationContract = {
   'In this event': 'Neste evento',
   'Add participants': 'Adicionar participantes',
   'No participants in this trip yet.': 'Nenhum participante nesta viagem ainda.',
+  'Event details': 'Detalhes do evento',
+  'Linked expenses': 'Despesas vinculadas',
   'Event generated successfully': 'Evento gerado com sucesso',
   'Event added successfully': 'Evento adicionado com sucesso',
   'Event updated successfully': 'Evento atualizado com sucesso',

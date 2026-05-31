@@ -305,6 +305,8 @@
   'In this event': string
   'Add participants': string
   'No participants in this trip yet.': string
+  'Event details': string
+  'Linked expenses': string
   'Event generated successfully': string
   'Event added successfully': string
   'Event updated successfully': string

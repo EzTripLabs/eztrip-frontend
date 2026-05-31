@@ -1,12 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { addDays, format, parseISO } from 'date-fns'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type {
@@ -21,16 +19,16 @@ import type {
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
-import {
-  type AvgCost,
-  EVENT_TYPES,
-  type EventStatus,
-  type EventSummary,
-  type EventsGroupedByDate as EventsGroupedByDay,
-  type EventWithStatus,
-} from '@/types/event-types'
+import type { EventSummary, EventsGroupedByDate as EventsGroupedByDay, EventWithStatus } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
-import { buildUTCDateFromSeparatedDateAndTime } from '@/utils/build-utc-date-from-separated-date-and-time'
+import {
+  buildRequestBody,
+  EMPTY_EVENT_FORM,
+  type EventFormValues,
+  eventFormSchema,
+  getEventStatus,
+  mapEventToFormValues,
+} from './event-form-utils'
 
 type UseEventsPageModelProps = {
   getTripByIdService: GetTripByIdService
@@ -41,21 +39,6 @@ type UseEventsPageModelProps = {
   deleteEventService: DeleteEventService
   addEventParticipantsService: AddEventParticipantsService
   removeEventParticipantService: RemoveEventParticipantService
-}
-
-const getEventStatus = (event: EventSummary, now: number): EventStatus => {
-  const startTime = new Date(event.startAt).getTime()
-  const endTime = event.endAt ? new Date(event.endAt).getTime() : startTime
-
-  if (endTime < now) {
-    return 'past'
-  }
-
-  if (startTime <= now && now <= endTime) {
-    return 'ongoing'
-  }
-
-  return 'upcoming'
 }
 
 const enrichEventsWithStatus = (events: EventSummary[]): EventWithStatus[] => {
@@ -80,36 +63,6 @@ const groupEventsByDay = (events: EventWithStatus[]): EventsGroupedByDay[] => {
   }
 
   return [...groups.values()].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-}
-
-const eventFormSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters' }).max(255),
-  description: z.string().max(255).optional().or(z.literal('')),
-  address: z.string().max(255).optional().or(z.literal('')),
-  date: z.string().min(1, { message: 'Date is required' }),
-  endTime: z.string().optional().or(z.literal('')),
-  startTime: z.string().min(1, { message: 'Time is required' }),
-  avgCost: z.enum(['', 'low', 'medium', 'high']).optional(),
-  // 'eventType' guarda o slug (do catálogo EVENT_TYPES) OU '' quando não foi definido.
-  // 'customType' guarda o texto livre quando eventType === 'other'.
-  eventType: z.string().optional().or(z.literal('')),
-  customType: z.string().max(60).optional().or(z.literal('')),
-  participantIds: z.array(z.string()).optional(),
-})
-
-export type EventFormValues = z.infer<typeof eventFormSchema>
-
-const EMPTY_EVENT_FORM: EventFormValues = {
-  date: '',
-  startTime: '',
-  endTime: '',
-  name: '',
-  address: '',
-  description: '',
-  avgCost: undefined,
-  eventType: '',
-  customType: '',
-  participantIds: [],
 }
 
 export const useEventsPageModel = ({
@@ -169,47 +122,6 @@ export const useEventsPageModel = ({
     mode: 'onTouched',
     defaultValues: EMPTY_EVENT_FORM,
   })
-
-  const isEndTimeNextDay = (start: string, end: string) => {
-    return end < start
-  }
-
-  const isEventTypeSlug = (value: string): boolean => (EVENT_TYPES as readonly string[]).includes(value)
-
-  // Converte a dupla (eventType, customType) do form pra string única `type` enviada ao backend.
-  // - eventType vazio → undefined (omite)
-  // - eventType === 'other' + customType com texto → usa customType
-  // - eventType === 'other' + customType vazio → 'other'
-  // - eventType ∈ EVENT_TYPES (não-other) → eventType
-  const resolveTypeForRequest = (eventType: string | undefined, customType: string | undefined): string | undefined => {
-    if (!eventType) {
-      return undefined
-    }
-    if (eventType === 'other') {
-      const trimmed = customType?.trim()
-      return trimmed || 'other'
-    }
-    return eventType
-  }
-
-  const buildRequestBody = (values: EventFormValues) => {
-    let endDate = values.date
-
-    if (values.endTime && isEndTimeNextDay(values.startTime, values.endTime)) {
-      endDate = format(addDays(parseISO(values.date), 1), 'yyyy-MM-dd')
-    }
-
-    return {
-      name: values.name,
-      description: values.description ?? '',
-      address: values.address ?? '',
-      startAt: buildUTCDateFromSeparatedDateAndTime(values.date, values.startTime),
-      endAt: values.endTime ? buildUTCDateFromSeparatedDateAndTime(endDate, values.endTime) : undefined,
-      avgCost: values.avgCost || undefined,
-      activityType: resolveTypeForRequest(values.eventType, values.customType),
-      participantIds: values.participantIds ?? [],
-    }
-  }
 
   const { mutate: addEvent, isPending: isAddEventLoading } = useMutation({
     mutationFn: (values: EventFormValues) => addEventService(tripId, buildRequestBody(values)),
@@ -358,35 +270,7 @@ export const useEventsPageModel = ({
     }
 
     setEditingEvent(event)
-
-    // O backend armazena em UTC. O form opera com horário/data local, então
-    // convertemos antes de preencher. Sem isso o usuário vê o horário em UTC
-    // e ao salvar o `buildUTCDate...` aplica o offset uma segunda vez (bug
-    // de double-offset que faz o horário "andar" a cada save).
-    const startAtLocal = new Date(event.startAt)
-    const endAtLocal = event.endAt ? new Date(event.endAt) : null
-
-    // Mapeia o `metadata.activityType` (string) pra dupla (eventType, customType):
-    // - se for slug conhecido → eventType = slug, customType = ''
-    // - se for string custom → eventType = 'other', customType = string
-    // - se ausente → ambos vazios
-    const storedType = event.metadata?.activityType ?? ''
-    const isKnownSlug = isEventTypeSlug(storedType)
-    const eventTypeValue = !storedType ? '' : isKnownSlug ? storedType : 'other'
-    const customTypeValue = !storedType || isKnownSlug ? '' : storedType
-
-    form.reset({
-      date: format(startAtLocal, 'yyyy-MM-dd'),
-      startTime: format(startAtLocal, 'HH:mm'),
-      endTime: endAtLocal ? format(endAtLocal, 'HH:mm') : undefined,
-      name: event.name,
-      address: event.address ?? '',
-      description: event.description ?? '',
-      avgCost: event.metadata?.avgCost as AvgCost,
-      eventType: eventTypeValue,
-      customType: customTypeValue,
-    })
-
+    form.reset(mapEventToFormValues(event))
     setIsEventDrawerOpen(true)
   }
 
@@ -431,6 +315,7 @@ export const useEventsPageModel = ({
   const eventsGroupedByDay = groupEventsByDay(enrichEventsWithStatus(events ?? []))
 
   return {
+    tripId,
     tripSummary,
     isTripLoading,
     events: events ?? [],

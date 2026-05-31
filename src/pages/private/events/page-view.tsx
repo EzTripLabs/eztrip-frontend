@@ -12,6 +12,7 @@ import { GenerateEventsDrawer } from './_components/generate-events-drawer'
 import type { useEventsPageModel } from './page-model'
 
 export const EventsPageView = ({
+  tripId,
   tripSummary,
   isTripLoading,
   events,
@@ -79,6 +80,9 @@ export const EventsPageView = ({
                 day={day}
                 participants={participants}
                 canManageEvent={canManageEvent}
+                onSelect={event =>
+                  navigate({ to: '/trips/$tripId/events/$eventId', params: { tripId, eventId: event.id } })
+                }
                 onEdit={openEditDrawer}
                 onDelete={deleteEvent}
                 onManageParticipants={setManagingParticipantsItem}
