@@ -8,10 +8,18 @@ export type ParticipantJoinedMessage = {
   participantSummary: ParticipantSummary
 }
 
-export const participantJoinedHandler: IRealTimeHandler<ParticipantJoinedMessage> = (payload, { queryClient }) => {
-  updateTrip(payload, queryClient)
+export const participantJoinedHandler: IRealTimeHandler<ParticipantJoinedMessage> = (payload, resources) => {
+  const isTheCurrentUserTheNewParticipant = resources.currentUser.id === payload.participantSummary.userId
 
-  updateTrips(payload, queryClient)
+  if (isTheCurrentUserTheNewParticipant) {
+    resources.sendToServer('JoinTripGroupAsync', payload.participantSummary.tripId)
+
+    return
+  }
+
+  updateTrip(payload, resources.queryClient)
+
+  updateTrips(payload, resources.queryClient)
 }
 
 const updateTrip = (payload: ParticipantJoinedMessage, queryClient: QueryClient) => {

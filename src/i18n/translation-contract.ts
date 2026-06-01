@@ -65,6 +65,7 @@
   'What is the destination of the trip?': string
   'Period': string
   'Select a date for the trip': string
+  'Select a date range': string
   'Define what each participant can do on the trip, with adjustable permissions': string
   'Permissions can be changed individually later': string
   'Finish': string
@@ -97,6 +98,7 @@
   'The requested resource was not found.': string
   'A server error occurred. Please try again later.': string
   'An unexpected error occurred. Please try again.': string
+  'Too many requests. Please wait {{seconds}} seconds before trying again.': string
   'Finishing sign-in...': string
   'This account uses Google sign-in. Please continue with Google.': string
   'An account with this email already exists. Please sign in with your password first.': string
@@ -135,6 +137,38 @@
   'Invitation not found': string
   'Remove': string
   'participant has been removed from the trip': string
+
+  'You joined the trip!': string
+  'Accept invitation': string
+  'Joining...': string
+  'Create trip': string
+  'This invitation was sent to a different email address.': string
+  'Invite people by email (optional)': string
+  'They will receive an invitation email and can join the trip directly.': string
+  'email@example.com': string
+  'Invite by email': string
+  'Enter the email addresses of the people you want to invite. They will receive an invitation by email.': string
+  'Send invitations': string
+  'Sending...': string
+  '{{sent}} invitations sent, {{failed}} failed': string
+  '{{count}} invitations sent successfully!': string
+  'Failed to send invitations. Please try again.': string
+
+  'Invitations sent successfully': string
+  'Invitation revoked successfully': string
+  'Failed to revoke invitation': string
+  'Pending invitations': string
+  'Pending': string
+  'Expires today': string
+  'Expires in {{days}} days': string
+  'Revoke invitation': string
+  'Confirm revoke?': string
+  'No pending invitations': string
+  'Email already added': string
+  'This email already has a pending invitation': string
+  'The email {{email}} already has a pending invitation': string
+  'Too many pending invitations for the email {{email}}': string
+  'The email {{email}} belongs to a participant of the trip': string
 
   // #region Notifications translation keys
   'New trip access request': string
@@ -277,6 +311,21 @@
   'Event removed successfully': string
   'Participants added to event': string
   'Participant removed from event': string
+  // Erros do backend de eventos (a chave deve bater exatamente com o `message` retornado)
+  'Trip not found': string
+  'The event date must be between the trip start and end dates': string
+  'The event end time must be after the start time': string
+  'Event not found': string
+  'Participant not found': string
+  'Only the owner or an admin can edit this event': string
+  'Only the owner or an admin can delete this event': string
+  'You can only add yourself to this event': string
+  'You can only remove yourself from this event': string
+  'At least one event type must be provided': string
+  'The range end date must be after the start date': string
+  'The range must be within the trip start and end dates': string
+  'AI did not return any valid suggestions for the given criteria': string
+  'AI service temporarily unavailable. Please try again in a few seconds.': string
   'Register expense': string
   // #endregion
   'Delete expense': string
@@ -340,6 +389,13 @@
   'Shopping': string
   'Entertainment': string
   'Other': string
+  'Flight': string
+  'Tour': string
+  'Health': string
+  'Insurance': string
+  'Communication': string
+  'Fuel': string
+  'Gifts': string
   'Title is required': string
   'Category is required': string
   'Amount must be greater than 0': string
@@ -357,6 +413,21 @@
   'e.g. Entry for 4 people': string
   'e.g. Travel insurance': string
   'e.g. Coverage for the trip': string
+  'e.g. Flight ticket': string
+  'e.g. Round trip to New York': string
+  'e.g. City tour': string
+  'e.g. Half-day guided tour': string
+  'e.g. Pharmacy': string
+  'e.g. Motion sickness pills': string
+  'e.g. 15-day coverage': string
+  'e.g. SIM card': string
+  'e.g. 10GB data plan': string
+  'e.g. Gas station': string
+  'e.g. Full tank': string
+  'e.g. Gift shop': string
+  'e.g. Souvenirs for family': string
+  'e.g. Other expense': string
+  'e.g. Miscellaneous costs': string
   'Date is required': string
   'Time is required': string
   'Access denied': string
@@ -394,10 +465,86 @@
   'Profile updated successfully': string
   'Remove account': string
   'Settings': string
+  'Your name': string
+  'Your account has been permanently deleted.': string
+  'Confirmation keyword': string
+  'Delete account': string
+  'New trip admin': string
+  'Since {{previousAdminName}} left, you are now the admin of this trip.': string
+  'To confirm, type {{keyword}}. This action cannot be undone.': string
+  'Type {{keyword}} to confirm': string
+  'You are now the trip admin': string
+  'Zoom': string
+  '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.': string
   'Join event': string
   'Leave event': string
   'You joined the event': string
   'You left the event': string
-  'Your name': string
-  'Zoom': string
+  'Past': string
+  'Happening now': string
+  'Generate events with AI': string
+  'Choose the date range, how many events per day and the types of experience you want.': string
+  'From': string
+  'To': string
+  'Start date': string
+  'End date': string
+  'Events per day': string
+  'Event types': string
+  'Event type': string
+  'Custom type': string
+  'e.g. Picnic at the park': string
+  'Generate': string
+  'Events generated successfully': string
+  'Select at least one event type': string
+  'Date range is required': string
+  'Underground': string
+  'Gastronomic': string
+  'Adventure': string
+  'Museum': string
+  'Nature': string
+  'Nightlife': string
+  'Cultural': string
+  'Privacy Policy': string
+  'Terms of Service': string
+  'Last updated: May 27, 2026': string
+  'Back to Login': string
+  'agreeToTerms': string
+  'Features': string
+  'How it works': string
+  'Plan trips together': string
+  'Get Started': string
+  'Learn More': string
+  'Ready to plan your next trip?': string
+  '© {{year}} EzTripLabs. All rights reserved.': string
+
+  'Organize every step together': string
+  'Everything your group needs': string
+  'From the first idea to the last souvenir': string
+
+  'Trip Planning': string
+  'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.': string
+
+  'Expense Splitting': string
+  'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.': string
+
+  'AI Itinerary': string
+  'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.': string
+
+  'Packing Lists': string
+  'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.': string
+
+  'Real-time Sync': string
+  'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.': string
+
+  'Group Collaboration': string
+  'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.': string
+
+  'Three simple steps to plan your next group trip.': string
+  'Set up your trip': string
+  'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.': string
+  'Plan together': string
+  'Build the itinerary, split expenses, and organize the packing list — all collaboratively.': string
+  'Enjoy the ride': string
+  'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.': string
+  'Create your free account and start organizing trips your group will love.': string
 }

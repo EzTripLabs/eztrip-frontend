@@ -3,6 +3,11 @@
 	"private": true,
 	"version": "0.0.0",
 	"type": "module",
+	"packageManager": "pnpm@11.3.0",
+	"engines": {
+		"node": "24.15.0",
+		"pnpm": "11.3.0"
+	},
 	"scripts": {
 		"dev": "vite --host",
 		"build": "tsc -b && vite build",
@@ -38,6 +43,7 @@
 		"date-fns": "^4.1.0",
 		"i18next": "^25.10.10",
 		"lucide-react": "^0.548.0",
+		"qrcode.react": "^4.2.0",
 		"radix-ui": "^1.4.3",
 		"react": "^19.2.5",
 		"react-day-picker": "^9.14.0",

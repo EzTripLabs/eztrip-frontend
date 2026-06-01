@@ -1,4 +1,5 @@
 import { CopyIcon, ShareIcon } from 'lucide-react'
+import { QRCodeSVG } from 'qrcode.react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer'
@@ -34,6 +35,12 @@ export const ShareInvitationLinkDrawer = ({
           <p className="max-w-48 text-center text-xs text-muted-foreground">
             {t('Through this link, participants can request access to the trip.')}
           </p>
+
+          {invitationLink && (
+            <div className="bg-white p-2 rounded">
+              <QRCodeSVG value={invitationLink} size={180} />
+            </div>
+          )}
 
           <div className="w-full p-3 flex items-center gap-2 border border-border rounded-xl transition-all">
             {isInvitationLinkLoading && <Spinner />}

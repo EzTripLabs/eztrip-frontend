@@ -1,5 +1,5 @@
 import { logoutService } from '@/services/auth'
-import { generateEventsService, getEventsService } from '@/services/event'
+import { getEventsService } from '@/services/event'
 import { getExpensesService } from '@/services/expenses'
 import { getPackingListService } from '@/services/packing-lists'
 import { getTripByIdService } from '@/services/trips'
@@ -18,7 +18,6 @@ export const TripPage = () => {
     getExpensesService,
     getEventsService,
     getPackingListService,
-    generateEventsService,
     changeLanguageService,
     changeLanguageState,
     logoutService,

@@ -14,15 +14,22 @@ import {
   ChevronRightIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
+  CompassIcon,
+  FuelIcon,
+  GiftIcon,
+  HeartPulseIcon,
   HomeIcon,
-  LockIcon,
+  LockKeyholeIcon,
   PencilIcon,
+  PlaneIcon,
+  ShieldCheckIcon,
   ShoppingBagIcon,
   TicketIcon,
   Trash2Icon,
   UsersIcon,
   UtensilsIcon,
   WalletIcon,
+  WifiIcon,
 } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
@@ -50,6 +57,13 @@ const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }>
   Accommodation: { icon: HomeIcon, label: 'Accommodation' },
   Shopping: { icon: ShoppingBagIcon, label: 'Shopping' },
   Entertainment: { icon: TicketIcon, label: 'Entertainment' },
+  Flight: { icon: PlaneIcon, label: 'Flight' },
+  Tour: { icon: CompassIcon, label: 'Tour' },
+  Health: { icon: HeartPulseIcon, label: 'Health' },
+  Insurance: { icon: ShieldCheckIcon, label: 'Insurance' },
+  Communication: { icon: WifiIcon, label: 'Communication' },
+  Fuel: { icon: FuelIcon, label: 'Fuel' },
+  Gifts: { icon: GiftIcon, label: 'Gifts' },
   Other: { icon: CircleDollarSignIcon, label: 'Other' },
 }
 
@@ -59,6 +73,13 @@ const categoryColors: Record<string, string> = {
   Accommodation: 'oklch(0.68 0.20 50)',
   Shopping: 'oklch(0.62 0.22 10)',
   Entertainment: 'oklch(0.70 0.20 310)',
+  Flight: 'oklch(0.72 0.18 220)',
+  Tour: 'oklch(0.67 0.20 35)',
+  Health: 'oklch(0.65 0.25 10)',
+  Insurance: 'oklch(0.70 0.15 160)',
+  Communication: 'oklch(0.60 0.20 240)',
+  Fuel: 'oklch(0.68 0.22 80)',
+  Gifts: 'oklch(0.75 0.20 30)',
   Other: 'oklch(0.66 0.18 200)',
 }
 
@@ -555,7 +576,7 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <span className="text-sm font-medium truncate">{expense.title}</span>
+        <span className="text-sm truncate">{expense.title}</span>
         <span className="text-xs text-muted-foreground">
           {formatDate(
             new Date(expense.createdAt),
@@ -564,13 +585,13 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
         </span>
       </div>
 
-      <div className="flex flex-col items-end shrink-0">
+      <div className="flex flex-col items-end gap-1 shrink-0">
         <span className="text-sm font-semibold">{formatCurrency(expense.totalAmount, expense.currency)}</span>
         <div className="flex items-center gap-1 text-muted-foreground">
-          {expense.isPrivate && <LockIcon className="size-3.5 text-primary" />}
-          {expense.relatedEvent && <CalendarHeartIcon className="size-3.5 text-primary" />}
+          {expense.isPrivate && <LockKeyholeIcon className="size-4" />}
+          {expense.relatedEvent && <CalendarHeartIcon className="size-4" />}
           <div className="flex items-center gap-0.5">
-            <UsersIcon className="size-3" />
+            <UsersIcon className="size-4" />
             <span className="text-xs">{expense.participantsCount}</span>
           </div>
         </div>

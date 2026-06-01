@@ -71,6 +71,7 @@ export const translationPtBr: TranslationContract = {
   'What is the destination of the trip?': 'Qual é o destino da viagem?',
   'Period': 'Período',
   'Select a date for the trip': 'Selecione uma data para a viagem',
+  'Select a date range': 'Selecione um período',
   'Define what each participant can do on the trip, with adjustable permissions':
     'Defina o que cada participante pode fazer na viagem, com permissões ajustáveis',
   'Permissions can be changed individually later': 'As permissões podem ser alteradas individualmente depois',
@@ -105,6 +106,8 @@ export const translationPtBr: TranslationContract = {
   'The requested resource was not found.': 'O recurso solicitado não foi encontrado.',
   'A server error occurred. Please try again later.': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
   'An unexpected error occurred. Please try again.': 'Ocorreu um erro inesperado. Tente novamente.',
+  'Too many requests. Please wait {{seconds}} seconds before trying again.':
+    'Muitas requisições. Aguarde {{seconds}} segundos antes de tentar novamente.',
   'Finishing sign-in...': 'Finalizando login...',
   'This account uses Google sign-in. Please continue with Google.':
     'Esta conta usa login com Google. Continue com o Google.',
@@ -149,6 +152,40 @@ export const translationPtBr: TranslationContract = {
   'Invitation not found': 'Convite não encontrado',
   'Remove': 'Remover',
   'participant has been removed from the trip': 'O participante foi removido da viagem.',
+
+  'You joined the trip!': 'Você entrou na viagem!',
+  'Accept invitation': 'Aceitar convite',
+  'Joining...': 'Entrando...',
+  'Create trip': 'Criar viagem',
+  'This invitation was sent to a different email address.': 'Este convite foi enviado para um e-mail diferente.',
+  'Invite people by email (optional)': 'Convide pessoas por e-mail (opcional)',
+  'They will receive an invitation email and can join the trip directly.':
+    'Eles receberão um e-mail de convite e poderão entrar na viagem diretamente.',
+  'email@example.com': 'email@example.com',
+  'Invite by email': 'Convidar por e-mail',
+  'Enter the email addresses of the people you want to invite. They will receive an invitation by email.':
+    'Digite os e-mails das pessoas que deseja convidar. Elas receberão um convite por e-mail.',
+  'Send invitations': 'Enviar convites',
+  'Sending...': 'Enviando...',
+  '{{sent}} invitations sent, {{failed}} failed': '{{sent}} convites enviados, {{failed}} falharam',
+  '{{count}} invitations sent successfully!': '{{count}} convites enviados com sucesso!',
+  'Failed to send invitations. Please try again.': 'Falha ao enviar convites. Tente novamente.',
+
+  'Invitations sent successfully': 'Convites enviados com sucesso',
+  'Invitation revoked successfully': 'Convite revogado com sucesso',
+  'Failed to revoke invitation': 'Falha ao revogar convite',
+  'Pending invitations': 'Convites pendentes',
+  'Pending': 'Pendente',
+  'Expires today': 'Expira hoje',
+  'Expires in {{days}} days': 'Expira em {{days}} dias',
+  'Revoke invitation': 'Revogar convite',
+  'Confirm revoke?': 'Confirmar revogação?',
+  'No pending invitations': 'Nenhum convite pendente',
+  'Email already added': 'E-mail já adicionado',
+  'This email already has a pending invitation': 'Este e-mail já possui um convite pendente',
+  'The email {{email}} already has a pending invitation': 'O e-mail {{email}} já possui um convite pendente',
+  'Too many pending invitations for the email {{email}}': 'Muitos convites pendentes para o e-mail {{email}}',
+  'The email {{email}} belongs to a participant of the trip': 'O e-mail {{email}} pertence a um participante da viagem',
 
   // #region Notifications translation keys
   'New trip access request': 'Nova solicitação de acesso à viagem',
@@ -305,6 +342,23 @@ export const translationPtBr: TranslationContract = {
   'Event removed successfully': 'Evento removido com sucesso',
   'Participants added to event': 'Participantes adicionados ao evento',
   'Participant removed from event': 'Participante removido do evento',
+  'Trip not found': 'Viagem não encontrada',
+  'The event date must be between the trip start and end dates':
+    'A data do evento deve estar dentro do período da viagem',
+  'The event end time must be after the start time': 'O horário de término deve ser após o horário de início',
+  'Event not found': 'Evento não encontrado',
+  'Participant not found': 'Participante não encontrado',
+  'Only the owner or an admin can edit this event': 'Apenas o criador ou um administrador pode editar este evento',
+  'Only the owner or an admin can delete this event': 'Apenas o criador ou um administrador pode excluir este evento',
+  'You can only add yourself to this event': 'Você só pode adicionar a si mesmo neste evento',
+  'You can only remove yourself from this event': 'Você só pode remover a si mesmo deste evento',
+  'At least one event type must be provided': 'Selecione ao menos um tipo de evento',
+  'The range end date must be after the start date': 'A data final do período deve ser após a data inicial',
+  'The range must be within the trip start and end dates': 'O período deve estar dentro das datas da viagem',
+  'AI did not return any valid suggestions for the given criteria':
+    'A IA não retornou nenhuma sugestão válida para os critérios informados',
+  'AI service temporarily unavailable. Please try again in a few seconds.':
+    'Serviço de IA temporariamente indisponível. Tente novamente em alguns segundos.',
   'Register expense': 'Registrar gasto',
   // #endregion
   'Delete expense': 'Excluir gasto',
@@ -366,6 +420,13 @@ export const translationPtBr: TranslationContract = {
   'Shopping': 'Compras',
   'Entertainment': 'Entretenimento',
   'Other': 'Outro',
+  'Flight': 'Passagem Aérea',
+  'Tour': 'Passeio',
+  'Health': 'Saúde',
+  'Insurance': 'Seguro',
+  'Communication': 'Comunicação',
+  'Fuel': 'Combustível',
+  'Gifts': 'Presentes',
   'Title is required': 'Título é obrigatório',
   'Category is required': 'Categoria é obrigatória',
   'Amount must be greater than 0': 'O valor deve ser maior que 0',
@@ -383,6 +444,21 @@ export const translationPtBr: TranslationContract = {
   'e.g. Entry for 4 people': 'ex: Entrada para 4 pessoas',
   'e.g. Travel insurance': 'ex: Seguro viagem',
   'e.g. Coverage for the trip': 'ex: Cobertura para a viagem',
+  'e.g. Flight ticket': 'ex: Passagem aérea',
+  'e.g. Round trip to New York': 'ex: Ida e volta para Nova York',
+  'e.g. City tour': 'ex: City tour',
+  'e.g. Half-day guided tour': 'ex: Tour guiado de meio dia',
+  'e.g. Pharmacy': 'ex: Farmácia',
+  'e.g. Motion sickness pills': 'ex: Remédio para enjoo',
+  'e.g. 15-day coverage': 'ex: Cobertura de 15 dias',
+  'e.g. SIM card': 'ex: Chip de celular',
+  'e.g. 10GB data plan': 'ex: Plano de dados 10GB',
+  'e.g. Gas station': 'ex: Posto de gasolina',
+  'e.g. Full tank': 'ex: Tanque cheio',
+  'e.g. Gift shop': 'ex: Loja de presentes',
+  'e.g. Souvenirs for family': 'ex: Lembranças para a família',
+  'e.g. Other expense': 'ex: Outro gasto',
+  'e.g. Miscellaneous costs': 'ex: Custos diversos',
   'Date is required': 'A data é obrigatória',
   'Time is required': 'O horário é obrigatório',
   'Access denied': 'Acesso negado',
@@ -422,10 +498,103 @@ export const translationPtBr: TranslationContract = {
   'Profile updated successfully': 'Perfil atualizado com sucesso',
   'Remove account': 'Remover conta',
   'Settings': 'Configurações',
+  'Your name': 'Seu nome',
+  'Your account has been permanently deleted.': 'Sua conta foi permanentemente removida.',
+  'Confirmation keyword': 'APAGAR',
+  'Delete account': 'Remover conta',
+  'New trip admin': 'Novo administrador da viagem',
+  'Since {{previousAdminName}} left, you are now the admin of this trip.':
+    'Como {{previousAdminName}} saiu, agora você é o administrador desta viagem.',
+  'To confirm, type {{keyword}}. This action cannot be undone.':
+    'Para confirmar, digite {{keyword}}. Esta ação não pode ser desfeita.',
+  'Type {{keyword}} to confirm': 'Digite {{keyword}} para confirmar',
+  'You are now the trip admin': 'Você é o novo administrador da viagem',
+  'Zoom': 'Zoom',
+  '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.':
+    '{{previousAdminName}} saiu da viagem. {{newAdminName}} é o novo administrador.',
   'Join event': 'Participar do evento',
   'Leave event': 'Sair do evento',
   'You joined the event': 'Você entrou no evento',
   'You left the event': 'Você saiu do evento',
-  'Your name': 'Seu nome',
-  'Zoom': 'Zoom',
+  'Past': 'Já passou',
+  'Happening now': 'Acontecendo agora',
+  'Generate events with AI': 'Gerar eventos com IA',
+  'Choose the date range, how many events per day and the types of experience you want.':
+    'Escolha o período, quantos eventos por dia e os tipos de experiência que você quer.',
+  'From': 'De',
+  'To': 'Até',
+  'Start date': 'Data inicial',
+  'End date': 'Data final',
+  'Events per day': 'Eventos por dia',
+  'Event types': 'Tipos de evento',
+  'Event type': 'Tipo de evento',
+  'Custom type': 'Tipo personalizado',
+  'e.g. Picnic at the park': 'ex: Piquenique no parque',
+  'Generate': 'Gerar',
+  'Events generated successfully': 'Eventos gerados com sucesso',
+  'Select at least one event type': 'Selecione ao menos um tipo de evento',
+  'Date range is required': 'O período é obrigatório',
+  'Underground': 'Alternativo',
+  'Gastronomic': 'Gastronômico',
+  'Adventure': 'Aventura',
+  'Museum': 'Museu',
+  'Nature': 'Natureza',
+  'Nightlife': 'Vida noturna',
+  'Cultural': 'Cultural',
+  'Privacy Policy': 'Política de Privacidade',
+  'Terms of Service': 'Termos de Serviço',
+  'Last updated: May 27, 2026': 'Última atualização: 27 de maio de 2026',
+  'Back to Login': 'Voltar ao Login',
+  'agreeToTerms':
+    'Eu concordo com a <privacyLink>Política de Privacidade</privacyLink> e os <termsLink>Termos de Serviço</termsLink>',
+  'Features': 'Recursos',
+  'How it works': 'Como funciona',
+  'Plan trips together': 'Planeje viagens juntos',
+  'Get Started': 'Começar agora',
+  'Learn More': 'Saiba mais',
+  'Ready to plan your next trip?': 'Pronto para planejar sua próxima viagem?',
+  '© {{year}} EzTripLabs. All rights reserved.': '© {{year}} EzTripLabs. Todos os direitos reservados.',
+
+  'Organize every step together':
+    'O EzTrip ajuda grupos a organizar cada etapa da jornada — roteiro, gastos, bagagem e muito mais. Tudo sincronizado, tudo em um lugar.',
+  'Everything your group needs': 'Tudo que seu grupo precisa',
+  'From the first idea to the last souvenir':
+    'Da primeira ideia à última lembrança — o EzTrip mantém sua viagem organizada.',
+
+  'Trip Planning': 'Planejamento de viagem',
+  'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.':
+    'Convide o grupo, defina as datas, escolha o destino. O EzTrip dá a todos uma visão compartilhada do plano.',
+
+  'Expense Splitting': 'Divisão de gastos',
+  'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.':
+    'Acompanhe quem pagou o quê e divida os custos de forma justa. Todos veem o saldo em tempo real — sem planilhas.',
+
+  'AI Itinerary': 'Roteiro com IA',
+  'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.':
+    'Diga seu destino e interesses ao EzTrip. Nossa IA monta um roteiro personalizado em segundos.',
+
+  'Packing Lists': 'Lista de bagagem',
+  'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.':
+    'Crie listas de bagagem compartilhadas com modelos prontos. Atribua itens para ninguém esquecer nada.',
+
+  'Real-time Sync': 'Sincronia em tempo real',
+  'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.':
+    'Cada alteração sincroniza na hora. Adicionou um gasto? Atualizou o roteiro? Todos veem na mesma hora.',
+
+  'Group Collaboration': 'Colaboração em grupo',
+  'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.':
+    'Convide participantes, gerencie funções e controle permissões. Todos contribuem, ninguém fica de fora.',
+
+  'Three simple steps to plan your next group trip.': 'Três passos simples para planejar sua próxima viagem em grupo.',
+  'Set up your trip': 'Crie a viagem',
+  'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.':
+    'Escolha o destino, defina as datas e convide o grupo. Todo mundo entra com um toque.',
+  'Plan together': 'Planejem juntos',
+  'Build the itinerary, split expenses, and organize the packing list — all collaboratively.':
+    'Montem o roteiro, dividam os gastos e organizem a bagagem — tudo de forma colaborativa.',
+  'Enjoy the ride': 'Aproveitem a viagem',
+  'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.':
+    'Tudo fica sincronizado em tempo real. Foquem em criar memórias, não em coordenar logística.',
+  'Create your free account and start organizing trips your group will love.':
+    'Crie sua conta gratuita e comece a organizar viagens que seu grupo vai amar.',
 }

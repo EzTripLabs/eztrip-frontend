@@ -71,6 +71,7 @@ export const translationEnUs: TranslationContract = {
   'What is the destination of the trip?': 'What is the destination of the trip?',
   'Period': 'Period',
   'Select a date for the trip': 'Select a date for the trip',
+  'Select a date range': 'Select a date range',
   'Define what each participant can do on the trip, with adjustable permissions':
     'Define what each participant can do on the trip, with adjustable permissions',
   'Permissions can be changed individually later': 'Permissions can be changed individually later',
@@ -106,6 +107,8 @@ export const translationEnUs: TranslationContract = {
   'The requested resource was not found.': 'The requested resource was not found.',
   'A server error occurred. Please try again later.': 'A server error occurred. Please try again later.',
   'An unexpected error occurred. Please try again.': 'An unexpected error occurred. Please try again.',
+  'Too many requests. Please wait {{seconds}} seconds before trying again.':
+    'Too many requests. Please wait {{seconds}} seconds before trying again.',
   'Finishing sign-in...': 'Finishing sign-in...',
   'This account uses Google sign-in. Please continue with Google.':
     'This account uses Google sign-in. Please continue with Google.',
@@ -149,6 +152,41 @@ export const translationEnUs: TranslationContract = {
   'Invitation not found': 'Invitation not found',
   'Remove': 'Remove',
   'participant has been removed from the trip': 'participant has been removed from the trip',
+
+  'You joined the trip!': 'You joined the trip!',
+  'Accept invitation': 'Accept invitation',
+  'Joining...': 'Joining...',
+  'Create trip': 'Create trip',
+  'This invitation was sent to a different email address.': 'This invitation was sent to a different email address.',
+  'Invite people by email (optional)': 'Invite people by email (optional)',
+  'They will receive an invitation email and can join the trip directly.':
+    'They will receive an invitation email and can join the trip directly.',
+  'email@example.com': 'email@example.com',
+  'Invite by email': 'Invite by email',
+  'Enter the email addresses of the people you want to invite. They will receive an invitation by email.':
+    'Enter the email addresses of the people you want to invite. They will receive an invitation by email.',
+  'Send invitations': 'Send invitations',
+  'Sending...': 'Sending...',
+  '{{sent}} invitations sent, {{failed}} failed': '{{sent}} invitations sent, {{failed}} failed',
+  '{{count}} invitations sent successfully!': '{{count}} invitations sent successfully!',
+  'Failed to send invitations. Please try again.': 'Failed to send invitations. Please try again.',
+
+  'Invitations sent successfully': 'Invitations sent successfully',
+  'Invitation revoked successfully': 'Invitation revoked successfully',
+  'Failed to revoke invitation': 'Failed to revoke invitation',
+  'Pending invitations': 'Pending invitations',
+  'Pending': 'Pending',
+  'Expires today': 'Expires today',
+  'Expires in {{days}} days': 'Expires in {{days}} days',
+  'Revoke invitation': 'Revoke invitation',
+  'Confirm revoke?': 'Confirm revoke?',
+  'No pending invitations': 'No pending invitations',
+  'Email already added': 'Email already added',
+  'This email already has a pending invitation': 'This email already has a pending invitation',
+  'The email {{email}} already has a pending invitation': 'The email {{email}} already has a pending invitation',
+  'Too many pending invitations for the email {{email}}': 'Too many pending invitations for the email {{email}}',
+  'The email {{email}} belongs to a participant of the trip':
+    'The email {{email}} belongs to a participant of the trip',
 
   // #region Notifications translation keys
   'New trip access request': 'New trip access request',
@@ -304,6 +342,23 @@ export const translationEnUs: TranslationContract = {
   'Event removed successfully': 'Event removed successfully',
   'Participants added to event': 'Participants added to event',
   'Participant removed from event': 'Participant removed from event',
+  'Trip not found': 'Trip not found',
+  'The event date must be between the trip start and end dates':
+    'The event date must be between the trip start and end dates',
+  'The event end time must be after the start time': 'The event end time must be after the start time',
+  'Event not found': 'Event not found',
+  'Participant not found': 'Participant not found',
+  'Only the owner or an admin can edit this event': 'Only the owner or an admin can edit this event',
+  'Only the owner or an admin can delete this event': 'Only the owner or an admin can delete this event',
+  'You can only add yourself to this event': 'You can only add yourself to this event',
+  'You can only remove yourself from this event': 'You can only remove yourself from this event',
+  'At least one event type must be provided': 'At least one event type must be provided',
+  'The range end date must be after the start date': 'The range end date must be after the start date',
+  'The range must be within the trip start and end dates': 'The range must be within the trip start and end dates',
+  'AI did not return any valid suggestions for the given criteria':
+    'AI did not return any valid suggestions for the given criteria',
+  'AI service temporarily unavailable. Please try again in a few seconds.':
+    'AI service temporarily unavailable. Please try again in a few seconds.',
   'Register expense': 'Register expense',
   // #endregion
   'Delete expense': 'Delete expense',
@@ -365,6 +420,13 @@ export const translationEnUs: TranslationContract = {
   'Shopping': 'Shopping',
   'Entertainment': 'Entertainment',
   'Other': 'Other',
+  'Flight': 'Flight',
+  'Tour': 'Tour',
+  'Health': 'Health',
+  'Insurance': 'Insurance',
+  'Communication': 'Communication',
+  'Fuel': 'Fuel',
+  'Gifts': 'Gifts',
   'Title is required': 'Title is required',
   'Category is required': 'Category is required',
   'Amount must be greater than 0': 'Amount must be greater than 0',
@@ -382,6 +444,21 @@ export const translationEnUs: TranslationContract = {
   'e.g. Entry for 4 people': 'e.g. Entry for 4 people',
   'e.g. Travel insurance': 'e.g. Travel insurance',
   'e.g. Coverage for the trip': 'e.g. Coverage for the trip',
+  'e.g. Flight ticket': 'e.g. Flight ticket',
+  'e.g. Round trip to New York': 'e.g. Round trip to New York',
+  'e.g. City tour': 'e.g. City tour',
+  'e.g. Half-day guided tour': 'e.g. Half-day guided tour',
+  'e.g. Pharmacy': 'e.g. Pharmacy',
+  'e.g. Motion sickness pills': 'e.g. Motion sickness pills',
+  'e.g. 15-day coverage': 'e.g. 15-day coverage',
+  'e.g. SIM card': 'e.g. SIM card',
+  'e.g. 10GB data plan': 'e.g. 10GB data plan',
+  'e.g. Gas station': 'e.g. Gas station',
+  'e.g. Full tank': 'e.g. Full tank',
+  'e.g. Gift shop': 'e.g. Gift shop',
+  'e.g. Souvenirs for family': 'e.g. Souvenirs for family',
+  'e.g. Other expense': 'e.g. Other expense',
+  'e.g. Miscellaneous costs': 'e.g. Miscellaneous costs',
   'Date is required': 'Date is required',
   'Time is required': 'Time is required',
   'Access denied': 'Access denied',
@@ -421,10 +498,103 @@ export const translationEnUs: TranslationContract = {
   'Profile updated successfully': 'Profile updated successfully',
   'Remove account': 'Remove account',
   'Settings': 'Settings',
+  'Your name': 'Your name',
+  'Your account has been permanently deleted.': 'Your account has been permanently deleted.',
+  'Confirmation keyword': 'DELETE',
+  'Delete account': 'Delete account',
+  'New trip admin': 'New trip admin',
+  'Since {{previousAdminName}} left, you are now the admin of this trip.':
+    'Since {{previousAdminName}} left, you are now the admin of this trip.',
+  'To confirm, type {{keyword}}. This action cannot be undone.':
+    'To confirm, type {{keyword}}. This action cannot be undone.',
+  'Type {{keyword}} to confirm': 'Type {{keyword}} to confirm',
+  'You are now the trip admin': 'You are now the trip admin',
+  'Zoom': 'Zoom',
+  '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.':
+    '{{previousAdminName}} left the trip. {{newAdminName}} is now the admin.',
   'Join event': 'Join event',
   'Leave event': 'Leave event',
   'You joined the event': 'You joined the event',
   'You left the event': 'You left the event',
-  'Your name': 'Your name',
-  'Zoom': 'Zoom',
+  'Past': 'Past',
+  'Happening now': 'Happening now',
+  'Generate events with AI': 'Generate events with AI',
+  'Choose the date range, how many events per day and the types of experience you want.':
+    'Choose the date range, how many events per day and the types of experience you want.',
+  'From': 'From',
+  'To': 'To',
+  'Start date': 'Start date',
+  'End date': 'End date',
+  'Events per day': 'Events per day',
+  'Event types': 'Event types',
+  'Event type': 'Event type',
+  'Custom type': 'Custom type',
+  'e.g. Picnic at the park': 'e.g. Picnic at the park',
+  'Generate': 'Generate',
+  'Events generated successfully': 'Events generated successfully',
+  'Select at least one event type': 'Select at least one event type',
+  'Date range is required': 'Date range is required',
+  'Underground': 'Underground',
+  'Gastronomic': 'Gastronomic',
+  'Adventure': 'Adventure',
+  'Museum': 'Museum',
+  'Nature': 'Nature',
+  'Nightlife': 'Nightlife',
+  'Cultural': 'Cultural',
+  'Privacy Policy': 'Privacy Policy',
+  'Terms of Service': 'Terms of Service',
+  'Last updated: May 27, 2026': 'Last updated: May 27, 2026',
+  'Back to Login': 'Back to Login',
+  'agreeToTerms':
+    'I agree to the <privacyLink>Privacy Policy</privacyLink> and <termsLink>Terms of Service</termsLink>',
+  'Features': 'Features',
+  'How it works': 'How it works',
+  'Plan trips together': 'Plan trips together',
+  'Get Started': 'Get Started',
+  'Learn More': 'Learn More',
+  'Ready to plan your next trip?': 'Ready to plan your next trip?',
+  '© {{year}} EzTripLabs. All rights reserved.': '© {{year}} EzTripLabs. All rights reserved.',
+
+  'Organize every step together':
+    'EzTrip helps groups organize every step of their journey — itinerary, expenses, packing, and more. All in sync, all in one place.',
+  'Everything your group needs': 'Everything your group needs',
+  'From the first idea to the last souvenir':
+    'From the first idea to the last souvenir — EzTrip keeps your trip organized.',
+
+  'Trip Planning': 'Trip Planning',
+  'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.':
+    'Invite your group, set the dates, choose the destination. EzTrip gives everyone a shared view of the plan.',
+
+  'Expense Splitting': 'Expense Splitting',
+  'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.':
+    'Track who paid what and split costs fairly. Everyone sees the balance in real time — no more spreadsheets.',
+
+  'AI Itinerary': 'AI Itinerary',
+  'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.':
+    'Tell EzTrip your destination and interests. Our AI builds a personalized itinerary in seconds.',
+
+  'Packing Lists': 'Packing Lists',
+  'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.':
+    'Create shared checklists with ready-made templates. Assign items so nothing gets left behind.',
+
+  'Real-time Sync': 'Real-time Sync',
+  'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.':
+    'Every change syncs instantly. Added an expense? Updated the itinerary? Everyone sees it right away.',
+
+  'Group Collaboration': 'Group Collaboration',
+  'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.':
+    'Invite participants, manage roles, and control permissions. Everyone contributes, no one gets left out.',
+
+  'Three simple steps to plan your next group trip.': 'Three simple steps to plan your next group trip.',
+  'Set up your trip': 'Set up your trip',
+  'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.':
+    'Choose the destination, pick the dates, and invite your group. Everyone joins in one tap.',
+  'Plan together': 'Plan together',
+  'Build the itinerary, split expenses, and organize the packing list — all collaboratively.':
+    'Build the itinerary, split expenses, and organize the packing list — all collaboratively.',
+  'Enjoy the ride': 'Enjoy the ride',
+  'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.':
+    'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.',
+  'Create your free account and start organizing trips your group will love.':
+    'Create your free account and start organizing trips your group will love.',
 }

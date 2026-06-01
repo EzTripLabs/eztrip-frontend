@@ -10,7 +10,7 @@ export const TripNotFoundPage = () => {
 
   const { secondsRemaining } = useCountdown({
     initialCountInSeconds: 7,
-    onReachingZero: () => navigate({ to: '/' }),
+    onReachingZero: () => navigate({ to: '/trips' }),
   })
 
   return (

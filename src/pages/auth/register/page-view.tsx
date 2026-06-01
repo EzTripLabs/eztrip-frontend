@@ -1,9 +1,11 @@
 ﻿import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { EzTripIcon } from '@/components/eztrip-icon'
 import { GoogleIcon } from '@/components/google-icon'
+import { LegalFooter } from '@/components/legal-footer'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldDescription, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -14,6 +16,8 @@ export const RegisterPageView = ({
   handleSubmit,
   errors,
   isPending,
+  acceptedTerms,
+  setAcceptedTerms,
   continueWithGoogle,
 }: ReturnType<typeof useRegisterPageModel>) => {
   const { t } = useTranslation()
@@ -22,6 +26,7 @@ export const RegisterPageView = ({
   const emailId = useId()
   const passwordId = useId()
   const confirmPasswordId = useId()
+  const termsId = useId()
 
   return (
     <main className="h-dvh px-4 flex items-center justify-center">
@@ -30,7 +35,9 @@ export const RegisterPageView = ({
         onSubmit={handleSubmit}
         data-testid="register-form"
       >
-        <EzTripIcon className="h-20 w-auto" />
+        <Link to="/" className="shrink-0">
+          <EzTripIcon className="h-20 w-auto" />
+        </Link>
 
         <h1>{t('Create your account')}</h1>
 
@@ -94,7 +101,27 @@ export const RegisterPageView = ({
             <FieldError data-testid="confirm-password-error">{t(errors.confirmPassword?.message ?? '')}</FieldError>
           </Field>
 
-          <Button data-testid="submit-button" className="w-full" disabled={isPending}>
+          <Field className="grid grid-cols-[24px_1fr] items-center gap-2">
+            <Checkbox
+              id={termsId}
+              checked={acceptedTerms}
+              onCheckedChange={checked => setAcceptedTerms(checked === true)}
+              className="size-6"
+              data-testid="agree-privacy-and-terms-checkbox"
+            />
+
+            <Label htmlFor={termsId} className="inline text-sm font-normal leading-snug text-muted-foreground">
+              <Trans
+                i18nKey="agreeToTerms"
+                components={{
+                  privacyLink: <Link to="/privacy" className="underline text-foreground" />,
+                  termsLink: <Link to="/terms" className="underline text-foreground" />,
+                }}
+              />
+            </Label>
+          </Field>
+
+          <Button data-testid="submit-button" className="w-full" disabled={isPending || !acceptedTerms}>
             {t('Create Account')}
           </Button>
 
@@ -117,6 +144,8 @@ export const RegisterPageView = ({
             </Link>
           </FieldDescription>
         </FieldGroup>
+
+        <LegalFooter />
       </form>
     </main>
   )

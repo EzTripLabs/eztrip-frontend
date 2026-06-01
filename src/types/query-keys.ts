@@ -4,6 +4,7 @@ export const QueryKeys = {
   GetPackingList: 'GetPackingList',
   GenerateInvitationLink: 'GenerateInvitationLink',
   ValidateInvitationLink: 'ValidateInvitationLink',
+  ValidateEmailInvitation: 'ValidateEmailInvitation',
   GetNotifications: 'GetNotifications',
   GetAccessRequests: 'GetAccessRequests',
   GetParticipantPermissions: 'GetParticipantPermissions',
@@ -11,4 +12,5 @@ export const QueryKeys = {
   GetEvents: 'GetEvents',
   GetExpenses: 'GetExpenses',
   GetExpenseById: 'GetExpenseById',
+  GetEmailInvitations: 'GetEmailInvitations',
 } as const

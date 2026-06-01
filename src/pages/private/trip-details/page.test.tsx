@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GetTripByIdService, UpdateTripService } from '@/services/trips'
 import type { TripSummary } from '@/types/trip-types'
-import { sleep } from '@/utils/sleep'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
 import { useTripDetailsPageModel } from './page-model'
 import { TripDetailsPageView } from './page-view'
@@ -178,7 +177,9 @@ describe('<TripDetailsPage />', () => {
   })
 
   it('disables save button while saving', async () => {
-    updateTripServiceMock.mockImplementation(() => sleep(200))
+    const saveDeferred = createDeferred<void>()
+
+    updateTripServiceMock.mockImplementationOnce(() => saveDeferred.promise)
 
     await setup()
 
@@ -196,6 +197,10 @@ describe('<TripDetailsPage />', () => {
 
     await waitFor(() => {
       expect(saveButton).toBeDisabled()
+    })
+
+    await act(async () => {
+      saveDeferred.resolve()
     })
 
     await waitFor(() => {

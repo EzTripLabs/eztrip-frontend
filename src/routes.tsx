@@ -1,5 +1,6 @@
 ﻿import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import z from 'zod'
+import i18n from '@/lib/i18n'
 import { AuthCallbackPage } from '@/pages/auth/callback/page'
 import { ForgotPasswordPage } from '@/pages/auth/forgot-password/page'
 import { LoginPage } from '@/pages/auth/login/page'
@@ -22,6 +23,10 @@ import { TripPermissionsPage } from '@/pages/private/trip-permissions/page'
 import { TripSettingsPage } from '@/pages/private/trip-settings/page'
 import { TripsPage } from '@/pages/private/trips/page'
 import { InvitationPage } from '@/pages/public/invitation/page'
+import { InvitationEmailPage } from '@/pages/public/invitation-email/page'
+import { LandingPage } from '@/pages/public/landing/page'
+import { PrivacyPolicyPage } from '@/pages/public/privacy/page'
+import { TermsOfServicePage } from '@/pages/public/terms/page'
 import { ProfilePage } from './pages/private/profile/page'
 import { ProfileEditPage } from './pages/private/profile-edit/page'
 import { RootComponent } from './root-component'
@@ -37,6 +42,13 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: () => <RootComponent />,
   errorComponent: () => <RouteErrorPage />,
   notFoundComponent: () => <RouteNotFoundPage />,
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+      { title: 'EzTrip' },
+    ],
+  }),
 })
 
 const publicRoute = createRoute({
@@ -71,15 +83,30 @@ const publicRoute = createRoute({
 })
 
 const indexRoute = createRoute({
-  getParentRoute: () => publicRoute,
+  getParentRoute: () => rootRoute,
   path: '/',
-  beforeLoad: () => redirect({ to: '/trips' }),
+  component: () => <LandingPage />,
+  head: () => {
+    const isPt = i18n.language.startsWith('pt')
+    return {
+      meta: [
+        { title: isPt ? 'EzTrip — Planeje viagens juntos' : 'EzTrip — Plan trips together' },
+        {
+          name: 'description',
+          content: isPt
+            ? 'EzTrip ajuda grupos a organizar viagens juntos: itinerário, despesas, listas de bagagem e mais. Planeje sua próxima viagem em grupo.'
+            : 'EzTrip helps groups organize trips together: itinerary, expenses, packing lists, and more. Plan your next group trip.',
+        },
+      ],
+    }
+  },
 })
 
 const authFlowSearchSchema = z.object({
   redirectTo: z.string().optional().catch(''),
   email: z.string().optional().catch(''),
   token: z.string().optional().catch(''),
+  error: z.string().optional().catch(''),
 })
 
 const registerRoute = createRoute({
@@ -138,10 +165,28 @@ const resetPasswordRoute = createRoute({
   validateSearch: authFlowSearchSchema,
 })
 
+const privacyRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/privacy',
+  component: () => <PrivacyPolicyPage />,
+})
+
+const termsRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/terms',
+  component: () => <TermsOfServicePage />,
+})
+
 const invitationRoute = createRoute({
   getParentRoute: () => publicRoute,
   path: '/invitation/$token',
   component: () => <InvitationPage />,
+})
+
+const invitationEmailRoute = createRoute({
+  getParentRoute: () => publicRoute,
+  path: '/invitation/email/$token',
+  component: () => <InvitationEmailPage />,
 })
 
 const privateRoute = createRoute({
@@ -233,10 +278,15 @@ const participantPermissionsRoute = createRoute({
   component: () => <ParticipantPermissionsPage />,
 })
 
+const eventsRouteSearchSchema = z.object({
+  drawer: z.enum(['add', 'generate']).optional().catch(undefined),
+})
+
 const eventRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/events',
   component: () => <EventsPage />,
+  validateSearch: eventsRouteSearchSchema,
 })
 
 const expensesRoute = createRoute({
@@ -287,8 +337,8 @@ const tripPermissionsSettingsRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
+  indexRoute,
   publicRoute.addChildren([
-    indexRoute,
     registerRoute,
     signUpRoute,
     loginRoute,
@@ -298,6 +348,9 @@ const routeTree = rootRoute.addChildren([
     verifyEmailRoute,
     resetPasswordRoute,
     invitationRoute,
+    invitationEmailRoute,
+    privacyRoute,
+    termsRoute,
   ]),
   privateRoute.addChildren([
     profileRoute,

@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LogoutService } from '@/services/auth'
-import type { GenerateEventsService, GetEventsService } from '@/services/event'
+import type { GetEventsService } from '@/services/event'
 import type { GetExpensesService } from '@/services/expenses'
 import type { GetPackingListService } from '@/services/packing-lists'
 import type { GetTripByIdService } from '@/services/trips'
@@ -143,7 +143,6 @@ describe('<TripPage />', () => {
   const getExpensesServiceMock = vi.fn<GetExpensesService>()
   const getEventsServiceMock = vi.fn<GetEventsService>()
   const getPackingListServiceMock = vi.fn<GetPackingListService>()
-  const generateEventsServiceMock = vi.fn<GenerateEventsService>()
   const changeLanguageServiceMock = vi.fn<ChangeLanguageService>()
   const logoutServiceMock = vi.fn<LogoutService>()
   const changeLanguageStateMock = vi.fn()
@@ -159,7 +158,6 @@ describe('<TripPage />', () => {
     getExpensesServiceMock.mockReset()
     getEventsServiceMock.mockReset()
     getPackingListServiceMock.mockReset()
-    generateEventsServiceMock.mockReset()
     changeLanguageServiceMock.mockReset()
     logoutServiceMock.mockReset()
     changeLanguageStateMock.mockReset()
@@ -169,7 +167,6 @@ describe('<TripPage />', () => {
     getExpensesServiceMock.mockImplementation(async () => [])
     getEventsServiceMock.mockImplementation(async () => [])
     getPackingListServiceMock.mockImplementation(async () => createPackingList())
-    generateEventsServiceMock.mockImplementation(async () => undefined)
     changeLanguageServiceMock.mockImplementation(async () => undefined)
     logoutServiceMock.mockImplementation(async () => undefined)
   })
@@ -183,7 +180,6 @@ describe('<TripPage />', () => {
       getExpensesService: getExpensesServiceMock,
       getEventsService: getEventsServiceMock,
       getPackingListService: getPackingListServiceMock,
-      generateEventsService: generateEventsServiceMock,
       changeLanguageService: changeLanguageServiceMock,
       changeLanguageState: changeLanguageStateMock,
       logoutService: logoutServiceMock,
@@ -407,14 +403,14 @@ describe('<TripPage />', () => {
       expect(screen.queryByTestId('trip-feed-card-packing')).not.toBeInTheDocument()
     })
 
-    it('should call generate events from the empty event card CTA', async () => {
+    it('should navigate to events screen when clicking the Generate with AI CTA', async () => {
       const user = setupUser()
       await setup()
 
       await user.click(await screen.findByTestId('trip-feed-card-event-secondary-action'))
 
       await waitFor(() => {
-        expect(generateEventsServiceMock).toHaveBeenCalledOnce()
+        expect(screen.getByText('Events route')).toBeInTheDocument()
       })
     })
   })

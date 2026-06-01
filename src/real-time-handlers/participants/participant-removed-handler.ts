@@ -14,6 +14,9 @@ export const participantRemovedHandler: IRealTimeHandler<ParticipantRemovedMessa
 
   if (isTheCurrentUserTheRemovedParticipant) {
     redirectRemovedUserToTripsPage(payload, resources)
+    removeTripFromTripsList(payload, resources)
+
+    return
   }
 
   updateTrip(payload, resources)
@@ -61,6 +64,22 @@ const updateTrips: IRealTimeHandler<ParticipantRemovedMessage> = (payload, { que
       })
 
       return updatedData
+    })
+  } catch {
+    queryClient.invalidateQueries({ queryKey })
+  }
+}
+
+const removeTripFromTripsList: IRealTimeHandler<ParticipantRemovedMessage> = (payload, { queryClient }) => {
+  const queryKey = [QueryKeys.GetTrips]
+
+  try {
+    queryClient.setQueryData<TripSummary[] | undefined>(queryKey, oldData => {
+      if (!oldData) {
+        return undefined
+      }
+
+      return oldData.filter(trip => trip.id !== payload.tripId)
     })
   } catch {
     queryClient.invalidateQueries({ queryKey })
