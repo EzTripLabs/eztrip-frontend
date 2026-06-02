@@ -72,7 +72,7 @@ export function PackingListPageView({
         )}
 
         {hasAnyCategory && (
-          <div className="h-full grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto scrollbar-hidden pb-2">
+          <div className="h-full grid grid-cols-1 xl:grid-cols-2 gap-4 overflow-y-auto scrollbar-hidden pb-2">
             {packingList?.categories.map(category => (
               <PackingCategoryItem
                 key={category.id}
