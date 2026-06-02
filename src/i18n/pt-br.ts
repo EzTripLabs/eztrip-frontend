@@ -584,4 +584,5 @@ export const translationPtBr: TranslationContract = {
     'Tudo fica sincronizado em tempo real. Foquem em criar memórias, não em coordenar logística.',
   'Create your free account and start organizing trips your group will love.':
     'Crie sua conta gratuita e comece a organizar viagens que seu grupo vai amar.',
+  'All trips': 'Todas viagens',
 }

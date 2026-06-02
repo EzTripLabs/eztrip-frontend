@@ -584,4 +584,5 @@ export const translationEnUs: TranslationContract = {
     'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.',
   'Create your free account and start organizing trips your group will love.':
     'Create your free account and start organizing trips your group will love.',
+  'All trips': 'All trips',
 }

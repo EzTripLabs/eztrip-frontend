@@ -534,4 +534,6 @@
   'Enjoy the ride': string
   'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.': string
   'Create your free account and start organizing trips your group will love.': string
+
+  'All trips': string
 }
