@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
+import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { useSearchItems } from '@/hooks/helpers/use-search-items'
 import { type LogoutService } from '@/services/auth'
 import type { GetTripsService } from '@/services/trips'
@@ -29,6 +30,7 @@ export const useTripsPageModel = ({
 }: UseTripsPageModelProps) => {
   const navigate = useNavigate()
   const { i18n } = useTranslation()
+  const { formatDate } = useFormatDate()
   const { errorHandler } = useErrorHandler()
 
   const { mutateAsync: logout } = useMutation({
@@ -54,10 +56,6 @@ export const useTripsPageModel = ({
     queryFn: ({ signal }) => getTripsService(signal),
   })
 
-  const createTrip = () => navigate({ to: '/trips/create' })
-
-  const navigateToTrip = (tripId: string) => navigate({ to: '/trips/$tripId', params: { tripId } })
-
   const [search, setSearch] = useState('')
 
   const { filteredItems } = useSearchItems({
@@ -66,8 +64,7 @@ export const useTripsPageModel = ({
     extractors: [
       trip => trip.name,
       trip => trip.destination,
-      trip => new Date(trip.startAt).toLocaleDateString(),
-      trip => new Date(trip.endAt).toLocaleDateString(),
+      trip => `${formatDate(trip.startAt)} - ${formatDate(trip.endAt)}`,
     ],
   })
 
@@ -79,8 +76,6 @@ export const useTripsPageModel = ({
     isTripsPending,
     search,
     setSearch,
-    createTrip,
-    navigateToTrip,
     changeLanguage,
   }
 }
