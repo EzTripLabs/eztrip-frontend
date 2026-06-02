@@ -20,7 +20,7 @@ export const ProfilePageView = ({
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
       <PageHeader title={t('Profile')} />
 
-      <main className="w-full flex-1 overflow-y-auto p-4 flex flex-col gap-6">
+      <main className="w-full max-w-4xl flex-1 overflow-y-auto p-4 flex flex-col gap-6">
         {userSummary && (
           <div className="flex flex-col items-center gap-3">
             <AppAvatar avatar={userSummary.avatar} size="3xl" data-testid="profile-avatar" alt={userSummary.name} />
