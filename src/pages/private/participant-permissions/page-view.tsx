@@ -87,7 +87,9 @@ export const ParticipantPermissionsPageView = ({
           </Button>
 
           <Button type="button" variant="secondary" asChild>
-            <Link to="..">{t('Back')}</Link>
+            <Link to="../.." from="/trips/$tripId/participants/$participantId/permissions">
+              {t('Back')}
+            </Link>
           </Button>
         </div>
       </form>
