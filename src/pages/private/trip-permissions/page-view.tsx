@@ -41,7 +41,7 @@ export const TripPermissionsPageView = ({
       <PageHeader title={t('Trip permissions')} goBackTo="/trips/$tripId/settings" />
 
       <form
-        className="w-full max-w-4xl h-full p-4 flex flex-col gap-10 overflow-y-auto scrollbar-hidden"
+        className="w-full max-w-xl h-full p-4 flex flex-col gap-10 overflow-y-auto scrollbar-hidden"
         onSubmit={handleSubmit}
       >
         <FieldGroup className="max-sm:flex-1" data-testid="trip-permissions-form">
