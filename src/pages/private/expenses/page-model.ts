@@ -9,7 +9,8 @@ import { z } from 'zod'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
 import type { DeleteExpenseService, GetExpensesService } from '@/services/expenses'
-import type { GetTripByIdService, SetParticipantBudgetService } from '@/services/trips'
+import type { GetParticipantBudgetService, SetParticipantBudgetService } from '@/services/participants'
+import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
 import type { UserSummary } from '@/types/user-types'
 
@@ -23,6 +24,7 @@ type UseExpensesPageModelProps = {
   getExpensesService: GetExpensesService
   deleteExpenseService: DeleteExpenseService
   setParticipantBudgetService: SetParticipantBudgetService
+  getParticipantBudgetService: GetParticipantBudgetService
 }
 
 const budgetFormSchema = z.object({
@@ -44,6 +46,7 @@ export const useExpensesPageModel = ({
   getExpensesService,
   deleteExpenseService,
   setParticipantBudgetService,
+  getParticipantBudgetService,
 }: UseExpensesPageModelProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -65,6 +68,12 @@ export const useExpensesPageModel = ({
   const { data: expenses = [], isLoading: isExpensesLoading } = useQuery({
     queryKey: [QueryKeys.GetExpenses, tripId],
     queryFn: ({ signal }) => getExpensesService({ tripId }, signal),
+    enabled: !!tripId,
+  })
+
+  const { data: budgetSummary } = useQuery({
+    queryKey: [QueryKeys.GetMyBudget, tripId],
+    queryFn: ({ signal }) => getParticipantBudgetService(tripId, signal),
     enabled: !!tripId,
   })
 
@@ -148,8 +157,6 @@ export const useExpensesPageModel = ({
     }, {}),
   )
 
-  const budgetSummary = tripSummary?.budget ?? null
-
   const [isBudgetDrawerOpen, setIsBudgetDrawerOpen] = useState(false)
 
   const budgetForm = useForm<BudgetFormInput, unknown, BudgetFormOutput>({
@@ -201,7 +208,6 @@ export const useExpensesPageModel = ({
     setSort,
     currencyGroups,
     budgetSummary,
-    canManageBudget: hasPermission('Expenses.Add'),
     isBudgetDrawerOpen,
     setIsBudgetDrawerOpen,
     budgetForm,

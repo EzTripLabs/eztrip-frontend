@@ -31,5 +31,4 @@ export type TripSummary = {
   createdAt: Date
   updatedAt: Date
   participants: ParticipantSummary[]
-  budget?: BudgetSummary | null
 }

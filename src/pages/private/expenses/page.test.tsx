@@ -2,10 +2,11 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DeleteExpenseService, GetExpensesService } from '@/services/expenses'
-import type { GetTripByIdService, SetParticipantBudgetService } from '@/services/trips'
+import type { GetParticipantBudgetService, SetParticipantBudgetService } from '@/services/participants'
+import type { GetTripByIdService } from '@/services/trips'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { PermissionKey } from '@/types/permissions-types'
-import type { TripSummary } from '@/types/trip-types'
+import type { BudgetSummary, TripSummary } from '@/types/trip-types'
 import type { UserSummary } from '@/types/user-types'
 import { renderWithProviders } from '@/utils/tests/render-with-providers'
 import { useExpensesPageModel } from './page-model'
@@ -41,6 +42,7 @@ describe('<ExpensesPage />', () => {
   const getExpensesServiceMock = vi.fn<GetExpensesService>()
   const deleteExpenseServiceMock = vi.fn<DeleteExpenseService>()
   const setParticipantBudgetServiceMock = vi.fn<SetParticipantBudgetService>()
+  const getParticipantBudgetServiceMock = vi.fn<GetParticipantBudgetService>()
 
   const tripId = 'trip-123'
 
@@ -64,6 +66,14 @@ describe('<ExpensesPage />', () => {
       },
       { tripId, userId: 'user-2', name: 'Alice', isAdmin: false, avatar: { url: '', initials: 'A', color: '#222' } },
     ],
+  }
+
+  const budgetSummaryMock: BudgetSummary = {
+    amount: 5000,
+    currency: 'BRL',
+    used: 1234.5,
+    remaining: 3765.5,
+    usedPercent: 24.69,
   }
 
   const expenseMock = (overrides: Partial<ExpenseSummary> = {}): ExpenseSummary => ({
@@ -95,8 +105,10 @@ describe('<ExpensesPage />', () => {
     getTripByIdServiceMock.mockReset()
     getExpensesServiceMock.mockReset()
     deleteExpenseServiceMock.mockReset()
+    getParticipantBudgetServiceMock.mockReset()
 
     getTripByIdServiceMock.mockImplementation(async () => tripSummaryMock)
+    getParticipantBudgetServiceMock.mockImplementation(async () => null)
   })
 
   const ComponentToRender = () => {
@@ -106,6 +118,7 @@ describe('<ExpensesPage />', () => {
       getExpensesService: getExpensesServiceMock,
       deleteExpenseService: deleteExpenseServiceMock,
       setParticipantBudgetService: setParticipantBudgetServiceMock,
+      getParticipantBudgetService: getParticipantBudgetServiceMock,
     })
     return <ExpensesPageView {...props} />
   }
@@ -269,5 +282,82 @@ describe('<ExpensesPage />', () => {
 
     expect(await screen.findByText('No expenses registered yet')).toBeInTheDocument()
     expect(screen.queryByText('Add expense')).not.toBeInTheDocument()
+  })
+
+  it('shows AddBudgetCTA when no budget is set and expenses exist', async () => {
+    getExpensesServiceMock.mockImplementation(async () => [expenseMock()])
+    getParticipantBudgetServiceMock.mockImplementation(async () => null)
+
+    await setup()
+
+    expect(await screen.findByTestId('add-budget-cta')).toBeInTheDocument()
+    expect(screen.queryByTestId('budget-card')).not.toBeInTheDocument()
+  })
+
+  it('shows BudgetCard when budget is set', async () => {
+    getExpensesServiceMock.mockImplementation(async () => [expenseMock()])
+    getParticipantBudgetServiceMock.mockImplementation(async () => budgetSummaryMock)
+
+    await setup()
+
+    expect(await screen.findByTestId('budget-card')).toBeInTheDocument()
+    expect(screen.getByTestId('budget-used')).toBeInTheDocument()
+    expect(screen.getByTestId('budget-remaining')).toBeInTheDocument()
+    expect(screen.queryByTestId('add-budget-cta')).not.toBeInTheDocument()
+  })
+
+  it('opens budget drawer in add mode when clicking AddBudgetCTA', async () => {
+    getExpensesServiceMock.mockImplementation(async () => [expenseMock()])
+    getParticipantBudgetServiceMock.mockImplementation(async () => null)
+
+    await setup()
+
+    await userEvent.click(await screen.findByTestId('add-budget-cta-btn'))
+
+    expect(screen.getByTestId('budget-drawer')).toBeInTheDocument()
+  })
+
+  it('opens budget drawer in edit mode when clicking edit pencil', async () => {
+    getExpensesServiceMock.mockImplementation(async () => [expenseMock()])
+    getParticipantBudgetServiceMock.mockImplementation(async () => budgetSummaryMock)
+
+    await setup()
+
+    await userEvent.click(await screen.findByTestId('edit-budget-btn'))
+
+    expect(screen.getByTestId('budget-drawer')).toBeInTheDocument()
+  })
+
+  it('submits budget form with pre-filled values in edit mode', async () => {
+    getExpensesServiceMock.mockImplementation(async () => [expenseMock()])
+    getParticipantBudgetServiceMock.mockImplementation(async () => budgetSummaryMock)
+    setParticipantBudgetServiceMock.mockImplementation(async () => {})
+
+    await setup()
+
+    await userEvent.click(await screen.findByTestId('edit-budget-btn'))
+
+    expect(screen.getByTestId('budget-drawer')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByTestId('budget-submit-btn'))
+
+    await waitFor(() => {
+      expect(setParticipantBudgetServiceMock).toHaveBeenCalledWith({
+        tripId: 'trip-123',
+        amount: 5000,
+        currency: 'BRL',
+      })
+    })
+  })
+
+  it('calls getParticipantBudgetService on mount', async () => {
+    getExpensesServiceMock.mockImplementation(async () => [])
+    getParticipantBudgetServiceMock.mockImplementation(async () => null)
+
+    await setup()
+
+    await waitFor(() => {
+      expect(getParticipantBudgetServiceMock).toHaveBeenCalledWith('trip-123', expect.any(AbortSignal))
+    })
   })
 })

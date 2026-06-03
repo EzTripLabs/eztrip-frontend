@@ -97,7 +97,6 @@ export const ExpensesPageView = ({
   setSort,
   currencyGroups,
   budgetSummary,
-  canManageBudget,
   isBudgetDrawerOpen,
   setIsBudgetDrawerOpen,
   budgetForm,
@@ -154,10 +153,10 @@ export const ExpensesPageView = ({
         <main className="relative flex-1 w-full flex flex-col overflow-y-hidden">
           <section className="flex-1 w-full px-4 pt-6 pb-24 flex flex-col gap-8 overflow-y-auto">
             {budgetSummary ? (
-              <BudgetCard budget={budgetSummary} onEdit={canManageBudget ? openBudgetDrawer : undefined} />
-            ) : canManageBudget ? (
+              <BudgetCard budget={budgetSummary} onEdit={openBudgetDrawer} />
+            ) : (
               <AddBudgetCTA onClick={openBudgetDrawer} />
-            ) : null}
+            )}
 
             {currencyGroups.map(group => (
               <div key={group.currency} className="flex flex-col gap-5">
@@ -288,7 +287,7 @@ const BudgetCard = ({ budget, onEdit }: { budget: BudgetSummary; onEdit?: () => 
   const formatCurrency = useFormatCurrency()
 
   return (
-    <div className="flex flex-col gap-3">
+    <div data-testid="budget-card" className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 bg-secondary rounded-full shrink-0">
@@ -303,6 +302,7 @@ const BudgetCard = ({ budget, onEdit }: { budget: BudgetSummary; onEdit?: () => 
                   type="button"
                   onClick={onEdit}
                   aria-label={t('Edit budget')}
+                  data-testid="edit-budget-btn"
                   className="hover:text-foreground transition-colors"
                 >
                   <PencilIcon className="size-3.5" />
@@ -319,10 +319,10 @@ const BudgetCard = ({ budget, onEdit }: { budget: BudgetSummary; onEdit?: () => 
       <Progress value={budget.usedPercent} />
 
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="truncate">
+        <span data-testid="budget-used" className="truncate">
           {formatCurrency(budget.used, budget.currency)} {t('Used').toLowerCase()}
         </span>
-        <span className="truncate">
+        <span data-testid="budget-remaining" className="truncate">
           {formatCurrency(budget.remaining, budget.currency)} {t('Remaining').toLowerCase()}
         </span>
       </div>
@@ -334,7 +334,7 @@ const AddBudgetCTA = ({ onClick }: { onClick: () => void }) => {
   const { t } = useTranslation()
 
   return (
-    <div className="flex items-center gap-3">
+    <div data-testid="add-budget-cta" className="flex items-center gap-3">
       <div className="p-2.5 bg-secondary rounded-full shrink-0">
         <WalletIcon className="size-5 text-primary" />
       </div>
@@ -346,6 +346,7 @@ const AddBudgetCTA = ({ onClick }: { onClick: () => void }) => {
 
       <button
         type="button"
+        data-testid="add-budget-cta-btn"
         onClick={onClick}
         className="flex items-center gap-1 text-sm font-medium text-primary shrink-0 hover:opacity-80 transition-opacity"
       >

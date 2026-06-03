@@ -13,6 +13,7 @@ import {
   accessRequestRejectedHandler,
 } from './access-requests/access-request-rejected-handler'
 import { type AccessRequestedMessage, accessRequestedHandler } from './access-requests/access-requested-handler'
+import { type BudgetUpdatedMessage, budgetUpdatedHandler } from './budget/budget-updated-handler'
 import {
   type EmailInvitationAcceptedMessage,
   emailInvitationAcceptedHandler,
@@ -58,6 +59,7 @@ enum RealTimeMessageType {
   EmailInvitationAccepted = 'EmailInvitationAccepted',
   AdminTransferred = 'AdminTransferred',
   ForceLogout = 'ForceLogout',
+  BudgetUpdated = 'BudgetUpdated',
 }
 
 export type RealTimeHandlerResources = {
@@ -90,6 +92,7 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.EmailInvitationAccepted]: EmailInvitationAcceptedMessage
   [RealTimeMessageType.AdminTransferred]: AdminTransferredMessage
   [RealTimeMessageType.ForceLogout]: ForceLogoutMessage
+  [RealTimeMessageType.BudgetUpdated]: BudgetUpdatedMessage
 }
 
 type RealTimeHandlers = {
@@ -116,6 +119,7 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.EmailInvitationAccepted]: emailInvitationAcceptedHandler,
   [RealTimeMessageType.AdminTransferred]: adminTransferredHandler,
   [RealTimeMessageType.ForceLogout]: forceLogoutHandler,
+  [RealTimeMessageType.BudgetUpdated]: budgetUpdatedHandler,
 }
 
 const resourcesRef = {

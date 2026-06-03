@@ -42,7 +42,7 @@ export const BudgetFormDrawer = ({
 
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange}>
-      <DrawerContent>
+      <DrawerContent data-testid="budget-drawer">
         <DrawerHeader>
           <DrawerTitle>{isEditing ? t('Edit budget') : t('Add budget')}</DrawerTitle>
         </DrawerHeader>
@@ -92,7 +92,7 @@ export const BudgetFormDrawer = ({
           </div>
 
           <DrawerFooter>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" data-testid="budget-submit-btn" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? <Spinner className="size-4" /> : isEditing ? t('Save') : t('Add')}
             </Button>
 
