@@ -251,7 +251,6 @@ export const useExpenseFormPageModel = ({
     navigate,
     canManageExpense: canManageExpense(editingExpense?.paidByUserId),
     canAddExpense: hasPermission('Expenses.Add'),
-    hasLinkedEvent,
     linkedEvent,
     tripEvents: filteredEvents,
     isEventPickerOpen,

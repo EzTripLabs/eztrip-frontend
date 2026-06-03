@@ -1,20 +1,19 @@
 import {
   BusIcon,
-  CalendarDaysIcon,
   CircleDollarSignIcon,
   CirclePlusIcon,
   CompassIcon,
-  FileTextIcon,
   FuelIcon,
   GiftIcon,
   HeartPulseIcon,
   HomeIcon,
-  LockIcon,
+  PencilIcon,
   PlaneIcon,
+  PlusCircleIcon,
   ShieldCheckIcon,
   ShoppingBagIcon,
   TicketIcon,
-  UsersIcon,
+  Trash2Icon,
   UtensilsIcon,
   WifiIcon,
 } from 'lucide-react'
@@ -24,7 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -33,6 +32,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
 import { EventPickerDialog } from './_components/event-picker-dialog'
+import { RelatedEventCard } from './_components/related-event-card'
 import type { useExpenseFormPageModel } from './page-model'
 
 const EXPENSE_CATEGORIES: {
@@ -136,7 +136,6 @@ export const ExpenseFormPageView = ({
   navigate,
   canAddExpense,
   canManageExpense,
-  hasLinkedEvent,
   linkedEvent,
   isEventPickerOpen,
   setIsEventPickerOpen,
@@ -191,205 +190,185 @@ export const ExpenseFormPageView = ({
       <PageHeader title={t(isEditMode ? 'Edit Expense' : 'Add Expense')} goBackTo="/trips/$tripId/expenses" />
 
       <form className="flex-1 w-full flex flex-col overflow-y-hidden" onSubmit={handleSubmitExpense}>
-        <main className="flex-1 w-full p-4 flex flex-col gap-3 overflow-y-auto">
-          <section className="bg-card rounded-xl p-4 flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-base font-semibold">{t('Basic info')}</span>
-              <div className="rounded-lg bg-secondary p-2 shrink-0">
-                <FileTextIcon className="size-4 text-primary" />
-              </div>
-            </div>
+        <main className="flex-1 w-full p-4 flex flex-col gap-1 overflow-y-auto">
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor={titleId}>{t('Title')}</FieldLabel>
+              <Input id={titleId} placeholder={t(placeholders.title)} maxLength={200} {...register('title')} />
+              <FieldError>{t(errors.title?.message ?? '')}</FieldError>
+            </Field>
 
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor={titleId}>{t('Title')}</FieldLabel>
-                <Input id={titleId} placeholder={t(placeholders.title)} maxLength={200} {...register('title')} />
-                <FieldError>{t(errors.title?.message ?? '')}</FieldError>
-              </Field>
+            <Field>
+              <FieldLabel htmlFor={descriptionId}>{t('Description')}</FieldLabel>
+              <Textarea
+                id={descriptionId}
+                placeholder={t(placeholders.description)}
+                maxLength={200}
+                {...register('description')}
+              />
+              <FieldError>{t(errors.description?.message ?? '')}</FieldError>
+            </Field>
 
-              <Field>
-                <FieldLabel htmlFor={descriptionId}>{t('Description')}</FieldLabel>
-                <Textarea
-                  id={descriptionId}
-                  placeholder={t(placeholders.description)}
-                  maxLength={200}
-                  {...register('description')}
-                />
-                <FieldError>{t(errors.description?.message ?? '')}</FieldError>
-              </Field>
+            <Field>
+              <FieldLabel>{t('Category')}</FieldLabel>
+              <Controller
+                control={control}
+                name="category"
+                render={({ field: { onChange, value } }) => {
+                  const selectedCat = EXPENSE_CATEGORIES.find(c => c.value === value)
+                  const SelectedIcon = selectedCat?.icon
 
-              <Field>
-                <FieldLabel>{t('Category')}</FieldLabel>
+                  return (
+                    <Select value={value} onValueChange={onChange}>
+                      <SelectTrigger className="w-full">
+                        {selectedCat ? (
+                          <div className="flex items-center gap-2">
+                            {SelectedIcon && <SelectedIcon className="size-5 text-primary shrink-0" />}
+                            <span>{t(selectedCat.label)}</span>
+                          </div>
+                        ) : (
+                          <SelectValue placeholder={t('Select a category')} />
+                        )}
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EXPENSE_CATEGORIES.map(({ icon: Icon, ...category }) => (
+                          <SelectItem key={category.value} value={category.value} className="flex items-center gap-2">
+                            <Icon className="size-5 text-primary shrink-0" />
+
+                            <span className="text-base">{t(category.label)}</span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )
+                }}
+              />
+              <FieldError>{t(errors.category?.message ?? '')}</FieldError>
+            </Field>
+
+            <div className="flex gap-3">
+              <Field className="w-1/3">
+                <FieldLabel>{t('Currency')}</FieldLabel>
                 <Controller
                   control={control}
-                  name="category"
-                  render={({ field: { onChange, value } }) => {
-                    const selectedCat = EXPENSE_CATEGORIES.find(c => c.value === value)
-                    const SelectedIcon = selectedCat?.icon
-
-                    return (
-                      <Select value={value} onValueChange={onChange}>
-                        <SelectTrigger className="w-full">
-                          {selectedCat ? (
-                            <div className="flex items-center gap-2">
-                              {SelectedIcon && <SelectedIcon className="size-5 text-primary shrink-0" />}
-                              <span>{t(selectedCat.label)}</span>
-                            </div>
-                          ) : (
-                            <SelectValue placeholder={t('Select a category')} />
-                          )}
-                        </SelectTrigger>
-                        <SelectContent>
-                          {EXPENSE_CATEGORIES.map(({ icon: Icon, ...category }) => (
-                            <SelectItem key={category.value} value={category.value} className="flex items-center gap-2">
-                              <Icon className="size-5 text-primary shrink-0" />
-
-                              <span className="text-base">{t(category.label)}</span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )
-                  }}
+                  name="currency"
+                  render={({ field: { onChange, value } }) => (
+                    <Select value={value} onValueChange={onChange}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CURRENCIES.map(cur => (
+                          <SelectItem key={cur.value} value={cur.value}>
+                            {cur.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 />
-                <FieldError>{t(errors.category?.message ?? '')}</FieldError>
               </Field>
 
-              <div className="flex gap-3">
-                <Field className="w-1/3">
-                  <FieldLabel>{t('Currency')}</FieldLabel>
-                  <Controller
-                    control={control}
-                    name="currency"
-                    render={({ field: { onChange, value } }) => (
-                      <Select value={value} onValueChange={onChange}>
-                        <SelectTrigger className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {CURRENCIES.map(cur => (
-                            <SelectItem key={cur.value} value={cur.value}>
-                              {cur.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </Field>
-
-                <Field className="w-2/3">
-                  <FieldLabel htmlFor={amountId}>{t('Amount')}</FieldLabel>
-                  <Controller
-                    control={control}
-                    name="totalAmount"
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <InputCurrency
-                        id={amountId}
-                        ref={ref}
-                        currency={selectedCurrency}
-                        value={value}
-                        onChange={onChange}
-                        onBlur={onBlur}
-                      />
-                    )}
-                  />
-                  <FieldError>{t(errors.totalAmount?.message ?? '')}</FieldError>
-                </Field>
-              </div>
-            </FieldGroup>
-          </section>
-
-          <section className="bg-card rounded-xl p-4 flex flex-col gap-2">
-            {hasLinkedEvent && (
-              <div className="flex items-center justify-end">
-                <Button type="button" variant="ghost" size="sm" onClick={handleClearLinkedEvent}>
-                  {t('Remove')}
-                </Button>
-              </div>
-            )}
-
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-secondary p-2 shrink-0">
-                <CalendarDaysIcon className="size-5 text-primary" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium truncate">
-                  {linkedEvent?.name ?? (
-                    <>
-                      {t('Link event')} <span className="font-normal text-muted-foreground">({t('optional')})</span>
-                    </>
+              <Field className="w-2/3">
+                <FieldLabel htmlFor={amountId}>{t('Amount')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="totalAmount"
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <InputCurrency
+                      id={amountId}
+                      ref={ref}
+                      currency={selectedCurrency}
+                      value={value}
+                      onChange={onChange}
+                      onBlur={onBlur}
+                    />
                   )}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {linkedEvent
-                    ? t('Participants from event')
-                    : t('Choose an event to use its participants in this expense.')}
-                </p>
+                />
+                <FieldError>{t(errors.totalAmount?.message ?? '')}</FieldError>
+              </Field>
+            </div>
+
+            <Field className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <FieldLabel className="mr-auto text-base">{t('Related event')}</FieldLabel>
+
+                {!!linkedEvent && (
+                  <>
+                    <Button type="button" variant="secondary" size="icon" onClick={() => setIsEventPickerOpen(true)}>
+                      <PencilIcon />
+                    </Button>
+
+                    <Button type="button" variant="destructive" size="icon" onClick={handleClearLinkedEvent}>
+                      <Trash2Icon />
+                    </Button>
+                  </>
+                )}
               </div>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-full shrink-0"
-                onClick={() => setIsEventPickerOpen(true)}
-              >
-                {t(linkedEvent ? 'Change' : 'Add')}
-              </Button>
-            </div>
-          </section>
-
-          <section className="bg-card rounded-xl p-4 flex items-center gap-3">
-            <div className="rounded-lg bg-secondary p-2 shrink-0">
-              <LockIcon className="size-5 text-primary" />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <label htmlFor={privateId} className="block text-sm font-medium">
-                {t('Private expense')}
-              </label>
-              <p className="text-xs text-muted-foreground">{t('Only you can see this expense')}</p>
-            </div>
-
-            <Controller
-              control={control}
-              name="isPrivate"
-              render={({ field: { value, onChange } }) => (
-                <Switch id={privateId} checked={value} onCheckedChange={onChange} />
+              {!!linkedEvent && (
+                <RelatedEventCard
+                  eventSummary={linkedEvent}
+                  eventParticipants={participants.filter(p => linkedEvent?.participantsIds.includes(p.userId))}
+                  onSelect={() => setIsEventPickerOpen(true)}
+                />
               )}
-            />
-          </section>
 
-          <section className="bg-card rounded-xl p-4 flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-secondary p-2 shrink-0">
-                <UsersIcon className="size-5 text-primary" />
+              {!linkedEvent && (
+                <button
+                  type="button"
+                  className="w-full p-3 flex items-center justify-center gap-2 border-2 border-dashed border-border rounded-md"
+                  onClick={() => setIsEventPickerOpen(true)}
+                >
+                  <PlusCircleIcon className="size-6 text-muted-foreground shrink-0" />
+
+                  <span className="text-base text-muted-foreground">{t('Link event')}</span>
+                </button>
+              )}
+            </Field>
+
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel htmlFor={privateId} className="text-sm font-medium">
+                  {t('Private expense')}
+                </FieldLabel>
+                <FieldDescription className="text-xs">{t('Only you can see this expense')}</FieldDescription>
+              </FieldContent>
+              <Controller
+                control={control}
+                name="isPrivate"
+                render={({ field: { value, onChange } }) => (
+                  <Switch id={privateId} checked={value} onCheckedChange={onChange} />
+                )}
+              />
+            </Field>
+
+            <Field>
+              <FieldLabel>{t('Participants')}</FieldLabel>
+
+              <div className="flex flex-col gap-2">
+                {participants.map(participant => {
+                  const isSelected = selectedParticipantIds.includes(participant.userId)
+                  const previewLabel = isSelected ? formatAmountPreview(perParticipantAmount) : null
+                  return (
+                    <ParticipantToggle
+                      key={participant.userId}
+                      participant={participant}
+                      isSelected={isSelected}
+                      onToggle={() => toggleParticipant(participant.userId)}
+                      rightContent={
+                        previewLabel ? (
+                          <span className="text-sm font-medium text-foreground">{previewLabel}</span>
+                        ) : null
+                      }
+                    />
+                  )
+                })}
               </div>
-              <span className="text-sm font-medium">{t('Participants')}</span>
-            </div>
 
-            <div className="flex flex-col gap-2">
-              {participants.map(participant => {
-                const isSelected = selectedParticipantIds.includes(participant.userId)
-                const previewLabel = isSelected ? formatAmountPreview(perParticipantAmount) : null
-                return (
-                  <ParticipantToggle
-                    key={participant.userId}
-                    participant={participant}
-                    isSelected={isSelected}
-                    onToggle={() => toggleParticipant(participant.userId)}
-                    rightContent={
-                      previewLabel ? <span className="text-sm font-medium text-foreground">{previewLabel}</span> : null
-                    }
-                  />
-                )
-              })}
-            </div>
-
-            <FieldError>{t(errors.participantIds?.message ?? '')}</FieldError>
-          </section>
+              <FieldError>{t(errors.participantIds?.message ?? '')}</FieldError>
+            </Field>
+          </FieldGroup>
         </main>
 
         <section className="w-full p-4">
