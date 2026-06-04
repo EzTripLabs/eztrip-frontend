@@ -358,6 +358,10 @@
   'Currency': string
   'Add': string
   'Total': string
+  'Your share': string
+  'Total spent on the trip': string
+  'Total shared with you': string
+  'Total private expenses': string
   'Budget': string
   'Used': string
   'Remaining': string

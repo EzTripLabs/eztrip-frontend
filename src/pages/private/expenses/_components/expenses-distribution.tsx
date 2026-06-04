@@ -1,7 +1,6 @@
 import { ChartBarIcon, ChevronDown, CircleDollarSignIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
@@ -37,27 +36,20 @@ export const ExpensesDistribution = ({ categoryTotals, totalAmount, currency }: 
 
   const formatCurrency = useFormatCurrency()
 
-  const [isExpanded, setIsExpanded] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(false)
 
   const entries = Object.entries(categoryTotals)
-  // const segments = entries.map(([category, amount]) => ({
-  //   key: category,
-  //   value: amount,
-  //   color: categoryColors[category] ?? fallbackColor,
-  // }))
 
   return (
     <div className="group w-full flex flex-col p-4 bg-card rounded-lg border">
-      <div className="flex items-center gap-3">
+      <button type="button" className="flex items-center gap-3" onClick={() => setIsExpanded(prev => !prev)}>
         <div className="p-3 bg-secondary rounded-full shrink-0">
           <ChartBarIcon className="size-6 text-primary" />
         </div>
         <span className="text-base font-medium mr-auto">{t('Expense distribution')}</span>
 
-        <Button type="button" variant="ghost" size="icon-lg" onClick={() => setIsExpanded(prev => !prev)}>
-          <ChevronDown className={cn('transition-transform', isExpanded && 'rotate-180')} />
-        </Button>
-      </div>
+        <ChevronDown className={cn('size-6 transition-transform', isExpanded && 'rotate-180')} />
+      </button>
 
       {isExpanded && <Separator className="my-4" />}
 

@@ -18,7 +18,7 @@ import {
   UsersIcon,
 } from 'lucide-react'
 import type React from 'react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
@@ -38,6 +38,7 @@ import { AddBudgetCta } from './_components/add-budget-cta'
 import { BudgetCard } from './_components/budget-card'
 import { BudgetFormDrawer } from './_components/budget-form-drawer'
 import { ExpensesDistribution } from './_components/expenses-distribution'
+import { TotalSpendingCard } from './_components/total-spending-card'
 import { type ExpenseFilter, type ExpenseSort, useExpensesPageModel } from './page-model'
 
 export const ExpensesPageView = ({
@@ -112,7 +113,7 @@ export const ExpensesPageView = ({
       ) : (
         <main className="relative flex-1 w-full flex flex-col overflow-y-hidden p-4">
           <section className="flex-1 w-full flex flex-col xl:flex-row gap-4 overflow-y-auto scrollbar-hidden">
-            <div className="flex flex-col gap-3 xl:w-1/2">
+            <div className="flex flex-col gap-4 xl:w-1/2">
               {budgetSummary ? (
                 <BudgetCard budget={budgetSummary} onEdit={openBudgetDrawer} />
               ) : (
@@ -120,15 +121,20 @@ export const ExpensesPageView = ({
               )}
 
               {currencyGroups.map(group => (
-                <div key={group.currency} className="flex flex-col gap-5">
+                <Fragment key={group.currency}>
                   <ExpensesDistribution
                     categoryTotals={group.categoryTotals}
                     totalAmount={group.totalAmount}
                     currency={group.currency}
                   />
 
-                  <TotalSection totalAmount={group.totalAmount} currency={group.currency} />
-                </div>
+                  <TotalSpendingCard
+                    totalAmount={group.totalAmount}
+                    userShare={group.userShare}
+                    currency={group.currency}
+                    filter={filter}
+                  />
+                </Fragment>
               ))}
             </div>
 
@@ -310,24 +316,6 @@ const SortPopover = ({ sort, onChange }: { sort: ExpenseSort; onChange: (value: 
         })}
       </PopoverContent>
     </Popover>
-  )
-}
-
-const TotalSection = ({ totalAmount, currency }: { totalAmount: number; currency: string }) => {
-  const { t } = useTranslation()
-  const formatCurrency = useFormatCurrency()
-
-  return (
-    <div className="flex items-center justify-between gap-3 p-4 bg-card rounded-lg border">
-      <div className="flex items-center gap-2">
-        <div className="p-3 bg-secondary rounded-full shrink-0">
-          <CircleDollarSignIcon className="size-6 text-primary" />
-        </div>
-
-        <span className="text-base text-foreground">{t('Total')}</span>
-      </div>
-      <span className="text-base font-semibold truncate">{formatCurrency(totalAmount, currency)}</span>
-    </div>
   )
 }
 
