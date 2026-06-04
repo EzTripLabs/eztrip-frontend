@@ -59,7 +59,7 @@ export const useExpensesPageModel = ({
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null)
   const [expenseToDelete, setExpenseToDelete] = useState<string | null>(null)
 
-  const { data: tripSummary } = useQuery({
+  const { data: tripSummary, isLoading: isTripLoading } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
     queryFn: ({ signal }) => getTripByIdService(tripId, signal),
     enabled: !!tripId,
@@ -198,6 +198,7 @@ export const useExpensesPageModel = ({
 
   return {
     tripSummary,
+    isTripLoading,
     isExpensesLoading,
     canAddExpense: hasPermission('Expenses.Add'),
     canManageExpense,
