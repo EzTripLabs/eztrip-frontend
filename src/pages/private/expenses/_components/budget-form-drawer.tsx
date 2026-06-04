@@ -1,9 +1,16 @@
 import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import {
+  AdaptiveDialogClose,
+  AdaptiveDialogContent,
+  AdaptiveDialogFooter,
+  AdaptiveDialogHeader,
+  AdaptiveDialogRoot,
+  AdaptiveDialogTitle,
+} from '@/components/ui/adaptive-dialog'
 import { Button } from '@/components/ui/button'
-import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
-import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { InputCurrency } from '@/components/ui/input-currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
@@ -41,14 +48,14 @@ export const BudgetFormDrawer = ({
   const selectedCurrency = watch('currency')
 
   return (
-    <Drawer open={isOpen} onOpenChange={onOpenChange}>
-      <DrawerContent data-testid="budget-drawer">
-        <DrawerHeader>
-          <DrawerTitle>{isEditing ? t('Edit budget') : t('Add budget')}</DrawerTitle>
-        </DrawerHeader>
+    <AdaptiveDialogRoot open={isOpen} onOpenChange={onOpenChange}>
+      <AdaptiveDialogContent data-testid="budget-drawer">
+        <AdaptiveDialogHeader>
+          <AdaptiveDialogTitle>{isEditing ? t('Edit budget') : t('Add budget')}</AdaptiveDialogTitle>
+        </AdaptiveDialogHeader>
 
-        <form onSubmit={onSubmit} className="flex flex-col flex-1 overflow-y-auto">
-          <div className="px-4 pb-4 flex gap-3">
+        <form onSubmit={onSubmit} className="flex flex-col gap-4 flex-1 overflow-y-auto">
+          <FieldGroup className="flex-row px-4 pb-4 sm:p-0">
             <Field className="w-1/3">
               <FieldLabel>{t('Currency')}</FieldLabel>
               <Controller
@@ -89,21 +96,21 @@ export const BudgetFormDrawer = ({
               />
               <FieldError>{t(errors.amount?.message ?? '')}</FieldError>
             </Field>
-          </div>
+          </FieldGroup>
 
-          <DrawerFooter>
-            <Button type="submit" data-testid="budget-submit-btn" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? <Spinner className="size-4" /> : isEditing ? t('Save') : t('Add')}
+          <AdaptiveDialogFooter>
+            <Button type="submit" data-testid="budget-submit-btn" disabled={isSubmitting}>
+              {isSubmitting ? <Spinner className="size-5" /> : isEditing ? t('Save') : t('Add')}
             </Button>
 
-            <DrawerClose asChild>
-              <Button type="button" variant="outline" className="w-full">
+            <AdaptiveDialogClose asChild>
+              <Button type="button" variant="outline">
                 {t('Cancel')}
               </Button>
-            </DrawerClose>
-          </DrawerFooter>
+            </AdaptiveDialogClose>
+          </AdaptiveDialogFooter>
         </form>
-      </DrawerContent>
-    </Drawer>
+      </AdaptiveDialogContent>
+    </AdaptiveDialogRoot>
   )
 }
