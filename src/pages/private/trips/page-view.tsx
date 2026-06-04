@@ -42,23 +42,27 @@ export const TripsPageView = ({
       </header>
 
       {isTripsPending && (
-        <div className="w-full px-4 grid grid-rows-[auto_1fr_auto] place-items-center gap-5 overflow-y-hidden">
-          <Skeleton className="h-9 w-full" />
+        <div className="w-full max-w-6xl mx-auto px-4 flex flex-col gap-5 overflow-y-auto">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <Skeleton className="h-9 w-full md:max-w-md rounded-md" />
 
-          <div className="w-full h-full flex flex-col gap-2 overflow-y-hidden">
-            {[60, 70, 80, 90, 100].map(width => (
-              <div key={width} className="min-h-32 w-full p-2 flex flex-col gap-2 rounded-sm">
-                <Skeleton className="h-5.5 my-1 w-32" />
+            <Skeleton className="h-9 w-full md:w-auto md:ml-auto md:max-w-32 shrink-0 rounded-md" />
+          </div>
 
-                <Skeleton className="h-5 w-72" />
+          <div className="p-1 w-full grid grid-cols-1 gap-3 overflow-y-auto scrollbar-hidden pb-8 md:grid-cols-2">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i.toString()} className="flex flex-col gap-3 bg-card border rounded-xl shadow-sm p-4">
+                <Skeleton className="h-5 w-40" />
 
-                <Skeleton className="h-5 w-48" />
+                <div className="flex flex-col gap-1">
+                  <Skeleton className="h-4 w-60" />
+                  <Skeleton className="h-4 w-44" />
+                </div>
 
                 <div className="flex -space-x-2">
-                  <Skeleton className="size-7" />
-                  <Skeleton className="size-7" />
-                  <Skeleton className="size-7" />
-                  <Skeleton className="size-7" />
+                  {Array.from({ length: 4 }, (_, j) => (
+                    <Skeleton key={j.toString()} className="size-7 rounded-full" />
+                  ))}
                 </div>
               </div>
             ))}

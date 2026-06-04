@@ -482,20 +482,33 @@ const ExpensesPageLoading = () => {
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
       <PageHeader title={t('Expenses')} />
 
-      <div className="w-full p-4 flex flex-col gap-4">
-        <Skeleton className="h-32 w-full rounded-2xl" />
+      <main className="relative flex-1 w-full flex flex-col overflow-y-hidden p-4">
+        <section className="flex-1 w-full flex flex-col xl:flex-row gap-4 overflow-y-auto scrollbar-hidden">
+          <div className="flex flex-col gap-4 xl:w-1/2">
+            <Skeleton className="h-32 w-full rounded-xl" />
 
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-24 w-full rounded-lg" />
-          <Skeleton className="h-24 w-full rounded-lg" />
-        </div>
+            <Skeleton className="h-65 w-full rounded-xl" />
 
-        <Skeleton className="h-8 w-52 rounded-full" />
+            <Skeleton className="h-24 w-full rounded-xl" />
+          </div>
 
-        <Skeleton className="h-16 w-full rounded-lg" />
-        <Skeleton className="h-16 w-full rounded-lg" />
-        <Skeleton className="h-16 w-full rounded-lg" />
-      </div>
+          <div className="flex-1 flex flex-col gap-3 xl:w-1/2 pb-20">
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-8 w-52 rounded-full mr-auto" />
+
+              <Skeleton className="hidden sm:block h-9 w-32 rounded-md" />
+
+              <Skeleton className="size-10 rounded-full" />
+            </div>
+
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i.toString()} className="h-16 w-full rounded-lg" />
+            ))}
+          </div>
+        </section>
+
+        <Skeleton className="sm:hidden fixed bottom-5 right-5 size-14 rounded-full" />
+      </main>
     </div>
   )
 }
