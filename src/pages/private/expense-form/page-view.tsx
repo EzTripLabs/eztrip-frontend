@@ -32,6 +32,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
 import { EventPickerDialog } from './_components/event-picker-dialog'
+import { ExpenseFormPageLoading } from './_components/expense-form-page-loading'
 import { RelatedEventCard } from './_components/related-event-card'
 import type { useExpenseFormPageModel } from './page-model'
 
@@ -131,6 +132,7 @@ export const ExpenseFormPageView = ({
   isExpenseLoading,
   participants,
   tripEvents,
+  isEventsLoading,
   selectedParticipantIds,
   toggleParticipant,
   navigate,
@@ -163,7 +165,11 @@ export const ExpenseFormPageView = ({
   const formatAmountPreview = (amount: number) =>
     amount > 0 ? formatCurrency(amount, selectedCurrency || 'BRL') : null
 
-  if (!tripSummary && !isTripLoading) {
+  if (isTripLoading || (isEditMode && isExpenseLoading)) {
+    return <ExpenseFormPageLoading />
+  }
+
+  if (!tripSummary) {
     navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/expenses/add' })
     return
   }
@@ -387,7 +393,7 @@ export const ExpenseFormPageView = ({
         search={eventSearch}
         onSearchChange={setEventSearch}
         onSelectEvent={handleLinkEvent}
-        isLoading={isExpenseLoading}
+        isLoading={isEventsLoading}
       />
     </div>
   )

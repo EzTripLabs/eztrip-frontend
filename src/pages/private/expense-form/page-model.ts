@@ -94,7 +94,7 @@ export const useExpenseFormPageModel = ({
     enabled: !!tripId && !!expenseId && isEditMode,
   })
 
-  const { data: tripEvents = [], isLoading: isEventLoading } = useQuery({
+  const { data: tripEvents = [], isLoading: isEventsLoading } = useQuery({
     queryKey: [QueryKeys.GetEvents, tripId],
     queryFn: ({ signal }) => getEventsService(tripId, signal),
     enabled: !!tripId,
@@ -236,7 +236,7 @@ export const useExpenseFormPageModel = ({
   return {
     tripSummary,
     isTripLoading,
-    isEventLoading,
+    isEventsLoading,
     isEditMode,
     register: form.register,
     control: form.control,

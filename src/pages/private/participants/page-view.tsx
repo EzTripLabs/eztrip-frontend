@@ -17,6 +17,7 @@ import type {
   SendEmailInvitationsService,
 } from '@/services/email-invitations'
 import type { ParticipantSummary } from '@/types/participant-types'
+import { ParticipantsPageLoading } from './_components/participants-page-loading'
 import type { useParticipantsPageModel } from './page-model'
 
 type ParticipantsPageViewProps = ReturnType<typeof useParticipantsPageModel> & {
@@ -51,7 +52,11 @@ export const ParticipantsPageView = ({
 
   const canManageParticipants = isAdmin
 
-  if (!tripSummary && !isTripLoading) {
+  if (isTripLoading) {
+    return <ParticipantsPageLoading />
+  }
+
+  if (!tripSummary) {
     navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/participants' })
     return
   }

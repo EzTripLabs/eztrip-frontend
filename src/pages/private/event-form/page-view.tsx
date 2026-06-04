@@ -14,10 +14,13 @@ import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { AccessDeniedPage } from '@/pages/access-denied/page'
 import { type AvgCost, EVENT_TYPES, type EventType, getEventTypeLabel } from '@/types/event-types'
+import { EventFormPageLoading } from './_components/event-form-page-loading'
 import type { useEventFormPageModel } from './page-model'
 
 export const EventFormPageView = ({
   tripSummary,
+  isTripLoading,
+  isEventLoading,
   isEditMode,
   form,
   handleSubmit,
@@ -42,6 +45,10 @@ export const EventFormPageView = ({
 
   const minDate = tripSummary?.startAt ? toCalendarDate(tripSummary.startAt) : undefined
   const maxDate = tripSummary?.endAt ? toCalendarDate(tripSummary.endAt) : undefined
+
+  if (isTripLoading || (isEditMode && isEventLoading)) {
+    return <EventFormPageLoading />
+  }
 
   const showAccessDenied = (!isEditMode && !canAddEvent) || (isEditMode && !canEdit)
   if (showAccessDenied) {

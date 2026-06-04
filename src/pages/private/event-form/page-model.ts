@@ -71,13 +71,13 @@ export const useEventFormPageModel = ({
   const isEditMode = !!eventId
   const canAddEvent = hasPermission('Events.Add')
 
-  const { data: tripSummary } = useQuery({
+  const { data: tripSummary, isLoading: isTripLoading } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
     queryFn: ({ signal }) => getTripByIdService(tripId, signal),
     enabled: !!tripId,
   })
 
-  const { data: events } = useQuery({
+  const { data: events, isLoading: isEventLoading } = useQuery({
     queryKey: [QueryKeys.GetEvents, tripId],
     queryFn: ({ signal }) => getEventsService(tripId, signal),
     enabled: !!tripId && isEditMode,
@@ -191,6 +191,8 @@ export const useEventFormPageModel = ({
 
   return {
     tripSummary,
+    isTripLoading,
+    isEventLoading,
     isEditMode,
     form,
     handleSubmit: handleEventFormSubmit,
