@@ -189,7 +189,7 @@ export const EventFormPageView = ({
         </main>
 
         <section className="w-full p-4">
-          <Button type="submit" className="w-full" disabled={isSubmittingForm}>
+          <Button type="submit" className="w-full" disabled={isSubmittingForm} data-testid="event-form-submit-button">
             {isSubmittingForm ? <Spinner className="size-4" /> : !isEditMode && <CirclePlusIcon className="size-4" />}
             {isEditMode ? t('Save') : t('Add place')}
           </Button>

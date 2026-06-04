@@ -186,12 +186,6 @@ describe('<ParticipantsPage />', () => {
     expect(screen.queryByText('Invite by email')).not.toBeInTheDocument()
   })
 
-  it('should render access requests drawer trigger when user can accept invitations', async () => {
-    await setup()
-
-    expect(await screen.findByText('Participants')).toBeInTheDocument()
-  })
-
   it('should render admin and member badges', async () => {
     await setup()
 

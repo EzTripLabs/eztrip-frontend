@@ -177,7 +177,8 @@ describe('<EventFormPage />', () => {
     it('should show validation errors on empty submit', async () => {
       await setup(<AddModeComponent />)
 
-      const submitBtn = screen.getByRole('button', { name: 'Add place' })
+      const submitBtn = await screen.findByTestId('event-form-submit-button')
+
       await userEvent.click(submitBtn)
 
       await waitFor(() => {
@@ -253,7 +254,7 @@ describe('<EventFormPage />', () => {
     it('should handle avgCost selection', async () => {
       await setup(<AddModeComponent />)
 
-      const lowCost = screen.getByText('$')
+      const lowCost = await screen.findByText('$')
       const mediumCost = screen.getByText('$$')
       const highCost = screen.getByText('$$$')
 
