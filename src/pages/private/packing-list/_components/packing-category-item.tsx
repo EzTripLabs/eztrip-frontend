@@ -55,10 +55,10 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
 
   return (
     <section
-      className="relative w-full flex flex-col bg-card rounded-2xl shadow-sm"
+      className="relative w-full flex flex-col bg-card rounded-lg border shadow-sm"
       data-testid={`packing-category-${categoryTestId}`}
     >
-      <div className="sticky -top-1 w-full p-4 pb-3 flex items-center gap-2 bg-card rounded-2xl">
+      <div className="sticky -top-1 w-full p-4 pb-3 flex items-center gap-2 bg-card rounded-lg">
         <CategoryIcon className="size-5 shrink-0" />
 
         <h2 className="text-base font-medium truncate" data-testid={`packing-category-title-${categoryTestId}`}>
