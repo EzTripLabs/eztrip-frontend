@@ -1,5 +1,13 @@
 import type { ParticipantSummary } from './participant-types'
 
+export type BudgetSummary = {
+  amount: number
+  currency: string
+  used: number
+  remaining: number
+  usedPercent: number
+}
+
 export type Trip = {
   id: string
   name: string

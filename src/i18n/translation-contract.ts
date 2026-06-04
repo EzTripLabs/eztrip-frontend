@@ -351,6 +351,7 @@
   'Only you can see this expense': string
   'No expenses found': string
   'Add Expense': string
+  'Basic info': string
   'Title': string
   'Description': string
   'Category': string
@@ -358,8 +359,20 @@
   'Amount': string
   'Currency': string
   'Add': string
-  'Total trip expense': string
   'Total': string
+  'Budget': string
+  'Used': string
+  'Remaining': string
+  'Expense distribution': string
+  'Add budget': string
+  'Edit budget': string
+  'Set a budget to track your spending': string
+  'Budget saved successfully': string
+  'Sort by': string
+  'Date ascending': string
+  'Date descending': string
+  'Amount ascending': string
+  'Amount descending': string
   'Expense added successfully': string
   'Link event': string
   'Search events...': string
