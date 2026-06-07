@@ -1,0 +1,35 @@
+import type { QueryClient } from '@tanstack/react-query'
+import type { EventSummary } from '@/types/event-types'
+import { QueryKeys } from '@/types/query-keys'
+import type { IRealTimeHandler } from '..'
+
+export type EventCreatedMessage = {
+  tripId: string
+  event: EventSummary
+}
+
+export const eventCreatedHandler: IRealTimeHandler<EventCreatedMessage> = (payload, { queryClient }) => {
+  upsertEvent(payload, queryClient)
+}
+
+export const upsertEvent = (payload: EventCreatedMessage, queryClient: QueryClient) => {
+  const queryKey = [QueryKeys.GetEvents, payload.tripId]
+
+  try {
+    queryClient.setQueryData<EventSummary[] | undefined>(queryKey, oldData => {
+      if (!oldData) {
+        return undefined
+      }
+
+      const eventExists = oldData.some(event => event.id === payload.event.id)
+
+      if (eventExists) {
+        return oldData.map(event => (event.id === payload.event.id ? payload.event : event))
+      }
+
+      return [...oldData, payload.event]
+    })
+  } catch {
+    queryClient.invalidateQueries({ queryKey })
+  }
+}

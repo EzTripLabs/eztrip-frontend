@@ -59,7 +59,7 @@ export const EventDaySection = ({
               status={event.status}
               index={index}
               participants={participants}
-              canManage={canManageEvent(event.createdBy)}
+              canManage={canManageEvent(event.createdBy ?? '')}
               onDelete={() => onDelete(event.id)}
               isCurrentUserParticipant={isCurrentUserParticipant}
               onJoin={() => onJoin(event.id)}

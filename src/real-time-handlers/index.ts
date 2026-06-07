@@ -26,6 +26,9 @@ import {
   type EmailInvitationRevokedMessage,
   emailInvitationRevokedHandler,
 } from './email-invitations/email-invitation-revoked-handler'
+import { type EventCreatedMessage, eventCreatedHandler } from './events/event-created-handler'
+import { type EventDeletedMessage, eventDeletedHandler } from './events/event-deleted-handler'
+import { type EventUpdatedMessage, eventUpdatedHandler } from './events/event-updated-handler'
 import { type ExpenseCreatedMessage, expenseCreatedHandler } from './expenses/expense-created-handler'
 import { type ExpenseDeletedMessage, expenseDeletedHandler } from './expenses/expense-deleted-handler'
 import { type ExpenseUpdatedMessage, expenseUpdatedHandler } from './expenses/expense-updated-handler'
@@ -33,6 +36,7 @@ import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
 } from './notifications/notification-created-handler'
+import { type PackingListUpdatedMessage, packingListUpdatedHandler } from './packing-lists/packing-list-updated-handler'
 import { type AdminTransferredMessage, adminTransferredHandler } from './participants/admin-transferred-handler'
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
@@ -60,6 +64,10 @@ enum RealTimeMessageType {
   AdminTransferred = 'AdminTransferred',
   ForceLogout = 'ForceLogout',
   BudgetUpdated = 'BudgetUpdated',
+  EventCreated = 'EventCreated',
+  EventUpdated = 'EventUpdated',
+  EventDeleted = 'EventDeleted',
+  PackingListUpdated = 'PackingListUpdated',
 }
 
 export type RealTimeHandlerResources = {
@@ -69,7 +77,7 @@ export type RealTimeHandlerResources = {
   toast: typeof toast
   navigate: UseNavigateResult<string>
   location: ParsedLocation
-  sendToServer: (methodName: string, ...args: unknown[]) => void
+  sendToServer: (methodName: string, ...args: unknown[]) => Promise<unknown>
 }
 
 export type IRealTimeHandler<TPayload> = (payload: TPayload, resources: RealTimeHandlerResources) => void
@@ -93,13 +101,17 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.AdminTransferred]: AdminTransferredMessage
   [RealTimeMessageType.ForceLogout]: ForceLogoutMessage
   [RealTimeMessageType.BudgetUpdated]: BudgetUpdatedMessage
+  [RealTimeMessageType.EventCreated]: EventCreatedMessage
+  [RealTimeMessageType.EventUpdated]: EventUpdatedMessage
+  [RealTimeMessageType.EventDeleted]: EventDeletedMessage
+  [RealTimeMessageType.PackingListUpdated]: PackingListUpdatedMessage
 }
 
 type RealTimeHandlers = {
   [Key in RealTimeMessageType]: IRealTimeHandler<RealTimeMessagePayloadMap[Key]>
 }
 
-const registeredHandlers = new Set<string>()
+const registeredHandlers = new WeakMap<HubConnection, Set<string>>()
 
 const handlers: RealTimeHandlers = {
   [RealTimeMessageType.TripDeleted]: tripDeletedHandler,
@@ -120,6 +132,10 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.AdminTransferred]: adminTransferredHandler,
   [RealTimeMessageType.ForceLogout]: forceLogoutHandler,
   [RealTimeMessageType.BudgetUpdated]: budgetUpdatedHandler,
+  [RealTimeMessageType.EventCreated]: eventCreatedHandler,
+  [RealTimeMessageType.EventUpdated]: eventUpdatedHandler,
+  [RealTimeMessageType.EventDeleted]: eventDeletedHandler,
+  [RealTimeMessageType.PackingListUpdated]: packingListUpdatedHandler,
 }
 
 const resourcesRef = {
@@ -128,9 +144,10 @@ const resourcesRef = {
 
 export const registerRealTimeHandlers = (connection: HubConnection, resources: RealTimeHandlerResources) => {
   resourcesRef.current = resources
+  const connectionRegisteredHandlers = registeredHandlers.get(connection) ?? new Set<string>()
 
   for (const [messageType, messageHandler] of Object.entries(handlers)) {
-    if (registeredHandlers.has(messageType)) {
+    if (connectionRegisteredHandlers.has(messageType)) {
       continue
     }
 
@@ -140,6 +157,8 @@ export const registerRealTimeHandlers = (connection: HubConnection, resources: R
 
     connection.on(messageType, stableHandler)
 
-    registeredHandlers.add(messageType)
+    connectionRegisteredHandlers.add(messageType)
   }
+
+  registeredHandlers.set(connection, connectionRegisteredHandlers)
 }

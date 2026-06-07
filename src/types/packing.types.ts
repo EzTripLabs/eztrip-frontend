@@ -8,7 +8,7 @@ export type PackingItem = {
 export type PackingCategory = {
   id: string
   name: string
-  templateKey?: string
+  templateKey?: string | null
   sortOrder?: number
   items: PackingItem[]
 }
