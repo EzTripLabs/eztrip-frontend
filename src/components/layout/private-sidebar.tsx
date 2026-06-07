@@ -59,7 +59,7 @@ export function PrivateSidebar({ defaultExpanded = true }: SidebarProps) {
         expanded ? 'w-70' : 'w-14',
       )}
     >
-      <div className={cn('flex h-16 shrink-0 items-center', expanded ? 'px-4' : 'px-0')}>
+      <div className={cn('flex h-16 shrink-0 items-center border-b', expanded ? 'px-4' : 'px-0')}>
         {expanded ? (
           <div className="flex items-center justify-between w-full">
             <Link to="/trips">
@@ -77,8 +77,6 @@ export function PrivateSidebar({ defaultExpanded = true }: SidebarProps) {
           </Button>
         )}
       </div>
-
-      <Separator />
 
       <div className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-1">
         {isTripPage && (
