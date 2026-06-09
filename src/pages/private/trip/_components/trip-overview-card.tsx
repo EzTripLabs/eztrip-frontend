@@ -18,18 +18,18 @@ export const TripOverviewCard = ({ tripSummary, periodDisplayText, remainingTime
       <article className="w-full rounded-2xl bg-card p-4 shadow-sm" data-testid="trip-overview-card">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 flex flex-col gap-2">
-            <h2 className="text-lg font-semibold leading-tight" data-testid="trip-overview-title">
+            <h2 className="text-lg font-semibold leading-tight md:text-xl" data-testid="trip-overview-title">
               {tripSummary.name}
             </h2>
 
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPinIcon className="size-4 shrink-0" />
-              <span className="truncate text-xs">{tripSummary.destination}</span>
+              <span className="truncate text-xs md:text-sm">{tripSummary.destination}</span>
             </div>
 
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <CalendarDaysIcon className="size-4 shrink-0" />
-              <span className="text-xs">{periodDisplayText}</span>
+              <span className="text-xs md:text-sm">{periodDisplayText}</span>
             </div>
 
             <div className="mt-1 flex flex-wrap gap-2">

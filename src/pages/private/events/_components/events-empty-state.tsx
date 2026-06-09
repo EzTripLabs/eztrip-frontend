@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { MapIcon, PlusIcon, SparklesIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -6,11 +7,10 @@ import { Spinner } from '@/components/ui/spinner'
 type EventsEmptyStateProps = {
   onGenerate: () => void
   isGenerating: boolean
-  onAddManually: () => void
   showActions: boolean
 }
 
-export const EventsEmptyState = ({ onGenerate, isGenerating, onAddManually, showActions }: EventsEmptyStateProps) => {
+export const EventsEmptyState = ({ onGenerate, isGenerating, showActions }: EventsEmptyStateProps) => {
   const { t } = useTranslation()
 
   return (
@@ -31,11 +31,13 @@ export const EventsEmptyState = ({ onGenerate, isGenerating, onAddManually, show
 
       {showActions && (
         <div className="w-full max-w-xs flex flex-row gap-3">
-          <Button size="lg" className="flex-1 gap-2" onClick={onAddManually}>
-            <PlusIcon className="size-4" />
+          <Link to="/trips/$tripId/events/add" from="/trips/$tripId/events" params={true} className="flex-1">
+            <Button size="lg" className="w-full gap-2">
+              <PlusIcon className="size-4" />
 
-            <span>{t('Add event')}</span>
-          </Button>
+              <span>{t('Add event')}</span>
+            </Button>
+          </Link>
 
           <Button
             size="icon-lg"

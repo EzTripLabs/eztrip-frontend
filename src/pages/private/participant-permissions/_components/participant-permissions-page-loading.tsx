@@ -6,52 +6,28 @@ export function ParticipantPermissionsPageLoading() {
   const { t } = useTranslation()
 
   return (
-    <div className="h-dvh flex md:items-center justify-center">
-      <div className="h-full md:max-h-9/10 w-full md:max-w-180 md:p-4 flex flex-col items-center md:bg-card md:border border-border md:rounded-xl shadow-[0px_10px_18px_0px] shadow-black/50">
-        <PageHeader title={t('Participants permissions')} goBackTo="/trips/$tripId/participants" />
+    <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
+      <PageHeader title={t('Participants permissions')} goBackTo="/trips/$tripId/participants" />
 
-        <div className="w-full h-full py-4 md:p-2 px-4 flex flex-col gap-6 overflow-y-auto">
-          <div className="flex flex-col gap-3">
+      <div className="w-full max-w-xl h-full p-4 flex flex-col gap-10 overflow-y-auto scrollbar-hidden">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i.toString()} className="flex flex-col gap-3">
             <Skeleton className="h-4 w-20" />
 
             <div className="pl-2 flex flex-col gap-2">
-              <div className="flex items-center gap-4">
-                <Skeleton className="h-3 w-54 mr-auto" />
-
-                <Skeleton className="h-6 w-12" />
-              </div>
-
-              <div className="flex items-center gap-4">
-                <Skeleton className="h-3 w-28 mr-auto" />
-
-                <Skeleton className="h-6 w-12" />
-              </div>
+              {Array.from({ length: i === 1 ? 2 : 1 }, (_, j) => (
+                <div key={j.toString()} className="flex items-center gap-4">
+                  <Skeleton className="h-3 w-54 mr-auto" />
+                  <Skeleton className="h-6 w-12 rounded-full" />
+                </div>
+              ))}
             </div>
           </div>
+        ))}
 
-          <div className="flex flex-col gap-3">
-            <Skeleton className="h-4 w-16" />
-
-            <div className="pl-2 flex flex-col gap-2">
-              <div className="flex items-center gap-4">
-                <Skeleton className="h-3 w-32 mr-auto" />
-
-                <Skeleton className="h-6 w-12" />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <Skeleton className="h-4 w-18" />
-
-            <div className="pl-2 flex flex-col gap-2">
-              <div className="flex items-center gap-4">
-                <Skeleton className="h-3 w-28 mr-auto" />
-
-                <Skeleton className="h-6 w-12" />
-              </div>
-            </div>
-          </div>
+        <div className="flex flex-col md:flex-row-reverse gap-4">
+          <Skeleton className="h-9 w-full md:w-20 rounded-md" />
+          <Skeleton className="h-9 w-full md:w-20 rounded-md" />
         </div>
       </div>
     </div>

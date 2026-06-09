@@ -1,11 +1,9 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { PlusIcon, SparklesIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { EventDaySection } from './_components/event-day-section'
-import { EventFormDrawer } from './_components/event-form-drawer'
-import { EventParticipantsManagerDrawer } from './_components/event-participants-manager-drawer'
 import { EventsEmptyState } from './_components/events-empty-state'
 import { EventsPageLoading } from './_components/events-page-loading'
 import { GenerateEventsDrawer } from './_components/generate-events-drawer'
@@ -23,20 +21,8 @@ export const EventsPageView = ({
   isGenerating,
   isGenerateDrawerOpen,
   setIsGenerateDrawerOpen,
-  isEventDrawerOpen,
-  setIsEventDrawerOpen,
-  editingEvent,
-  openAddDrawer,
-  openEditDrawer,
   deleteEvent,
-  form,
-  handleEventFormSubmit,
-  isSubmittingForm,
   participants,
-  managingParticipantsItem,
-  setManagingParticipantsItem,
-  addParticipants,
-  removeParticipant,
   currentUserId,
   joinEvent,
   leaveEvent,
@@ -65,13 +51,12 @@ export const EventsPageView = ({
         <EventsEmptyState
           onGenerate={() => setIsGenerateDrawerOpen(true)}
           isGenerating={isGenerating}
-          onAddManually={openAddDrawer}
           showActions={canAddEvent}
         />
       )}
 
       {hasEvent && (
-        <main className="w-full flex-1 overflow-y-auto">
+        <main className="w-full max-w-4xl flex-1 overflow-y-auto scrollbar-hidden">
           <div className="px-4 py-4 flex flex-col gap-6">
             {eventsGroupedByDay.map(day => (
               <EventDaySection
@@ -79,9 +64,7 @@ export const EventsPageView = ({
                 day={day}
                 participants={participants}
                 canManageEvent={canManageEvent}
-                onEdit={openEditDrawer}
                 onDelete={deleteEvent}
-                onManageParticipants={setManagingParticipantsItem}
                 currentUserId={currentUserId}
                 onJoin={joinEvent}
                 onLeave={leaveEvent}
@@ -94,11 +77,13 @@ export const EventsPageView = ({
       )}
 
       {hasEvent && canAddEvent && (
-        <section className="w-full p-4 flex flex-row gap-2">
-          <Button className="flex-1" onClick={openAddDrawer}>
-            <PlusIcon className="size-4" />
-            {t('Add event')}
-          </Button>
+        <section className="w-full max-w-4xl p-4 flex flex-row gap-2">
+          <Link to="/trips/$tripId/events/add" from="/trips/$tripId/events" params={true} className="flex-1">
+            <Button className="w-full">
+              <PlusIcon className="size-4" />
+              {t('Add event')}
+            </Button>
+          </Link>
 
           <Button
             variant="outline"
@@ -126,26 +111,6 @@ export const EventsPageView = ({
         isGenerating={isGenerating}
         tripStartAt={tripSummary?.startAt}
         tripEndAt={tripSummary?.endAt}
-      />
-
-      <EventFormDrawer
-        isOpen={isEventDrawerOpen}
-        onOpenChange={setIsEventDrawerOpen}
-        form={form}
-        onSubmit={handleEventFormSubmit}
-        isSubmitting={isSubmittingForm}
-        isEditing={!!editingEvent}
-        participants={participants}
-        tripStartAt={tripSummary?.startAt}
-        tripEndAt={tripSummary?.endAt}
-      />
-
-      <EventParticipantsManagerDrawer
-        event={managingParticipantsItem}
-        onClose={() => setManagingParticipantsItem(null)}
-        participants={participants}
-        onAdd={(eventId, userIds) => addParticipants({ eventId, userIds })}
-        onRemove={(eventId, userId) => removeParticipant({ eventId, userId })}
       />
     </div>
   )

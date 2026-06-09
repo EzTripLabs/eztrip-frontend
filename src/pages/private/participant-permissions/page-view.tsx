@@ -41,61 +41,58 @@ export const ParticipantPermissionsPageView = ({
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
       <PageHeader title={t('Participant permissions')} goBackTo="/trips/$tripId/participants" />
 
-      <div className="w-full h-full py-4 md:p-2 px-4 flex flex-col gap-6 overflow-y-auto">
-        <form className="flex-1 flex flex-col gap-10" onSubmit={handleSubmit}>
-          <FieldGroup className="flex-1" data-testid="trip-permissions-form">
-            {groupedPermissions.map(({ groupLabel, permissions }) => (
-              <FieldSet key={groupLabel}>
-                <FieldLegend>{t(groupLabel)}</FieldLegend>
+      <form
+        className="w-full max-w-xl h-full p-4 flex flex-col gap-10 overflow-y-auto scrollbar-hidden"
+        onSubmit={handleSubmit}
+      >
+        <FieldGroup className="max-sm:flex-1" data-testid="participant-permissions-form">
+          {groupedPermissions.map(({ groupLabel, permissions }) => (
+            <FieldSet key={groupLabel}>
+              <FieldLegend>{t(groupLabel)}</FieldLegend>
 
-                <div className="pl-2 flex flex-col gap-2">
-                  {permissions.map(({ label, permission }) => (
-                    <Field key={permission} orientation="horizontal">
-                      <FieldLabel htmlFor={permission} className="text-muted-foreground">
-                        {t(label)}
-                      </FieldLabel>
+              <div className="pl-2 flex flex-col gap-2">
+                {permissions.map(({ label, permission }) => (
+                  <Field key={permission} orientation="horizontal">
+                    <FieldLabel htmlFor={permission} className="text-muted-foreground">
+                      {t(label)}
+                    </FieldLabel>
 
-                      <Controller
-                        control={form.control}
-                        name="permissions"
-                        render={({ field: { value, onChange } }) => (
-                          <Switch
-                            id={permission}
-                            checked={Boolean(value[permission])}
-                            onCheckedChange={checked => {
-                              onChange({
-                                ...value,
-                                [permission]: checked,
-                              })
-                            }}
-                            data-testid={`${permission}-permission-switch`}
-                          />
-                        )}
-                      />
-                    </Field>
-                  ))}
-                </div>
-              </FieldSet>
-            ))}
-          </FieldGroup>
+                    <Controller
+                      control={form.control}
+                      name="permissions"
+                      render={({ field: { value, onChange } }) => (
+                        <Switch
+                          id={permission}
+                          checked={Boolean(value[permission])}
+                          onCheckedChange={checked => {
+                            onChange({
+                              ...value,
+                              [permission]: checked,
+                            })
+                          }}
+                          data-testid={`${permission}-permission-switch`}
+                        />
+                      )}
+                    />
+                  </Field>
+                ))}
+              </div>
+            </FieldSet>
+          ))}
+        </FieldGroup>
 
-          <div className="flex flex-col gap-4">
-            <Button
-              type="submit"
-              variant="default"
-              className="w-full"
-              data-testid="save-trip-permissions-button"
-              disabled={isSaving}
-            >
-              {t('Save')}
-            </Button>
+        <div className="flex flex-col md:flex-row-reverse gap-4">
+          <Button type="submit" variant="default" data-testid="save-participant-permissions-button" disabled={isSaving}>
+            {t('Save')}
+          </Button>
 
-            <Button type="button" variant="secondary" className="w-full" asChild>
-              <Link to="..">{t('Back')}</Link>
-            </Button>
-          </div>
-        </form>
-      </div>
+          <Button type="button" variant="secondary" asChild>
+            <Link to="../.." from="/trips/$tripId/participants/$participantId/permissions">
+              {t('Back')}
+            </Link>
+          </Button>
+        </div>
+      </form>
     </div>
   )
 }

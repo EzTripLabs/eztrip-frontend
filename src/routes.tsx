@@ -10,6 +10,7 @@ import { VerifyEmailPage } from '@/pages/auth/verify-email/page'
 import { RouteErrorPage } from '@/pages/error/page'
 import { RouteNotFoundPage } from '@/pages/not-found/page'
 import { CreateTripPage } from '@/pages/private/create-trip/page'
+import { AddEventPage, EditEventPage } from '@/pages/private/event-form/page'
 import { EventsPage } from '@/pages/private/events/page'
 import { AddExpensePage, EditExpensePage } from '@/pages/private/expense-form/page'
 import { ExpensesPage } from '@/pages/private/expenses/page'
@@ -27,6 +28,7 @@ import { InvitationEmailPage } from '@/pages/public/invitation-email/page'
 import { LandingPage } from '@/pages/public/landing/page'
 import { PrivacyPolicyPage } from '@/pages/public/privacy/page'
 import { TermsOfServicePage } from '@/pages/public/terms/page'
+import { PrivateLayout } from './components/layout/private-layout'
 import { ProfilePage } from './pages/private/profile/page'
 import { ProfileEditPage } from './pages/private/profile-edit/page'
 import { RootComponent } from './root-component'
@@ -217,7 +219,7 @@ const privateRoute = createRoute({
 
     throw redirect({ to: '/login' })
   },
-  component: () => <Outlet />,
+  component: () => <PrivateLayout />,
 })
 
 const profileRoute = createRoute({
@@ -287,6 +289,18 @@ const eventRoute = createRoute({
   path: '/$tripId/events',
   component: () => <EventsPage />,
   validateSearch: eventsRouteSearchSchema,
+})
+
+const addEventRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/events/add',
+  component: () => <AddEventPage />,
+})
+
+const editEventRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/events/$eventId/edit',
+  component: () => <EditEventPage />,
 })
 
 const expensesRoute = createRoute({
@@ -362,6 +376,8 @@ const routeTree = rootRoute.addChildren([
       participantsRoute,
       participantPermissionsRoute,
       eventRoute,
+      addEventRoute,
+      editEventRoute,
       expensesRoute,
       addExpenseRoute,
       editExpenseRoute,

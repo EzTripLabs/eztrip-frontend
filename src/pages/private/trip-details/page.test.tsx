@@ -90,7 +90,7 @@ describe('<TripDetailsPage />', () => {
     })
   })
 
-  it('fills the form with the loaded trip details', async () => {
+  it('fills the form with the loaded trip informations', async () => {
     await setup()
 
     await waitFor(() => expect(screen.getByTestId('trip-details-form')).toBeInTheDocument())
@@ -138,7 +138,7 @@ describe('<TripDetailsPage />', () => {
     expect(updateTripServiceMock).not.toHaveBeenCalled()
   })
 
-  it('submits the edited trip details', async () => {
+  it('submits the edited trip informations', async () => {
     await setup()
 
     await waitFor(() => expect(screen.getByTestId('trip-details-form')).toBeInTheDocument())

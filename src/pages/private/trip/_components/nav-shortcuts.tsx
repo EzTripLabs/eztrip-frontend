@@ -71,8 +71,11 @@ export const NavShortcuts = ({ canAccessSettings }: NavShortcutsProps) => {
   ]
 
   return (
-    <section className="w-full pb-2 overflow-x-auto max-sm:scrollbar-hidden">
-      <div className="w-max grid auto-cols-fr grid-flow-col gap-3 px-4" data-testid="trip-nav-shortcuts">
+    <section className="w-full pb-2 max-md:overflow-x-auto max-md:scrollbar-hidden">
+      <div
+        className="max-md:w-max grid grid-flow-col auto-cols-fr gap-3 px-4 md:grid-flow-row md:grid-cols-5 md:w-full"
+        data-testid="trip-nav-shortcuts"
+      >
         {navShortcuts
           .filter(item => !item.hide)
           .map(({ title, icon: Icon, onClick, testId }) => (

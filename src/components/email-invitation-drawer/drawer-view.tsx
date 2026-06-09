@@ -1,7 +1,14 @@
 import { EllipsisVerticalIcon, MailIcon, SendIcon, UserXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import {
+  AdaptiveDialogContent,
+  AdaptiveDialogDescription,
+  AdaptiveDialogHeader,
+  AdaptiveDialogRoot,
+  AdaptiveDialogTitle,
+  AdaptiveDialogTrigger,
+} from '@/components/ui/adaptive-dialog'
 import { Button } from '@/components/ui/button'
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { EmailListManager } from '../email-list-manager'
@@ -37,17 +44,19 @@ export const EmailInvitationDrawerView = ({
   const { t } = useTranslation()
 
   return (
-    <Drawer>
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
+    <AdaptiveDialogRoot>
+      <AdaptiveDialogTrigger asChild>{children}</AdaptiveDialogTrigger>
 
-      <DrawerContent className="flex flex-col items-center">
-        <div className="w-full px-4 py-5 flex flex-col items-center gap-4 overflow-y-auto">
-          <DrawerTitle className="text-2xl font-normal">{t('Invite by email')}</DrawerTitle>
+      <AdaptiveDialogContent className="min-h-140 sm:min-h-auto">
+        <AdaptiveDialogHeader>
+          <AdaptiveDialogTitle>{t('Invite by email')}</AdaptiveDialogTitle>
 
-          <DrawerDescription className="max-w-68 text-center text-xs text-muted-foreground">
+          <AdaptiveDialogDescription>
             {t('Enter the email addresses of the people you want to invite. They will receive an invitation by email.')}
-          </DrawerDescription>
+          </AdaptiveDialogDescription>
+        </AdaptiveDialogHeader>
 
+        <div className=" w-full px-4 pb-4 sm:p-0 flex flex-col items-center gap-4 overflow-y-auto">
           <EmailListManager
             invitedEmails={pendingInvitations?.map(pi => pi.email)}
             selectedEmails={emails}
@@ -135,7 +144,7 @@ export const EmailInvitationDrawerView = ({
             </p>
           )}
         </div>
-      </DrawerContent>
-    </Drawer>
+      </AdaptiveDialogContent>
+    </AdaptiveDialogRoot>
   )
 }

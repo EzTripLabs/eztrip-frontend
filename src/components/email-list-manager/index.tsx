@@ -74,7 +74,6 @@ export const EmailListManager = ({ invitedEmails = [], selectedEmails, onChange 
             aria-invalid={!!emailInput && !isValidToAdd}
             autoComplete="email"
             autoCapitalize="off"
-            autoFocus
           />
 
           <Button

@@ -17,6 +17,7 @@ import type {
   SendEmailInvitationsService,
 } from '@/services/email-invitations'
 import type { ParticipantSummary } from '@/types/participant-types'
+import { ParticipantsPageLoading } from './_components/participants-page-loading'
 import type { useParticipantsPageModel } from './page-model'
 
 type ParticipantsPageViewProps = ReturnType<typeof useParticipantsPageModel> & {
@@ -51,7 +52,11 @@ export const ParticipantsPageView = ({
 
   const canManageParticipants = isAdmin
 
-  if (!tripSummary && !isTripLoading) {
+  if (isTripLoading) {
+    return <ParticipantsPageLoading />
+  }
+
+  if (!tripSummary) {
     navigate({ to: '/trips/$tripId/not-found', params: params => params, from: '/trips/$tripId/participants' })
     return
   }
@@ -60,35 +65,37 @@ export const ParticipantsPageView = ({
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
       <PageHeader title={t('Participants')} />
 
-      <main className="w-full p-4 flex flex-col gap-4">
+      <main className="w-full max-w-4xl p-4 flex flex-col gap-4">
         {hasPermission('Invitations.InviteOtherParticipants') && (
           <section className="flex flex-col items-center gap-3">
             <h2 className="text-base">{t('Invite people on the trip')}</h2>
 
-            <ShareInvitationLinkDrawer
-              invitationLink={invitationLink}
-              isInvitationLinkLoading={isInvitationLinkLoading}
-              onCopy={copyInvitationLink}
-              onShare={shareInvitationLink}
-              onOpenChange={onShareInvitationLinkDrawerOpenChange}
-            >
-              <Button className="w-full aria-expanded:hidden">
-                <ShareIcon className="size-5" />
-                <span>{t('Share invitation link')}</span>
-              </Button>
-            </ShareInvitationLinkDrawer>
+            <div className="w-full flex flex-col items-center gap-3 sm:flex-row">
+              <ShareInvitationLinkDrawer
+                invitationLink={invitationLink}
+                isInvitationLinkLoading={isInvitationLinkLoading}
+                onCopy={copyInvitationLink}
+                onShare={shareInvitationLink}
+                onOpenChange={onShareInvitationLinkDrawerOpenChange}
+              >
+                <Button className="w-full flex-1">
+                  <ShareIcon className="size-5" />
+                  <span>{t('Share invitation link')}</span>
+                </Button>
+              </ShareInvitationLinkDrawer>
 
-            <EmailInvitationDrawer
-              tripId={tripSummary?.id ?? ''}
-              sendEmailInvitationsService={sendEmailInvitationsService}
-              getEmailInvitationsService={getEmailInvitationsService}
-              revokeEmailInvitationService={revokeEmailInvitationService}
-            >
-              <Button className="w-full" variant="outline">
-                <MailIcon className="size-5" />
-                <span>{t('Invite by email')}</span>
-              </Button>
-            </EmailInvitationDrawer>
+              <EmailInvitationDrawer
+                tripId={tripSummary?.id ?? ''}
+                sendEmailInvitationsService={sendEmailInvitationsService}
+                getEmailInvitationsService={getEmailInvitationsService}
+                revokeEmailInvitationService={revokeEmailInvitationService}
+              >
+                <Button className="w-full flex-1" variant="outline">
+                  <MailIcon className="size-5" />
+                  <span>{t('Invite by email')}</span>
+                </Button>
+              </EmailInvitationDrawer>
+            </div>
           </section>
         )}
 
@@ -129,10 +136,10 @@ const ParticipantListItem = ({
   const { t } = useTranslation()
 
   return (
-    <div key={participant.userId} className="w-full p-2 grid grid-cols-[auto_1fr_auto] gap-2 bg-card rounded-[12px]">
+    <div key={participant.userId} className="w-full p-2 grid grid-cols-[48px_1fr_48px] bg-card rounded-[12px]">
       <AppAvatar avatar={participant.avatar} size="2xl" />
 
-      <div className="flex flex-col">
+      <div className="mx-2 flex flex-col">
         <span className="text-base text-card-foreground" data-testid="participant-name">
           {isCurrentUser ? t('You') : participant.name}
         </span>
@@ -142,15 +149,23 @@ const ParticipantListItem = ({
 
       {!isCurrentUser && canManageParticipants && (
         <Popover>
-          <PopoverTrigger>
-            <EllipsisVerticalIcon className="size-5" />
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-12 p-3"
+              data-testid="participant-options-btn"
+            >
+              <EllipsisVerticalIcon className="size-6 shrink-0" />
+            </Button>
           </PopoverTrigger>
 
           <PopoverContent align="end" className="bg-secondary rounded-md">
             <PopoverClose asChild>
               <Item onClick={onOpenSettings}>
                 <ItemMedia>
-                  <Settings2Icon className="size-5" />
+                  <Settings2Icon className="size-5 shrink-0" />
                 </ItemMedia>
 
                 <ItemContent>

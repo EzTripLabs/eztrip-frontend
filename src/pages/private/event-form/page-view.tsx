@@ -1,41 +1,34 @@
 import { format, parseISO } from 'date-fns'
+import { CirclePlusIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { DatePicker } from '@/components/date-picker'
+import { PageHeader } from '@/components/page-header'
 import { ParticipantToggle } from '@/components/participant-toggle'
 import { Button } from '@/components/ui/button'
-import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { AccessDeniedPage } from '@/pages/access-denied/page'
 import { type AvgCost, EVENT_TYPES, type EventType, getEventTypeLabel } from '@/types/event-types'
-import type { ParticipantSummary } from '@/types/participant-types'
-import type { useEventsPageModel } from '../page-model'
+import { EventFormPageLoading } from './_components/event-form-page-loading'
+import type { useEventFormPageModel } from './page-model'
 
-export const EventFormDrawer = ({
-  isOpen,
-  onOpenChange,
+export const EventFormPageView = ({
+  tripSummary,
+  isTripLoading,
+  isEventLoading,
+  isEditMode,
   form,
-  onSubmit,
-  isSubmitting,
-  isEditing,
+  handleSubmit,
+  isSubmittingForm,
   participants,
-  tripStartAt,
-  tripEndAt,
-}: {
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
-  form: ReturnType<typeof useEventsPageModel>['form']
-  onSubmit: () => void
-  isSubmitting: boolean
-  isEditing: boolean
-  participants: ParticipantSummary[]
-  tripStartAt?: Date | string
-  tripEndAt?: Date | string
-}) => {
+  canAddEvent,
+  canEdit,
+}: ReturnType<typeof useEventFormPageModel>) => {
   const { t } = useTranslation()
   const {
     register,
@@ -49,18 +42,26 @@ export const EventFormDrawer = ({
   const dateId = useId()
   const startTimeId = useId()
   const endTimeId = useId()
-  const minDate = toCalendarDate(tripStartAt)
-  const maxDate = toCalendarDate(tripEndAt)
+
+  const minDate = tripSummary?.startAt ? toCalendarDate(tripSummary.startAt) : undefined
+  const maxDate = tripSummary?.endAt ? toCalendarDate(tripSummary.endAt) : undefined
+
+  if (isTripLoading || (isEditMode && isEventLoading)) {
+    return <EventFormPageLoading />
+  }
+
+  const showAccessDenied = (!isEditMode && !canAddEvent) || (isEditMode && !canEdit)
+  if (showAccessDenied) {
+    return <AccessDeniedPage onReachingZero={() => {}} />
+  }
 
   return (
-    <Drawer open={isOpen} onOpenChange={onOpenChange}>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>{isEditing ? t('Edit place') : t('Add place')}</DrawerTitle>
-        </DrawerHeader>
+    <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
+      <PageHeader title={t(isEditMode ? 'Edit place' : 'Add place')} goBackTo="/trips/$tripId/events" />
 
-        <form onSubmit={onSubmit} className="flex flex-col flex-1 overflow-y-auto">
-          <FieldGroup className="px-4 pb-4 flex-1">
+      <form className="flex-1 w-full max-w-4xl flex flex-col overflow-y-hidden" onSubmit={handleSubmit}>
+        <main className="flex-1 w-full p-4 flex flex-col gap-1 overflow-y-auto scrollbar-hidden">
+          <FieldGroup>
             <Field>
               <FieldLabel htmlFor={nameId}>{t('Place name')}</FieldLabel>
               <Input id={nameId} type="text" placeholder={t('e.g. Cristo Redentor')} {...register('name')} />
@@ -133,7 +134,6 @@ export const EventFormDrawer = ({
               <FieldLabel>
                 {t('Average cost')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
               </FieldLabel>
-
               <Controller
                 control={control}
                 name="avgCost"
@@ -145,7 +145,6 @@ export const EventFormDrawer = ({
               <FieldLabel>
                 {t('Event type')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
               </FieldLabel>
-
               <Controller
                 control={control}
                 name="eventType"
@@ -155,12 +154,11 @@ export const EventFormDrawer = ({
 
             <CustomTypeField control={control} register={register} />
 
-            {!isEditing && participants.length > 0 && (
+            {!isEditMode && participants.length > 0 && (
               <Field>
                 <FieldLabel>
                   {t('Participants')} <span className="text-muted-foreground font-normal">({t('optional')})</span>
                 </FieldLabel>
-
                 <Controller
                   control={control}
                   name="participantIds"
@@ -188,21 +186,16 @@ export const EventFormDrawer = ({
               </Field>
             )}
           </FieldGroup>
+        </main>
 
-          <DrawerFooter>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? <Spinner className="size-4" /> : isEditing ? t('Save') : t('Add')}
-            </Button>
-
-            <DrawerClose asChild>
-              <Button type="button" variant="outline" className="w-full">
-                {t('Cancel')}
-              </Button>
-            </DrawerClose>
-          </DrawerFooter>
-        </form>
-      </DrawerContent>
-    </Drawer>
+        <section className="w-full p-4">
+          <Button type="submit" className="w-full" disabled={isSubmittingForm} data-testid="event-form-submit-button">
+            {isSubmittingForm ? <Spinner className="size-4" /> : !isEditMode && <CirclePlusIcon className="size-4" />}
+            {isEditMode ? t('Save') : t('Add place')}
+          </Button>
+        </section>
+      </form>
+    </div>
   )
 }
 
@@ -210,11 +203,9 @@ const toCalendarDate = (date: Date | string | undefined): Date | undefined => {
   if (!date) {
     return undefined
   }
-
   if (date instanceof Date) {
     return date
   }
-
   return parseISO(date.split('T')[0])
 }
 
@@ -244,27 +235,25 @@ const CostSelector = ({
 }: {
   value: string | undefined
   onChange: (value: AvgCost | undefined) => void
-}) => {
-  return (
-    <div className="flex gap-2">
-      {costOptions.map(option => (
-        <button
-          key={option.value}
-          type="button"
-          className={cn(
-            'flex-1 py-2 rounded-md border text-sm font-semibold transition-all',
-            value === option.value
-              ? option.activeClassName
-              : 'border-border bg-transparent text-muted-foreground hover:bg-accent',
-          )}
-          onClick={() => onChange(value === option.value ? undefined : option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
-}
+}) => (
+  <div className="flex gap-2">
+    {costOptions.map(option => (
+      <button
+        key={option.value}
+        type="button"
+        className={cn(
+          'px-8 py-2 rounded-md border text-sm font-semibold transition-all',
+          value === option.value
+            ? option.activeClassName
+            : 'border-border bg-transparent text-muted-foreground hover:bg-accent',
+        )}
+        onClick={() => onChange(value === option.value ? undefined : option.value)}
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+)
 
 const EventTypeSelector = ({
   value,
@@ -274,7 +263,6 @@ const EventTypeSelector = ({
   onChange: (value: EventType | '') => void
 }) => {
   const { t } = useTranslation()
-
   return (
     <div className="flex flex-wrap gap-2">
       {EVENT_TYPES.map(type => {
@@ -299,24 +287,27 @@ const EventTypeSelector = ({
   )
 }
 
-// Aparece apenas quando o usuário seleciona o tipo "Other" — permite escrever um valor livre.
 type CustomTypeFieldProps = {
-  control: ReturnType<typeof useEventsPageModel>['form']['control']
-  register: ReturnType<typeof useEventsPageModel>['form']['register']
+  control: ReturnType<typeof useEventFormPageModel>['form']['control']
+  register: ReturnType<typeof useEventFormPageModel>['form']['register']
 }
 
 const CustomTypeField = ({ control, register }: CustomTypeFieldProps) => {
   const { t } = useTranslation()
   const eventType = useWatch({ control, name: 'eventType' })
-
   if (eventType !== 'other') {
     return null
   }
-
   return (
     <Field>
       <FieldLabel>{t('Custom type')}</FieldLabel>
-      <Input type="text" placeholder={t('e.g. Picnic at the park')} maxLength={60} {...register('customType')} />
+      <Input
+        type="text"
+        placeholder={t('e.g. Picnic at the park')}
+        maxLength={60}
+        data-testid="custom-type-input"
+        {...register('customType')}
+      />
     </Field>
   )
 }

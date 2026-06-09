@@ -26,7 +26,7 @@ export const PackingProgressCard = memo(
 
     return (
       <section
-        className="w-full flex flex-col gap-3 bg-card rounded-2xl p-4 shadow-sm"
+        className="w-full flex flex-col gap-3 bg-card rounded-lg border p-4 shadow-sm"
         data-testid="packing-progress-card"
       >
         <div className="w-full flex items-center justify-between gap-2">

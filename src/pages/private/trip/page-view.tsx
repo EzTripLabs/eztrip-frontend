@@ -62,7 +62,10 @@ export const TripPageView = ({
         }
       />
 
-      <main className="w-full flex-1 overflow-y-auto" data-testid="trip-dynamic-feed">
+      <main
+        className="w-full flex-1 overflow-y-auto max-w-4xl mx-auto scrollbar-hidden"
+        data-testid="trip-dynamic-feed"
+      >
         <TripOverviewCard
           tripSummary={tripSummary}
           periodDisplayText={periodDisplayText}

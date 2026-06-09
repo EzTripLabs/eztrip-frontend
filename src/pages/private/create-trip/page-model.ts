@@ -17,7 +17,7 @@ export const groupedPermissions: { groupLabel: string; permissions: { label: str
   [
     {
       groupLabel: 'Trip',
-      permissions: [{ label: 'Edit trip details', permission: 'Trip.Edit' }],
+      permissions: [{ label: 'Edit trip informations', permission: 'Trip.Edit' }],
     },
     {
       groupLabel: 'Invitations',

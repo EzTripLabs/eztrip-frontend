@@ -62,9 +62,13 @@ export const EventPickerDialog = ({
           </div>
         </div>
 
-        <div className="max-h-72 overflow-y-auto">
+        <div className="max-h-72 overflow-y-auto scrollbar-hidden rounded-md">
           <div className="flex flex-col gap-2">
-            {isLoading ? null : events.length > 0 ? (
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="size-6 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+              </div>
+            ) : events.length > 0 ? (
               events.map(event => (
                 <RelatedEventCard
                   key={event.id}
