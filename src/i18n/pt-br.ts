@@ -602,4 +602,6 @@ export const translationPtBr: TranslationContract = {
   'Create your free account and start organizing trips your group will love.':
     'Crie sua conta gratuita e comece a organizar viagens que seu grupo vai amar.',
   'All trips': 'Todas viagens',
+  'London {{year}}': 'Londres {{year}}',
+  'London, England, United Kingdom': 'Londres, Inglaterra, Reino Unido',
 }
