@@ -102,7 +102,7 @@ export const TripsPageView = ({
               <Button
                 type="button"
                 size={isDesktop ? 'default' : 'icon-xl'}
-                className="md:w-auto md:ml-auto shrink-0"
+                className="md:w-auto md:ml-auto shrink-0 shadow-xl"
                 data-testid="plan-trip-button"
               >
                 <MapPlusIcon className="shrink-0" />

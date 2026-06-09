@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { PlusIcon, SparklesIcon } from 'lucide-react'
+import { CalendarPlusIcon, SparklesIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
@@ -50,7 +50,7 @@ export const EventsPageView = ({
 
       {hasEvent && (
         <main className="w-full max-w-4xl flex-1 overflow-y-auto scrollbar-hidden">
-          <div className="px-4 py-4 flex flex-col">
+          <div className="px-4 pt-4 pb-36 flex flex-col">
             {eventsGroupedByDay.map(day => (
               <EventDaySection key={day.date} day={day} participants={participants} />
             ))}
@@ -59,24 +59,30 @@ export const EventsPageView = ({
       )}
 
       {hasEvent && canAddEvent && (
-        <section className="w-full max-w-4xl p-4 flex flex-row gap-2">
-          <Link to="/trips/$tripId/events/add" from="/trips/$tripId/events" params={true} className="flex-1">
-            <Button className="w-full">
-              <PlusIcon className="size-4" />
-              {t('Add event')}
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon-xl"
+            className="fixed bottom-22 right-5 shrink-0 shadow-xl"
+            onClick={() => setIsGenerateDrawerOpen(true)}
+            data-testid="plan-trip-button"
+          >
+            <SparklesIcon className="shrink-0" />
+          </Button>
+
+          <Link to="/trips/$tripId/events/add" from="/trips/$tripId/events" className="fixed bottom-5 right-5">
+            <Button
+              type="button"
+              variant="default"
+              size="icon-xl"
+              className="shrink-0 shadow-xl"
+              data-testid="plan-trip-button"
+            >
+              <CalendarPlusIcon className="shrink-0" />
             </Button>
           </Link>
-
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={t('Generate with AI')}
-            title={t('Generate with AI')}
-            onClick={() => setIsGenerateDrawerOpen(true)}
-          >
-            <SparklesIcon className="size-4" />
-          </Button>
-        </section>
+        </>
       )}
 
       <GenerateEventsDrawer
