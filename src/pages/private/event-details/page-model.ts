@@ -1,8 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
@@ -12,25 +10,16 @@ import type {
   DeleteEventService,
   GetEventByIdService,
   RemoveEventParticipantService,
-  UpdateEventService,
 } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import { useAuthStore } from '@/stores/auth-store'
 import type { EventDetail, EventWithStatus } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
-import {
-  buildRequestBody,
-  EMPTY_EVENT_FORM,
-  type EventFormValues,
-  eventFormSchema,
-  getEventStatus,
-  mapEventToFormValues,
-} from '../events/event-form-utils'
+import { getEventStatus } from '../events/event-form-utils'
 
 type UseEventDetailPageModelProps = {
   getTripByIdService: GetTripByIdService
   getEventByIdService: GetEventByIdService
-  updateEventService: UpdateEventService
   deleteEventService: DeleteEventService
   addEventParticipantsService: AddEventParticipantsService
   removeEventParticipantService: RemoveEventParticipantService
@@ -39,7 +28,6 @@ type UseEventDetailPageModelProps = {
 export const useEventDetailPageModel = ({
   getTripByIdService,
   getEventByIdService,
-  updateEventService,
   deleteEventService,
   addEventParticipantsService,
   removeEventParticipantService,
@@ -101,46 +89,11 @@ export const useEventDetailPageModel = ({
   const canManage = !!event && canManageEvent(event.createdBy)
   const isCurrentUserParticipant = !!currentUserId && !!event?.participantsIds.includes(currentUserId)
 
-  const [isEditDrawerOpen, setIsEditDrawerOpen] = useState(false)
-
-  const form = useForm<EventFormValues>({
-    resolver: zodResolver(eventFormSchema),
-    mode: 'onTouched',
-    defaultValues: EMPTY_EVENT_FORM,
-  })
-
-  const openEditDrawer = () => {
-    if (!event || !canManage) {
-      return
-    }
-    form.reset(mapEventToFormValues(event))
-    setIsEditDrawerOpen(true)
-  }
-
   // Invalida tanto o detalhe quanto a lista, mantendo as duas telas em sincronia.
   const invalidateEventQueries = () => {
     queryClient.invalidateQueries({ queryKey: detailQueryKey })
     queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
   }
-
-  const { mutate: updateEvent, isPending: isUpdating } = useMutation({
-    mutationFn: (values: EventFormValues) => {
-      if (!event) {
-        throw new Error('No event selected for editing')
-      }
-      return updateEventService(tripId, event.id, buildRequestBody(values))
-    },
-    onSuccess() {
-      invalidateEventQueries()
-      toast.success(t('Event updated successfully'))
-      setIsEditDrawerOpen(false)
-    },
-    onError(error) {
-      errorHandler(error)
-    },
-  })
-
-  const handleEditSubmit = form.handleSubmit(values => updateEvent(values))
 
   const { mutate: deleteEvent, isPending: isDeleting } = useMutation({
     mutationFn: () => {
@@ -225,14 +178,6 @@ export const useEventDetailPageModel = ({
     canManage,
     isCurrentUserParticipant,
     isLoading: isDetailLoading || isTripLoading,
-    tripStartAt: tripSummary?.startAt,
-    tripEndAt: tripSummary?.endAt,
-    form,
-    isEditDrawerOpen,
-    setIsEditDrawerOpen,
-    openEditDrawer,
-    handleEditSubmit,
-    isUpdating,
     deleteEvent,
     isDeleting,
     joinEvent,

@@ -2,9 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { LanguagesIcon, LogOutIcon, User2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AppAvatar } from '@/components/avatar'
+import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Separator } from '@/components/ui/separator'
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTrigger } from '@/components/ui/sheet'
 import type { UserSummary } from '@/types/user-types'
 import { LanguageSettingsDrawer } from '../language-settings-drawer'
 
@@ -18,23 +18,23 @@ export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserS
   const { t } = useTranslation()
 
   return (
-    <Sheet>
-      <SheetTrigger>
+    <Drawer direction="right">
+      <DrawerTrigger>
         <AppAvatar avatar={userSummary.avatar} size="2xl" data-testid="user-avatar" />
-      </SheetTrigger>
+      </DrawerTrigger>
 
-      <SheetContent className="gap-4 py-6 px-4" data-testid="user-settings-container">
-        <SheetHeader className="p-0 flex flex-row items-center gap-2">
+      <DrawerContent className="gap-4 py-6 px-4" data-testid="user-settings-container">
+        <DrawerHeader className="p-0 flex flex-row items-center gap-2">
           <AppAvatar avatar={userSummary.avatar} size="2xl" data-testid="user-settings-avatar" />
 
-          <span className="truncate" data-testid="user-settings-name">
+          <DrawerTitle className="truncate" data-testid="user-settings-name">
             {userSummary.name}
-          </span>
-        </SheetHeader>
+          </DrawerTitle>
+        </DrawerHeader>
 
         <Separator />
 
-        <section className="flex-1 flex flex-col gap-2">
+        <section className="flex-1 flex flex-col gap-2 overflow-y-auto">
           <Link to="/profile">
             <Item variant="button" size="sm">
               <ItemMedia>
@@ -62,7 +62,7 @@ export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserS
 
         <Separator />
 
-        <SheetFooter className="p-0">
+        <DrawerFooter className="p-0">
           <Item variant="button" size="sm" onClick={logout} data-testid="user-settings-logout-button">
             <ItemMedia>
               <LogOutIcon className="size-5" />
@@ -72,8 +72,8 @@ export function UserSettingsSheet({ userSummary, changeLanguage, logout }: UserS
               <ItemTitle>{t('Sign out')}</ItemTitle>
             </ItemContent>
           </Item>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   )
 }

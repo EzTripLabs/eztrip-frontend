@@ -186,12 +186,6 @@ describe('<ParticipantsPage />', () => {
     expect(screen.queryByText('Invite by email')).not.toBeInTheDocument()
   })
 
-  it('should render access requests drawer trigger when user can accept invitations', async () => {
-    await setup()
-
-    expect(await screen.findByText('Participants')).toBeInTheDocument()
-  })
-
   it('should render admin and member badges', async () => {
     await setup()
 
@@ -204,12 +198,14 @@ describe('<ParticipantsPage />', () => {
 
     await setup()
 
-    const menuButtons = await screen.findAllByRole('button', { name: '' })
-    const ellipsisButton = menuButtons.find(btn => btn.querySelector('svg'))
-    expect(ellipsisButton).not.toBeNull()
+    const optionsButtons = await screen.findAllByTestId('participant-options-btn')
 
-    if (ellipsisButton) {
-      await userEvent.click(ellipsisButton)
+    const optionsButton = optionsButtons[0]
+
+    expect(optionsButton).not.toBeNull()
+
+    if (optionsButton) {
+      await userEvent.click(optionsButton)
     }
 
     const permissionsOption = await screen.findByText('Permissions')
@@ -231,12 +227,14 @@ describe('<ParticipantsPage />', () => {
 
     await setup()
 
-    const menuButtons = await screen.findAllByRole('button', { name: '' })
-    const ellipsisButton = menuButtons.find(btn => btn.querySelector('svg'))
-    expect(ellipsisButton).not.toBeNull()
+    const optionsButtons = await screen.findAllByTestId('participant-options-btn')
 
-    if (ellipsisButton) {
-      await userEvent.click(ellipsisButton)
+    const optionsButton = optionsButtons[0]
+
+    expect(optionsButton).not.toBeNull()
+
+    if (optionsButton) {
+      await userEvent.click(optionsButton)
     }
 
     const removeOption = await screen.findByText('Remove')

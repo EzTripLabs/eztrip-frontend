@@ -160,6 +160,12 @@ const InvitationPageLoading = () => {
           <Skeleton className="w-32 h-2" />
         </div>
 
+        <div className="flex items-center -space-x-2">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i.toString()} className="size-10 rounded-full" />
+          ))}
+        </div>
+
         <Skeleton className="w-full max-w-60 h-9 rounded-full" />
       </section>
     </div>

@@ -59,7 +59,7 @@ export const useExpensesPageModel = ({
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null)
   const [expenseToDelete, setExpenseToDelete] = useState<string | null>(null)
 
-  const { data: tripSummary } = useQuery({
+  const { data: tripSummary, isLoading: isTripLoading } = useQuery({
     queryKey: [QueryKeys.GetTripById, tripId],
     queryFn: ({ signal }) => getTripByIdService(tripId, signal),
     enabled: !!tripId,
@@ -143,15 +143,20 @@ export const useExpensesPageModel = ({
   type CurrencyGroup = {
     currency: string
     totalAmount: number
+    userShare: number
     categoryTotals: Record<string, number>
   }
 
   const currencyGroups = Object.values(
     filteredExpenses.reduce<Record<string, CurrencyGroup>>((acc, e) => {
       if (!acc[e.currency]) {
-        acc[e.currency] = { currency: e.currency, totalAmount: 0, categoryTotals: {} }
+        acc[e.currency] = { currency: e.currency, totalAmount: 0, userShare: 0, categoryTotals: {} }
       }
       acc[e.currency].totalAmount += e.totalAmount
+      const userShare = userSummary
+        ? e.assignments.filter(a => a.userId === userSummary.id).reduce((sum, a) => sum + a.owedAmount, 0)
+        : 0
+      acc[e.currency].userShare += userShare
       acc[e.currency].categoryTotals[e.category] = (acc[e.currency].categoryTotals[e.category] ?? 0) + e.totalAmount
       return acc
     }, {}),
@@ -198,6 +203,7 @@ export const useExpensesPageModel = ({
 
   return {
     tripSummary,
+    isTripLoading,
     isExpensesLoading,
     canAddExpense: hasPermission('Expenses.Add'),
     canManageExpense,

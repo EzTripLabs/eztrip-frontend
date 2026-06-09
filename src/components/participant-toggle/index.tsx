@@ -22,7 +22,7 @@ export const ParticipantToggle = ({
     <label
       key={participant.userId}
       htmlFor={participant.userId}
-      className="px-3 py-2 grid grid-cols-[20px_36px_1fr_auto] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
+      className="px-3 py-2 grid grid-cols-[24px_36px_1fr_auto] items-center gap-3 rounded-lg border border-border aria-disabled:opacity-50 aria-disabled:pointer-events-auto"
       aria-disabled={isDisabled}
     >
       <Checkbox
@@ -30,6 +30,7 @@ export const ParticipantToggle = ({
         disabled={isDisabled}
         checked={isSelected}
         onCheckedChange={onToggle}
+        className="size-6 shrink-0"
         data-testid={`participant-checkbox-${participant.userId}`}
       />
 

@@ -70,7 +70,7 @@
   'Permissions can be changed individually later': string
   'Finish': string
   'Next': string
-  'Edit trip details': string
+  'Edit trip informations': string
   'Invitations': string
   'Events': string
   'Expenses': string
@@ -360,6 +360,10 @@
   'Currency': string
   'Add': string
   'Total': string
+  'Your share': string
+  'Total spent on the trip': string
+  'Total shared with you': string
+  'Total private expenses': string
   'Budget': string
   'Used': string
   'Remaining': string
@@ -436,7 +440,7 @@
   'You no longer have permission to manage this trip.': string
   'Back to trip': string
   'Trip settings': string
-  'Trip details': string
+  'Trip informations': string
   'Edit the name, destination and dates': string
   'Trip details updated successfully': string
   'Remove trip': string
@@ -549,4 +553,8 @@
   'Enjoy the ride': string
   'Everything stays synced in real time. Focus on making memories, not on coordinating logistics.': string
   'Create your free account and start organizing trips your group will love.': string
+
+  'All trips': string
+  'London {{year}}': string
+  'London, England, United Kingdom': string
 }

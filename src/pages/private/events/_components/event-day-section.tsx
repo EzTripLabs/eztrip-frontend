@@ -1,7 +1,7 @@
 import { CalendarDaysIcon } from 'lucide-react'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { cn } from '@/lib/utils'
-import type { EventSummary, EventsGroupedByDate } from '@/types/event-types'
+import type { EventsGroupedByDate } from '@/types/event-types'
 import type { ParticipantSummary } from '@/types/participant-types'
 import { EventCard } from './event-card'
 
@@ -9,10 +9,7 @@ type EventDaySectionProps = {
   day: EventsGroupedByDate
   participants: ParticipantSummary[]
   canManageEvent: (eventOwnerId?: string) => boolean
-  onSelect: (event: EventSummary) => void
-  onEdit: (event: EventSummary) => void
   onDelete: (eventId: string) => void
-  onManageParticipants: (event: EventSummary) => void
   currentUserId: string | undefined
   onJoin: (eventId: string) => void
   onLeave: (eventId: string) => void
@@ -24,10 +21,7 @@ export const EventDaySection = ({
   day,
   participants,
   canManageEvent,
-  onSelect,
-  onEdit,
   onDelete,
-  onManageParticipants,
   currentUserId,
   onJoin,
   onLeave,
@@ -66,10 +60,7 @@ export const EventDaySection = ({
               index={index}
               participants={participants}
               canManage={canManageEvent(event.createdBy)}
-              onSelect={() => onSelect(event)}
-              onEdit={() => onEdit(event)}
               onDelete={() => onDelete(event.id)}
-              onManageParticipants={() => onManageParticipants(event)}
               isCurrentUserParticipant={isCurrentUserParticipant}
               onJoin={() => onJoin(event.id)}
               onLeave={() => onLeave(event.id)}

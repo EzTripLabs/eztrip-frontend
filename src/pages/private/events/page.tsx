@@ -1,11 +1,9 @@
 import {
   addEventParticipantsService,
-  addEventService,
   deleteEventService,
   generateEventsService,
   getEventsService,
   removeEventParticipantService,
-  updateEventService,
 } from '@/services/event'
 import { getTripByIdService } from '@/services/trips'
 import { useEventsPageModel } from './page-model'
@@ -16,8 +14,6 @@ export const EventsPage = () => {
     getTripByIdService,
     getEventsService,
     generateEventsService,
-    addEventService,
-    updateEventService,
     deleteEventService,
     addEventParticipantsService,
     removeEventParticipantService,

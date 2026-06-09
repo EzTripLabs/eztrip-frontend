@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/ui/drawer'
+  AdaptiveDialogClose,
+  AdaptiveDialogContent,
+  AdaptiveDialogDescription,
+  AdaptiveDialogFooter,
+  AdaptiveDialogHeader,
+  AdaptiveDialogRoot,
+  AdaptiveDialogTitle,
+  AdaptiveDialogTrigger,
+} from '@/components/ui/adaptive-dialog'
 import { Button } from '../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
@@ -29,47 +29,43 @@ export const LanguageSettingsDrawer = ({ children, language, onSelect }: Languag
   const [selectedLanguage, setSelectedLanguage] = useState(language)
 
   return (
-    <Drawer>
-      <DrawerTrigger data-testid="user-settings-language-button">{children}</DrawerTrigger>
+    <AdaptiveDialogRoot>
+      <AdaptiveDialogTrigger data-testid="user-settings-language-button">{children}</AdaptiveDialogTrigger>
 
-      <DrawerContent className="flex flex-col items-center" data-testid="language-settings-container">
-        <DrawerHeader>
-          <DrawerTitle>{t('Language settings')}</DrawerTitle>
-          <DrawerDescription>{t('Select your preferred language')}</DrawerDescription>
-        </DrawerHeader>
+      <AdaptiveDialogContent className="flex flex-col" data-testid="language-settings-container">
+        <AdaptiveDialogHeader>
+          <AdaptiveDialogTitle>{t('Language settings')}</AdaptiveDialogTitle>
+          <AdaptiveDialogDescription>{t('Select your preferred language')}</AdaptiveDialogDescription>
+        </AdaptiveDialogHeader>
 
-        <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-          <SelectTrigger className="w-[180px]" data-testid="select-language-trigger">
-            <SelectValue placeholder="Select a language" />
-          </SelectTrigger>
+        <div className="px-4 pb-2 sm:p-0">
+          <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+            <SelectTrigger className="w-full" data-testid="select-language-trigger">
+              <SelectValue placeholder="Select a language" />
+            </SelectTrigger>
 
-          <SelectContent>
-            {languages.map(language => (
-              <SelectItem key={language.value} value={language.value} data-testid={`option-${language.value}`}>
-                {language.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            <SelectContent>
+              {languages.map(language => (
+                <SelectItem key={language.value} value={language.value} data-testid={`option-${language.value}`}>
+                  {language.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-        <DrawerFooter className="w-full">
-          <DrawerClose asChild>
-            <Button
-              className="w-full"
-              onClick={() => onSelect(selectedLanguage)}
-              data-testid="language-settings-save-button"
-            >
+        <AdaptiveDialogFooter className="w-full">
+          <AdaptiveDialogClose asChild>
+            <Button onClick={() => onSelect(selectedLanguage)} data-testid="language-settings-save-button">
               {t('Save')}
             </Button>
-          </DrawerClose>
+          </AdaptiveDialogClose>
 
-          <DrawerClose asChild>
-            <Button variant="outline" className="w-full">
-              {t('Back')}
-            </Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+          <AdaptiveDialogClose asChild>
+            <Button variant="outline">{t('Back')}</Button>
+          </AdaptiveDialogClose>
+        </AdaptiveDialogFooter>
+      </AdaptiveDialogContent>
+    </AdaptiveDialogRoot>
   )
 }

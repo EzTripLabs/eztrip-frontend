@@ -3,7 +3,6 @@ import {
   deleteEventService,
   getEventByIdService,
   removeEventParticipantService,
-  updateEventService,
 } from '@/services/event'
 import { getTripByIdService } from '@/services/trips'
 import { useEventDetailPageModel } from './page-model'
@@ -13,7 +12,6 @@ export const EventDetailPage = () => {
   const props = useEventDetailPageModel({
     getTripByIdService,
     getEventByIdService,
-    updateEventService,
     deleteEventService,
     addEventParticipantsService,
     removeEventParticipantService,

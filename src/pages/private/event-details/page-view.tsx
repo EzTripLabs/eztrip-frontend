@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import {
   CalendarDaysIcon,
   LoaderCircleIcon,
@@ -17,10 +18,9 @@ import { Separator } from '@/components/ui/separator'
 import { Spinner } from '@/components/ui/spinner'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
-import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '@/lib/expense-categories'
 import { cn } from '@/lib/utils'
 import { getEventTypeLabel, isKnownEventType } from '@/types/event-types'
-import { EventFormDrawer } from '../events/_components/event-form-drawer'
+import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '@/utils/expense-category-icons'
 import type { useEventDetailPageModel } from './page-model'
 
 const costConfig: Record<string, { label: string; className: string }> = {
@@ -47,14 +47,6 @@ export const EventDetailPageView = ({
   canManage,
   isCurrentUserParticipant,
   isLoading,
-  tripStartAt,
-  tripEndAt,
-  form,
-  isEditDrawerOpen,
-  setIsEditDrawerOpen,
-  openEditDrawer,
-  handleEditSubmit,
-  isUpdating,
   deleteEvent,
   isDeleting,
   joinEvent,
@@ -255,10 +247,12 @@ export const EventDetailPageView = ({
 
         {canManage && (
           <div className="flex gap-2">
-            <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={openEditDrawer}>
-              <PencilIcon className="size-4" />
-              {t('Edit')}
-            </Button>
+            <Link to="/trips/$tripId/events/$eventId/edit" from="/trips/$tripId/events/$eventId">
+              <Button type="button" variant="outline" className="flex-1 rounded-full">
+                <PencilIcon className="size-4" />
+                {t('Edit')}
+              </Button>
+            </Link>
 
             <Button
               type="button"
@@ -273,18 +267,6 @@ export const EventDetailPageView = ({
           </div>
         )}
       </section>
-
-      <EventFormDrawer
-        isOpen={isEditDrawerOpen}
-        onOpenChange={setIsEditDrawerOpen}
-        form={form}
-        onSubmit={handleEditSubmit}
-        isSubmitting={isUpdating}
-        isEditing
-        participants={participants}
-        tripStartAt={tripStartAt}
-        tripEndAt={tripEndAt}
-      />
     </div>
   )
 }

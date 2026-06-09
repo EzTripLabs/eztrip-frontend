@@ -1,4 +1,5 @@
 import { PopoverClose } from '@radix-ui/react-popover'
+import { Link } from '@tanstack/react-router'
 import {
   CheckCircle2Icon,
   ClockIcon,
@@ -10,7 +11,6 @@ import {
   RadioIcon,
   Trash2Icon,
   UserPlusIcon,
-  UsersIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AppAvatar } from '@/components/avatar'
@@ -44,10 +44,7 @@ type EventCardProps = {
   index: number
   participants: ParticipantSummary[]
   canManage: boolean
-  onSelect: () => void
-  onEdit: () => void
   onDelete: () => void
-  onManageParticipants: () => void
   isCurrentUserParticipant: boolean
   onJoin: () => void
   onLeave: () => void
@@ -86,10 +83,7 @@ export const EventCard = ({
   index,
   participants,
   canManage,
-  onSelect,
-  onEdit,
   onDelete,
-  onManageParticipants,
   isCurrentUserParticipant,
   onJoin,
   onLeave,
@@ -136,16 +130,10 @@ export const EventCard = ({
       </div>
 
       <div className="flex-1 min-w-0 pb-1 mb-2">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={onSelect}
-          onKeyDown={e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              onSelect()
-            }
-          }}
+        <Link
+          to="/trips/$tripId/events/$eventId"
+          from="/trips/$tripId/events"
+          params={p => ({ ...p, eventId: event.id })}
           className="relative w-full text-left rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm bg-card/80 backdrop-blur-sm overflow-hidden border border-border/50 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {/* Bolha colorida desfocada no canto direito */}
@@ -184,27 +172,21 @@ export const EventCard = ({
                       className="z-50 w-auto min-w-36 p-1 bg-secondary border-0"
                     >
                       <PopoverClose asChild>
-                        <Item onClick={onEdit}>
-                          <ItemMedia>
-                            <PencilIcon className="size-5" />
-                          </ItemMedia>
+                        <Link
+                          to="/trips/$tripId/events/$eventId/edit"
+                          from="/trips/$tripId/events"
+                          params={p => ({ ...p, eventId: event.id })}
+                        >
+                          <Item>
+                            <ItemMedia>
+                              <PencilIcon className="size-5" />
+                            </ItemMedia>
 
-                          <ItemContent>
-                            <ItemTitle>{t('Edit')}</ItemTitle>
-                          </ItemContent>
-                        </Item>
-                      </PopoverClose>
-
-                      <PopoverClose asChild>
-                        <Item onClick={onManageParticipants}>
-                          <ItemMedia>
-                            <UsersIcon className="size-5" />
-                          </ItemMedia>
-
-                          <ItemContent>
-                            <ItemTitle>{t('Participants')}</ItemTitle>
-                          </ItemContent>
-                        </Item>
+                            <ItemContent>
+                              <ItemTitle>{t('Edit')}</ItemTitle>
+                            </ItemContent>
+                          </Item>
+                        </Link>
                       </PopoverClose>
 
                       <PopoverClose asChild>
@@ -314,7 +296,7 @@ export const EventCard = ({
               </div>
             )}
           </div>
-        </div>
+        </Link>
       </div>
     </div>
   )

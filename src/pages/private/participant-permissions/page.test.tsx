@@ -130,7 +130,7 @@ describe('<ParticipantPermissionsPage />', () => {
 
     await setup()
 
-    const saveButton = await screen.findByTestId('save-trip-permissions-button')
+    const saveButton = await screen.findByTestId('save-participant-permissions-button')
     await userEvent.click(saveButton)
 
     await waitFor(() => {
@@ -143,7 +143,7 @@ describe('<ParticipantPermissionsPage />', () => {
 
     await setup()
 
-    const saveButton = await screen.findByTestId('save-trip-permissions-button')
+    const saveButton = await screen.findByTestId('save-participant-permissions-button')
     await userEvent.click(saveButton)
 
     expect(await screen.findByTestId('participants-page')).toBeInTheDocument()

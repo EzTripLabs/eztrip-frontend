@@ -13,10 +13,7 @@ import {
   UtensilsIcon,
   WifiIcon,
 } from 'lucide-react'
-import type React from 'react'
 
-// Ícone + label (chave de i18n) por categoria de gasto. Compartilhado entre a tela de
-// gastos e os detalhes do evento para manter ícones/traduções consistentes.
 export const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: string }> = {
   Transport: { icon: BusIcon, label: 'Transport' },
   Food: { icon: UtensilsIcon, label: 'Food' },
@@ -31,7 +28,6 @@ export const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: st
   Fuel: { icon: FuelIcon, label: 'Fuel' },
   Gifts: { icon: GiftIcon, label: 'Gifts' },
   Other: { icon: CircleDollarSignIcon, label: 'Other' },
-}
+} as const
 
-// Ícone padrão para categorias desconhecidas / ausentes.
 export const DEFAULT_CATEGORY_ICON: React.ElementType = CircleDollarSignIcon

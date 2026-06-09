@@ -4,16 +4,16 @@ import { useEffect, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { useTranslation } from 'react-i18next'
 import { DateRangePicker } from '@/components/date-range-picker'
-import { Button } from '@/components/ui/button'
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/components/ui/drawer'
+  AdaptiveDialogClose,
+  AdaptiveDialogContent,
+  AdaptiveDialogDescription,
+  AdaptiveDialogFooter,
+  AdaptiveDialogHeader,
+  AdaptiveDialogRoot,
+  AdaptiveDialogTitle,
+} from '@/components/ui/adaptive-dialog'
+import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
@@ -98,98 +98,96 @@ export const GenerateEventsDrawer = ({
   }
 
   return (
-    <Drawer open={isOpen} onOpenChange={onOpenChange}>
-      <DrawerContent>
-        <DrawerHeader className="items-center gap-2">
-          <DrawerTitle className="flex items-center gap-2">
-            <SparklesIcon className="size-5" />
-            {t('Generate events with AI')}
-          </DrawerTitle>
+    <AdaptiveDialogRoot open={isOpen} onOpenChange={onOpenChange}>
+      <AdaptiveDialogContent>
+        <AdaptiveDialogHeader>
+          <AdaptiveDialogTitle className="inline-flex items-center justify-center sm:justify-start gap-2">
+            <SparklesIcon className="size-5 shrink-0" />
+            <span>{t('Generate events with AI')}</span>
+          </AdaptiveDialogTitle>
 
-          <DrawerDescription className="text-xs text-muted-foreground">
+          <AdaptiveDialogDescription>
             {t('Choose the date range, how many events per day and the types of experience you want.')}
-          </DrawerDescription>
-        </DrawerHeader>
+          </AdaptiveDialogDescription>
+        </AdaptiveDialogHeader>
 
-        <div className="flex flex-col flex-1 overflow-y-auto">
-          <FieldGroup className="px-4 pb-4 flex-1">
-            <Field>
-              <FieldLabel>{t('Period')}</FieldLabel>
-              <DateRangePicker
-                placeholder={t('Select a date range')}
-                selected={dateRange}
-                minDate={minDate}
-                maxDate={maxDate}
-                onChange={range => {
-                  setDateError('')
-                  setDateRange(range)
-                }}
-              />
-              {dateError && <FieldError>{t(dateError)}</FieldError>}
-            </Field>
+        <FieldGroup className="px-4 pb-4 sm:p-0">
+          <Field>
+            <FieldLabel>{t('Period')}</FieldLabel>
+            <DateRangePicker
+              placeholder={t('Select a date range')}
+              selected={dateRange}
+              minDate={minDate}
+              maxDate={maxDate}
+              onChange={range => {
+                setDateError('')
+                setDateRange(range)
+              }}
+            />
+            {dateError && <FieldError>{t(dateError)}</FieldError>}
+          </Field>
 
-            <Field>
-              <FieldLabel>{t('Events per day')}</FieldLabel>
-              <div className="flex gap-2">
-                {EVENTS_PER_DAY_OPTIONS.map(option => (
+          <Field>
+            <FieldLabel>{t('Events per day')}</FieldLabel>
+            <div className="flex gap-2">
+              {EVENTS_PER_DAY_OPTIONS.map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  className={cn(
+                    'flex-1 py-2 rounded-md border text-sm font-semibold transition-all',
+                    eventsPerDay === option
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-transparent text-muted-foreground hover:bg-accent',
+                  )}
+                  onClick={() => setEventsPerDay(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </Field>
+
+          <Field>
+            <FieldLabel>{t('Event types')}</FieldLabel>
+            <div className="flex flex-wrap gap-2">
+              {AI_EVENT_TYPES.map(type => {
+                const isSelected = selectedTypes.includes(type)
+                return (
                   <button
-                    key={option}
+                    key={type}
                     type="button"
                     className={cn(
-                      'flex-1 py-2 rounded-md border text-sm font-semibold transition-all',
-                      eventsPerDay === option
+                      'px-3 py-1.5 rounded-full border text-sm font-medium transition-all',
+                      isSelected
                         ? 'border-primary bg-primary/10 text-primary'
                         : 'border-border bg-transparent text-muted-foreground hover:bg-accent',
                     )}
-                    onClick={() => setEventsPerDay(option)}
+                    onClick={() => toggleType(type)}
                   >
-                    {option}
+                    {t(getEventTypeLabel(type))}
                   </button>
-                ))}
-              </div>
-            </Field>
+                )
+              })}
+            </div>
 
-            <Field>
-              <FieldLabel>{t('Event types')}</FieldLabel>
-              <div className="flex flex-wrap gap-2">
-                {AI_EVENT_TYPES.map(type => {
-                  const isSelected = selectedTypes.includes(type)
-                  return (
-                    <button
-                      key={type}
-                      type="button"
-                      className={cn(
-                        'px-3 py-1.5 rounded-full border text-sm font-medium transition-all',
-                        isSelected
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-border bg-transparent text-muted-foreground hover:bg-accent',
-                      )}
-                      onClick={() => toggleType(type)}
-                    >
-                      {t(getEventTypeLabel(type))}
-                    </button>
-                  )
-                })}
-              </div>
+            {typesError && <FieldError>{t(typesError)}</FieldError>}
+          </Field>
+        </FieldGroup>
 
-              {typesError && <FieldError>{t(typesError)}</FieldError>}
-            </Field>
-          </FieldGroup>
-        </div>
-
-        <DrawerFooter>
-          <Button type="button" className="w-full" disabled={isGenerating} onClick={handleSubmit}>
+        <AdaptiveDialogFooter>
+          <Button type="button" disabled={isGenerating} onClick={handleSubmit}>
             {isGenerating ? <Spinner className="size-5" /> : <SparklesIcon className="size-5" />}
             {isGenerating ? t('Generating...') : t('Generate')}
           </Button>
 
-          <DrawerClose asChild>
-            <Button type="button" variant="outline" className="w-full" disabled={isGenerating}>
+          <AdaptiveDialogClose asChild>
+            <Button type="button" variant="outline" disabled={isGenerating}>
               {t('Cancel')}
             </Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+          </AdaptiveDialogClose>
+        </AdaptiveDialogFooter>
+      </AdaptiveDialogContent>
+    </AdaptiveDialogRoot>
   )
 }

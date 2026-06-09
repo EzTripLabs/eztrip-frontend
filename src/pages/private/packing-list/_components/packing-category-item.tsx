@@ -2,6 +2,7 @@ import { XIcon } from 'lucide-react'
 import type React from 'react'
 import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import type { PackingCategory } from '@/types/packing.types'
 import { PackingItem } from './packing-item'
 
@@ -54,10 +55,10 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
 
   return (
     <section
-      className="relative w-full flex flex-col bg-card rounded-2xl shadow-sm"
+      className="relative w-full flex flex-col bg-card rounded-lg border shadow-sm"
       data-testid={`packing-category-${categoryTestId}`}
     >
-      <div className="sticky -top-1 w-full p-4 pb-3 flex items-center gap-2 bg-card rounded-2xl">
+      <div className="sticky -top-1 w-full p-4 pb-3 flex items-center gap-2 bg-card rounded-lg">
         <CategoryIcon className="size-5 shrink-0" />
 
         <h2 className="text-base font-medium truncate" data-testid={`packing-category-title-${categoryTestId}`}>
@@ -71,8 +72,10 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
           {checked}/{meaningfulItems.length}
         </span>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label={t('Remove category {{categoryName}}', {
             categoryName: category.name,
           })}
@@ -80,8 +83,8 @@ export const PackingCategoryItem = memo(function PackingCategoryItem({
           onClick={() => onRemoveCategory(categoryId)}
           data-testid={`packing-remove-category-${categoryTestId}`}
         >
-          <XIcon className="size-5 shrink-0" />
-        </button>
+          <XIcon className="size-6 shrink-0" />
+        </Button>
       </div>
 
       <div className="w-full flex flex-col gap-2 bg-card rounded-xl p-4 pt-0">

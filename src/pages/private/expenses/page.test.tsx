@@ -312,7 +312,7 @@ describe('<ExpensesPage />', () => {
 
     await setup()
 
-    await userEvent.click(await screen.findByTestId('add-budget-cta-btn'))
+    await userEvent.click(await screen.findByTestId('add-budget-cta'))
 
     expect(screen.getByTestId('budget-drawer')).toBeInTheDocument()
   })
@@ -323,7 +323,7 @@ describe('<ExpensesPage />', () => {
 
     await setup()
 
-    await userEvent.click(await screen.findByTestId('edit-budget-btn'))
+    await userEvent.click(await screen.findByTestId('budget-card'))
 
     expect(screen.getByTestId('budget-drawer')).toBeInTheDocument()
   })
@@ -335,7 +335,7 @@ describe('<ExpensesPage />', () => {
 
     await setup()
 
-    await userEvent.click(await screen.findByTestId('edit-budget-btn'))
+    await userEvent.click(await screen.findByTestId('budget-card'))
 
     expect(screen.getByTestId('budget-drawer')).toBeInTheDocument()
 
@@ -358,6 +358,72 @@ describe('<ExpensesPage />', () => {
 
     await waitFor(() => {
       expect(getParticipantBudgetServiceMock).toHaveBeenCalledWith('trip-123', expect.any(AbortSignal))
+    })
+  })
+
+  describe('TotalSection labels and values', () => {
+    it('shows "Total spent on the trip" and "Your share" with correct amounts when filter is all', async () => {
+      getExpensesServiceMock.mockImplementation(async () => [
+        expenseMock({ id: '1', totalAmount: 200, assignments: [{ userId: 'user-1', owedAmount: 80 }] }),
+      ])
+
+      await setup()
+
+      expect(await screen.findByText('Total spent on the trip')).toBeInTheDocument()
+      expect(screen.getByText('Your share')).toBeInTheDocument()
+      expect(screen.getByTestId('total-spending-cardtotal-BRL')).toHaveTextContent('200')
+      expect(screen.getByTestId('total-spending-cardshare-BRL')).toHaveTextContent('80')
+    })
+
+    it('shows "Total shared with you" with correct amounts when filter is mine', async () => {
+      getExpensesServiceMock.mockImplementation(async () => [
+        expenseMock({
+          id: '1',
+          title: 'Mine',
+          totalAmount: 300,
+          assignments: [{ userId: 'user-1', owedAmount: 100 }],
+        }),
+        expenseMock({
+          id: '2',
+          title: 'Theirs',
+          paidByUserId: 'user-2',
+          totalAmount: 150,
+          assignments: [{ userId: 'user-2', owedAmount: 150 }],
+        }),
+      ])
+
+      await setup()
+
+      await userEvent.click(await screen.findByRole('combobox'))
+      await userEvent.click(screen.getByRole('option', { name: 'My expenses' }))
+
+      expect(screen.getByText('Total shared with you')).toBeInTheDocument()
+      expect(screen.getByText('Your share')).toBeInTheDocument()
+      expect(screen.getByTestId('total-spending-cardtotal-BRL')).toHaveTextContent('300')
+      expect(screen.getByTestId('total-spending-cardshare-BRL')).toHaveTextContent('100')
+    })
+
+    it('shows "Total private expenses" with correct amounts when filter is private', async () => {
+      getExpensesServiceMock.mockImplementation(async () => [
+        expenseMock({ id: '1', title: 'Public', isPrivate: false, totalAmount: 100 }),
+        expenseMock({
+          id: '2',
+          title: 'Private',
+          totalAmount: 250,
+          isPrivate: true,
+          assignments: [{ userId: 'user-1', owedAmount: 120 }],
+        }),
+      ])
+
+      await setup()
+
+      await userEvent.click(await screen.findByRole('combobox'))
+      await userEvent.click(screen.getByRole('option', { name: 'Private expenses' }))
+
+      expect(screen.getByText('Total private expenses')).toBeInTheDocument()
+      expect(screen.getByText('Your share')).toBeInTheDocument()
+      expect(screen.getByTestId('total-spending-cardtotal-BRL')).toHaveTextContent('250')
+      expect(screen.getByTestId('total-spending-cardshare-BRL')).toHaveTextContent('120')
     })
   })
 })

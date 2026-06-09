@@ -1,3 +1,4 @@
+import { useParams } from '@tanstack/react-router'
 import { PermissionGuard } from '@/components/permission-guard'
 import { getParticipantPermissionsService, updateParticipantPermissionsService } from '@/services/participants'
 import { getTripByIdService } from '@/services/trips'
@@ -5,6 +6,8 @@ import { useParticipantPermissionsPageModel } from './page-model'
 import { ParticipantPermissionsPageView } from './page-view'
 
 export const ParticipantPermissionsPage = () => {
+  const { tripId } = useParams({ from: '/private/trips/$tripId/participants/$participantId/permissions' })
+
   const props = useParticipantPermissionsPageModel({
     getTripByIdService,
     getParticipantPermissionsService,
@@ -13,7 +16,7 @@ export const ParticipantPermissionsPage = () => {
 
   return (
     <PermissionGuard
-      tripId={props?.tripSummary?.id ?? ''}
+      tripId={tripId}
       redirectOptions={{
         to: '/trips/$tripId/participants',
         params: true,
