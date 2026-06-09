@@ -2,13 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JSX } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type {
-  AddEventParticipantsService,
-  DeleteEventService,
-  GenerateEventsService,
-  GetEventsService,
-  RemoveEventParticipantService,
-} from '@/services/event'
+import type { GenerateEventsService, GetEventsService } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import type { PermissionKey } from '@/types/permissions-types'
 import type { TripSummary } from '@/types/trip-types'
@@ -45,9 +39,6 @@ describe('<EventsPage />', () => {
   const getTripByIdServiceMock = vi.fn<GetTripByIdService>()
   const getEventsServiceMock = vi.fn<GetEventsService>()
   const generateEventsServiceMock = vi.fn<GenerateEventsService>()
-  const deleteEventServiceMock = vi.fn<DeleteEventService>()
-  const addEventParticipantsServiceMock = vi.fn<AddEventParticipantsService>()
-  const removeEventParticipantServiceMock = vi.fn<RemoveEventParticipantService>()
 
   const tripId = 'trip-123'
 
@@ -95,9 +86,6 @@ describe('<EventsPage />', () => {
     getTripByIdServiceMock.mockReset()
     getEventsServiceMock.mockReset()
     generateEventsServiceMock.mockReset()
-    deleteEventServiceMock.mockReset()
-    addEventParticipantsServiceMock.mockReset()
-    removeEventParticipantServiceMock.mockReset()
 
     getTripByIdServiceMock.mockImplementation(async () => tripSummaryMock)
     getEventsServiceMock.mockImplementation(async () => eventsMock)
@@ -108,9 +96,6 @@ describe('<EventsPage />', () => {
       getTripByIdService: getTripByIdServiceMock,
       getEventsService: getEventsServiceMock,
       generateEventsService: generateEventsServiceMock,
-      deleteEventService: deleteEventServiceMock,
-      addEventParticipantsService: addEventParticipantsServiceMock,
-      removeEventParticipantService: removeEventParticipantServiceMock,
     })
     return <EventsPageView {...props} />
   }

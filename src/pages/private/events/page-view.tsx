@@ -14,20 +14,13 @@ export const EventsPageView = ({
   isTripLoading,
   events,
   canAddEvent,
-  canManageEvent,
   isEventsLoading,
   eventsGroupedByDay,
   generateEvents,
   isGenerating,
   isGenerateDrawerOpen,
   setIsGenerateDrawerOpen,
-  deleteEvent,
   participants,
-  currentUserId,
-  joinEvent,
-  leaveEvent,
-  isJoiningEvent,
-  isLeavingEvent,
 }: ReturnType<typeof useEventsPageModel>) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -57,20 +50,9 @@ export const EventsPageView = ({
 
       {hasEvent && (
         <main className="w-full max-w-4xl flex-1 overflow-y-auto scrollbar-hidden">
-          <div className="px-4 py-4 flex flex-col gap-6">
+          <div className="px-4 py-4 flex flex-col">
             {eventsGroupedByDay.map(day => (
-              <EventDaySection
-                key={day.date}
-                day={day}
-                participants={participants}
-                canManageEvent={canManageEvent}
-                onDelete={deleteEvent}
-                currentUserId={currentUserId}
-                onJoin={joinEvent}
-                onLeave={leaveEvent}
-                isJoiningEvent={isJoiningEvent}
-                isLeavingEvent={isLeavingEvent}
-              />
+              <EventDaySection key={day.date} day={day} participants={participants} />
             ))}
           </div>
         </main>
