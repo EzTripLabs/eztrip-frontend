@@ -553,4 +553,6 @@
   'Create your free account and start organizing trips your group will love.': string
 
   'All trips': string
+  'London {{year}}': string
+  'London, England, United Kingdom': string
 }

@@ -49,8 +49,9 @@ export const CreateTripPageView = ({
                 <Input
                   id={nameId}
                   type="text"
-                  placeholder={t('Give the trip a name')}
+                  placeholder={t('London {{year}}', { year: new Date().getUTCFullYear() })}
                   data-testid="name-input"
+                  maxLength={50}
                   {...register('name')}
                 />
 
@@ -63,8 +64,9 @@ export const CreateTripPageView = ({
                 <Input
                   id={destinationId}
                   type="text"
-                  placeholder={t('What is the destination of the trip?')}
+                  placeholder={t('London, England, United Kingdom')}
                   data-testid="destination-input"
+                  maxLength={150}
                   {...register('destination')}
                 />
 

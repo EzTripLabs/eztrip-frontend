@@ -602,4 +602,6 @@ export const translationEnUs: TranslationContract = {
   'Create your free account and start organizing trips your group will love.':
     'Create your free account and start organizing trips your group will love.',
   'All trips': 'All trips',
+  'London {{year}}': 'London {{year}}',
+  'London, England, United Kingdom': 'London, England, United Kingdom',
 }
