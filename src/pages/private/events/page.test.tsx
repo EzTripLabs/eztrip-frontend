@@ -164,6 +164,8 @@ describe('<EventsPage />', () => {
   })
 
   it('should open add event drawer when clicking add event button', async () => {
+    getEventsServiceMock.mockImplementation(async () => [])
+
     await setup(<EventsPageComponent />)
 
     await userEvent.click(await screen.findByText('Add event'))

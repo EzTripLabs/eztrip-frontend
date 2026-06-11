@@ -47,7 +47,7 @@ export const EventDetailPageView = ({
       <div className="w-full h-full flex flex-col">
         <PageHeader title={t('Event details')} />
         <div className="flex-1 flex items-center justify-center">
-          <Spinner className="size-6" />
+          <Spinner data-testid="loading-spinner" className="size-6" />
         </div>
       </div>
     )
@@ -108,7 +108,13 @@ export const EventDetailPageView = ({
               from="/trips/$tripId/events/$eventId"
               className="fixed bottom-22 right-5"
             >
-              <Button type="button" variant="secondary" size="icon-xl" className="shrink-0 shadow-xl">
+              <Button
+                data-testid="edit-event-button"
+                type="button"
+                variant="secondary"
+                size="icon-xl"
+                className="shrink-0 shadow-xl"
+              >
                 <PencilIcon className="shrink-0" />
               </Button>
             </Link>
@@ -116,6 +122,7 @@ export const EventDetailPageView = ({
             <Dialog>
               <DialogTrigger asChild>
                 <Button
+                  data-testid="delete-event-button"
                   type="button"
                   variant="destructive"
                   size="icon-xl"
@@ -134,7 +141,12 @@ export const EventDetailPageView = ({
                 <DialogDescription>{t('Are you sure you want to delete this event?')}</DialogDescription>
 
                 <DialogFooter>
-                  <Button variant="destructive" onClick={() => deleteEvent()} disabled={isDeleting}>
+                  <Button
+                    data-testid="confirm-delete-button"
+                    variant="destructive"
+                    onClick={() => deleteEvent()}
+                    disabled={isDeleting}
+                  >
                     {t('Delete')}
                   </Button>
 

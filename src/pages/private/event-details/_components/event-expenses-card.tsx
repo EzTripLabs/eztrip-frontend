@@ -23,8 +23,13 @@ export const EventExpensesCard = ({ expenses, isExpanded, onToggle, totalExpense
   }
 
   return (
-    <section className="bg-card rounded-lg border p-4 shadow-sm">
-      <button type="button" className="w-full flex items-center justify-between gap-4" onClick={onToggle}>
+    <section data-testid="event-expenses-card" className="bg-card rounded-lg border p-4 shadow-sm">
+      <button
+        data-testid="expenses-toggle"
+        type="button"
+        className="w-full flex items-center justify-between gap-4"
+        onClick={onToggle}
+      >
         <span className="text-base font-medium">
           {t('Expenses')} ({expenses.length}) &bull; {formatCurrency(totalExpenses, expenses[0]?.currency ?? 'BRL')}
         </span>
@@ -48,7 +53,10 @@ const ExpenseItem = ({ expense }: { expense: ExpenseSummary }) => {
   const formatCurrency = useFormatCurrency()
 
   return (
-    <div className="w-full p-3 flex items-center gap-3 bg-card rounded-lg border text-left hover:bg-card/80 transition-colors">
+    <div
+      data-testid={`expense-item-${expense.id}`}
+      className="w-full p-3 flex items-center gap-3 bg-card rounded-lg border text-left hover:bg-card/80 transition-colors"
+    >
       <div className="p-2.5 bg-secondary rounded-full shrink-0">
         <Icon className="size-5 text-primary" />
       </div>

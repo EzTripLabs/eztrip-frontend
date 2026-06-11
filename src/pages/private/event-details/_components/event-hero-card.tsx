@@ -24,7 +24,7 @@ export const EventHeroCard = ({
   const isPast = event.status === 'past'
 
   return (
-    <section className="bg-card rounded-lg border p-4 shadow-sm flex flex-col gap-3">
+    <section data-testid="event-hero-card" className="bg-card rounded-lg border p-4 shadow-sm flex flex-col gap-3">
       <h2 className="text-xl font-semibold leading-snug wrap-break-word">{event.name}</h2>
 
       {event.description && (
@@ -51,12 +51,24 @@ export const EventHeroCard = ({
       {!isPast && (
         <div className="flex justify-end pt-1">
           {isCurrentUserParticipant ? (
-            <Button variant="outline" size="sm" disabled={isSelfActionPending} onClick={() => onLeave()}>
+            <Button
+              data-testid="event-leave-button"
+              variant="outline"
+              size="sm"
+              disabled={isSelfActionPending}
+              onClick={() => onLeave()}
+            >
               <LogOutIcon className="size-4" />
               {t('Leave event')}
             </Button>
           ) : (
-            <Button variant="outline" size="sm" disabled={isSelfActionPending} onClick={() => onJoin()}>
+            <Button
+              data-testid="event-join-button"
+              variant="outline"
+              size="sm"
+              disabled={isSelfActionPending}
+              onClick={() => onJoin()}
+            >
               <LogInIcon className="size-4" />
               {t('Join event')}
             </Button>

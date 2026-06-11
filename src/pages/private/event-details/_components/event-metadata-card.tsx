@@ -33,33 +33,33 @@ export const EventMetadataCard = ({ isOngoing, isPast, eventTypeLabel, avgCost }
   }
 
   return (
-    <section className="bg-card rounded-lg border p-4 shadow-sm flex flex-col gap-3">
+    <section data-testid="event-metadata-card" className="bg-card rounded-lg border p-4 shadow-sm flex flex-col gap-3">
       <span className="text-base font-medium">{t('About')}</span>
 
       <div className="grid grid-cols-[auto_1fr] gap-3">
         {isPast && (
-          <div className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
+          <div data-testid="metadata-status" className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
             <span className="max-w-max text-sm text-muted-foreground">{t('Status')}:</span>
             <Badge variant="secondary">{t('Past')}</Badge>
           </div>
         )}
 
         {isOngoing && (
-          <div className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
+          <div data-testid="metadata-status" className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
             <span className="max-w-max text-sm text-muted-foreground">{t('Status')}:</span>
             <Badge variant="default">{t('Happening now')}</Badge>
           </div>
         )}
 
         {eventTypeLabel && (
-          <div className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
+          <div data-testid="metadata-type" className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
             <span className="max-w-max text-sm text-muted-foreground">{t('Type')}:</span>
             <Badge variant="outline">{eventTypeLabel}</Badge>
           </div>
         )}
 
         {cost && (
-          <div className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
+          <div data-testid="metadata-cost" className="max-w-max col-span-2 grid grid-cols-subgrid items-center">
             <span className="max-w-max text-sm text-muted-foreground">{t('Estimated cost')}:</span>
 
             <Badge className={cost.className}>{t(cost.labelKey)}</Badge>

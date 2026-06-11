@@ -14,8 +14,13 @@ export const EventParticipantsCard = ({ participants, isExpanded, onToggle }: Ev
   const { t } = useTranslation()
 
   return (
-    <section className="bg-card rounded-lg border p-4 shadow-sm">
-      <button type="button" className="w-full flex items-center justify-between gap-4" onClick={onToggle}>
+    <section data-testid="event-participants-card" className="bg-card rounded-lg border p-4 shadow-sm">
+      <button
+        data-testid="participants-toggle"
+        type="button"
+        className="w-full flex items-center justify-between gap-4"
+        onClick={onToggle}
+      >
         <span className="text-base font-medium">
           {t('Participants')} ({participants.length})
         </span>
@@ -25,7 +30,7 @@ export const EventParticipantsCard = ({ participants, isExpanded, onToggle }: Ev
       {isExpanded && (
         <div className="flex flex-col gap-1 mt-3">
           {participants.map(p => (
-            <div key={p.userId} className="flex items-center gap-2 py-1">
+            <div data-testid={`participant-${p.userId}`} key={p.userId} className="flex items-center gap-2 py-1">
               <AppAvatar avatar={p.avatar} size="sm" alt={p.name} className="shrink-0" />
               <span className="truncate text-sm">{p.name}</span>
             </div>

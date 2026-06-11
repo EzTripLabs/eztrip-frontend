@@ -63,10 +63,7 @@ describe('event realtime handlers', () => {
 
       eventCreatedHandler({ tripId: 'trip-1', event: createdEvent }, mockResources(queryClient))
 
-      expect(queryClient.getQueryData([QueryKeys.GetEventById, createdEvent.id])).toEqual({
-        event: createdEvent,
-        expenses: [],
-      })
+      expect(queryClient.getQueryData([QueryKeys.GetEventById, createdEvent.id])).toEqual(createdEvent)
     })
   })
 
@@ -103,9 +100,7 @@ describe('event realtime handlers', () => {
 
       eventUpdatedHandler({ tripId: 'trip-1', event: updatedEvent }, mockResources(queryClient))
 
-      expect(queryClient.getQueryData([QueryKeys.GetEventById, updatedEvent.id])).toEqual({
-        event: updatedEvent,
-      })
+      expect(queryClient.getQueryData([QueryKeys.GetEventById, updatedEvent.id])).toEqual(updatedEvent)
     })
 
     it('sets the event detail cache from scratch when no detail data exists yet', () => {
@@ -114,10 +109,7 @@ describe('event realtime handlers', () => {
 
       eventUpdatedHandler({ tripId: 'trip-1', event: updatedEvent }, mockResources(queryClient))
 
-      expect(queryClient.getQueryData([QueryKeys.GetEventById, updatedEvent.id])).toEqual({
-        event: updatedEvent,
-        expenses: [],
-      })
+      expect(queryClient.getQueryData([QueryKeys.GetEventById, updatedEvent.id])).toEqual(updatedEvent)
     })
   })
 
