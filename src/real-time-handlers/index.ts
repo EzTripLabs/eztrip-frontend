@@ -36,7 +36,6 @@ import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
 } from './notifications/notification-created-handler'
-
 import { type AdminTransferredMessage, adminTransferredHandler } from './participants/admin-transferred-handler'
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
