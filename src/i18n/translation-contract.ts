@@ -332,6 +332,13 @@
   'This event has just been deleted': string
   'Delete event': string
   'Are you sure you want to delete this event?': string
+  'About': string
+  'Status': string
+  'Type': string
+  'Estimated cost': string
+  'Low': string
+  'Medium': string
+  'High': string
   // #endregion
   'Delete expense': string
   'Are you sure you want to delete this expense? This action cannot be undone.': string

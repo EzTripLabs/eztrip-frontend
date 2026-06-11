@@ -365,6 +365,13 @@ export const translationPtBr: TranslationContract = {
   'This event has just been deleted': 'Este evento acaba de ser excluído',
   'Delete event': 'Excluir evento',
   'Are you sure you want to delete this event?': 'Tem certeza que deseja excluir este evento?',
+  'About': 'Sobre',
+  'Status': 'Status',
+  'Type': 'Tipo',
+  'Estimated cost': 'Custo estimado',
+  'Low': 'Baixo',
+  'Medium': 'Médio',
+  'High': 'Alto',
   // #endregion
   'Delete expense': 'Excluir gasto',
   'Are you sure you want to delete this expense? This action cannot be undone.':

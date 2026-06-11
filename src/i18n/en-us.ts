@@ -365,6 +365,13 @@ export const translationEnUs: TranslationContract = {
   'This event has just been deleted': 'This event has just been deleted',
   'Delete event': 'Delete event',
   'Are you sure you want to delete this event?': 'Are you sure you want to delete this event?',
+  'About': 'About',
+  'Status': 'Status',
+  'Type': 'Type',
+  'Estimated cost': 'Estimated cost',
+  'Low': 'Low',
+  'Medium': 'Medium',
+  'High': 'High',
   // #endregion
   'Delete expense': 'Delete expense',
   'Are you sure you want to delete this expense? This action cannot be undone.':

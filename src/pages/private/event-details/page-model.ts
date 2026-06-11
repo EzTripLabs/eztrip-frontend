@@ -178,7 +178,6 @@ export const useEventDetailPageModel = ({
   })
 
   return {
-    tripId,
     event,
     eventExpenses,
     participants,
