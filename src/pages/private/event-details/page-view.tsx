@@ -1,20 +1,20 @@
 import { Link } from '@tanstack/react-router'
-import {
-  CalendarDaysIcon,
-  LoaderCircleIcon,
-  LogOutIcon,
-  MapPinIcon,
-  PencilIcon,
-  RadioIcon,
-  Trash2Icon,
-  UserPlusIcon,
-} from 'lucide-react'
+import { CalendarDaysIcon, LogInIcon, LogOutIcon, MapPinIcon, PencilIcon, RadioIcon, Trash2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
@@ -38,7 +38,7 @@ const costConfig: Record<string, { label: string; className: string }> = {
   },
 }
 
-const sectionLabelClassName = 'text-sm font-bold text-white'
+const sectionLabelClassName = 'text-base text-foreground font-medium'
 
 export const EventDetailPageView = ({
   event,
@@ -85,13 +85,61 @@ export const EventDetailPageView = ({
   const eventParticipants = participants.filter(p => event.participantsIds.includes(p.userId))
 
   return (
-    <div className="w-full h-full flex flex-col">
-      <PageHeader title={t('Event details')} />
+    <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
+      <PageHeader title={t('Event')} />
 
-      <main className="flex-1 overflow-y-auto">
+      <main className="w-full max-w-4xl flex-1 overflow-y-auto">
         <div className="px-4 py-4 flex flex-col gap-5">
-          <div className="flex flex-col items-center gap-3 overflow-hidden text-center">
-            <h2 className="max-w-full px-4 text-xl font-semibold leading-snug wrap-break-word">{event.name}</h2>
+          <div className="flex flex-col gap-3 overflow-hidden">
+            {/* TITULO */}
+            <h2 className="max-w-full text-xl font-semibold leading-snug wrap-break-word">{event.name}</h2>
+
+            {/* DATA HORA */}
+            <div className="flex min-w-0 items-start gap-2">
+              <CalendarDaysIcon className="size-5 shrink-0" />
+
+              <span className="text-sm wrap-break-word">
+                {formatDate(event.startAt, 'PPP')} &middot; {formatDate(event.startAt, 'p')}
+                {event.endAt && ` - ${formatDate(event.endAt, 'p')}`}
+              </span>
+            </div>
+
+            {/* ENDERECO */}
+            {event.address && (
+              <div className="flex min-w-0 items-start gap-2">
+                <MapPinIcon className="size-5 shrink-0" />
+
+                <span className="text-sm wrap-break-word">{event.address}</span>
+              </div>
+            )}
+
+            <div className="w-full grid grid-cols-2 gap-4">
+              {!isPast && isCurrentUserParticipant && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="flex-1"
+                  disabled={isSelfActionPending}
+                  onClick={() => leaveEvent()}
+                >
+                  <LogOutIcon className="size-5 shrink-0" />
+                  {t('Leave event')}
+                </Button>
+              )}
+
+              {!isPast && !isCurrentUserParticipant && (
+                <Button
+                  type="button"
+                  variant="default"
+                  className="flex-1"
+                  disabled={isSelfActionPending}
+                  onClick={() => joinEvent()}
+                >
+                  <LogInIcon className="size-5 shrink-0" />
+                  {t('Join event')}
+                </Button>
+              )}
+            </div>
 
             {(isOngoing || isPast || eventTypeLabel || cost) && (
               <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
@@ -123,22 +171,7 @@ export const EventDetailPageView = ({
             )}
           </div>
 
-          <Separator />
-
-          <div className="flex min-w-0 items-start gap-2">
-            <CalendarDaysIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <span className="text-sm wrap-break-word">
-              {formatDate(event.startAt, 'PPP')} &middot; {formatDate(event.startAt, 'p')}
-              {event.endAt && ` - ${formatDate(event.endAt, 'p')}`}
-            </span>
-          </div>
-
-          {event.address && (
-            <div className="flex min-w-0 items-start gap-2">
-              <MapPinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <span className="text-sm wrap-break-word">{event.address}</span>
-            </div>
-          )}
+          {/* <Separator /> */}
 
           {event.description && (
             <div className="flex flex-col gap-1">
@@ -148,125 +181,116 @@ export const EventDetailPageView = ({
           )}
 
           {eventParticipants.length > 0 && (
-            <>
-              <Separator />
+            <div className="flex flex-col gap-2">
+              <span className={sectionLabelClassName}>
+                {t('Participants')} ({eventParticipants.length})
+              </span>
 
-              <div className="flex flex-col gap-2">
-                <span className={sectionLabelClassName}>
-                  {t('Participants')} ({eventParticipants.length})
-                </span>
-
-                <div className="flex flex-col gap-1">
-                  {eventParticipants.map(p => (
-                    <div key={p.userId} className="flex items-center justify-between gap-4 py-1">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <AppAvatar avatar={p.avatar} size="sm" alt={p.name} className="shrink-0" />
-                        <span className="truncate text-sm">{p.name}</span>
-                      </div>
+              <div className="flex flex-col gap-1">
+                {eventParticipants.map(p => (
+                  <div key={p.userId} className="flex items-center justify-between gap-4 py-1">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <AppAvatar avatar={p.avatar} size="sm" alt={p.name} className="shrink-0" />
+                      <span className="truncate text-sm">{p.name}</span>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
-            </>
+            </div>
           )}
 
           {expenses.length > 0 && (
-            <>
-              <Separator />
+            <div className="flex flex-col gap-2">
+              <span className={sectionLabelClassName}>
+                {t('Expenses')} ({expenses.length})
+              </span>
 
               <div className="flex flex-col gap-2">
-                <span className={sectionLabelClassName}>
-                  {t('Linked expenses')} ({expenses.length})
-                </span>
+                {expenses.map(expense => {
+                  const categoryConfig = CATEGORY_ICONS[expense.category]
+                  const CategoryIcon = categoryConfig?.icon ?? DEFAULT_CATEGORY_ICON
 
-                <div className="flex flex-col gap-2">
-                  {expenses.map(expense => {
-                    const categoryConfig = CATEGORY_ICONS[expense.category]
-                    const CategoryIcon = categoryConfig?.icon ?? DEFAULT_CATEGORY_ICON
-
-                    return (
-                      <div key={expense.id} className="flex items-center justify-between gap-4 py-1">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary">
-                            <CategoryIcon className="size-4 text-primary" />
-                          </div>
-
-                          <div className="flex min-w-0 flex-col">
-                            <span className="truncate text-sm font-medium">{expense.title}</span>
-                            <span className="truncate text-xs text-muted-foreground">
-                              {t(categoryConfig?.label ?? expense.category)}
-                            </span>
-                          </div>
+                  return (
+                    <div key={expense.id} className="flex items-center justify-between gap-4 py-1">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary">
+                          <CategoryIcon className="size-4 text-primary" />
                         </div>
 
-                        <span className="shrink-0 text-sm font-semibold">
-                          {formatCurrency(expense.totalAmount, expense.currency)}
-                        </span>
+                        <div className="flex min-w-0 flex-col">
+                          <span className="truncate text-sm font-medium">{expense.title}</span>
+                          <span className="truncate text-xs text-muted-foreground">
+                            {t(categoryConfig?.label ?? expense.category)}
+                          </span>
+                        </div>
                       </div>
-                    )
-                  })}
-                </div>
+
+                      <span className="shrink-0 text-sm font-semibold">
+                        {formatCurrency(expense.totalAmount, expense.currency)}
+                      </span>
+                    </div>
+                  )
+                })}
               </div>
-            </>
+            </div>
           )}
         </div>
-      </main>
-
-      <section className="w-full p-4 flex flex-col gap-2 border-t border-border">
-        {!isPast &&
-          (isCurrentUserParticipant ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
-              disabled={isSelfActionPending}
-              onClick={() => leaveEvent()}
-            >
-              {isLeavingEvent ? (
-                <LoaderCircleIcon className="size-4 animate-spin" />
-              ) : (
-                <LogOutIcon className="size-4" />
-              )}
-              {t('Leave event')}
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              className="w-full rounded-full"
-              disabled={isSelfActionPending}
-              onClick={() => joinEvent()}
-            >
-              {isJoiningEvent ? (
-                <LoaderCircleIcon className="size-4 animate-spin" />
-              ) : (
-                <UserPlusIcon className="size-4" />
-              )}
-              {t('Join event')}
-            </Button>
-          ))}
 
         {canManage && (
-          <div className="flex gap-2">
-            <Link to="/trips/$tripId/events/$eventId/edit" from="/trips/$tripId/events/$eventId">
-              <Button type="button" variant="outline" className="flex-1 rounded-full">
-                <PencilIcon className="size-4" />
-                {t('Edit')}
+          <>
+            <Link
+              to="/trips/$tripId/events/$eventId/edit"
+              from="/trips/$tripId/events/$eventId"
+              className="fixed bottom-22 right-5"
+            >
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon-xl"
+                className="shrink-0 shadow-xl"
+                data-testid="plan-trip-button"
+              >
+                <PencilIcon className="shrink-0" />
               </Button>
             </Link>
 
-            <Button
-              type="button"
-              variant="destructive"
-              className="flex-1 rounded-full"
-              disabled={isDeleting}
-              onClick={() => deleteEvent()}
-            >
-              {isDeleting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <Trash2Icon className="size-4" />}
-              {t('Delete')}
-            </Button>
-          </div>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon-xl"
+                  className="fixed bottom-5 right-5 shrink-0 shadow-xl"
+                  disabled={isDeleting}
+                  data-testid="plan-trip-button"
+                >
+                  <Trash2Icon className="shrink-0" />
+                </Button>
+              </DialogTrigger>
+
+              <DialogContent showCloseButton={false}>
+                <DialogHeader>
+                  <DialogTitle>{t('Delete event')}</DialogTitle>
+                </DialogHeader>
+
+                <DialogDescription>{t('Are you sure you want to delete this event?')}</DialogDescription>
+
+                <DialogFooter>
+                  <Button variant="destructive" onClick={() => deleteEvent()} disabled={isDeleting}>
+                    {t('Delete')}
+                  </Button>
+
+                  <DialogClose asChild>
+                    <Button variant="outline" disabled={isDeleting}>
+                      {t('Cancel')}
+                    </Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </>
         )}
-      </section>
+      </main>
     </div>
   )
 }
