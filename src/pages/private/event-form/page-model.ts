@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
-import type { AddEventService, GetEventsService, UpdateEventService } from '@/services/event'
+import type { AddEventService, GetEventByIdService, UpdateEventService } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import { type AvgCost, EVENT_TYPES } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
@@ -19,7 +19,7 @@ type UseEventFormPageModelProps = {
   tripId: string
   eventId?: string
   getTripByIdService: GetTripByIdService
-  getEventsService: GetEventsService
+  getEventByIdService: GetEventByIdService
   addEventService: AddEventService
   updateEventService: UpdateEventService
 }
@@ -58,7 +58,7 @@ export const useEventFormPageModel = ({
   tripId,
   eventId,
   getTripByIdService,
-  getEventsService,
+  getEventByIdService,
   addEventService,
   updateEventService,
 }: UseEventFormPageModelProps) => {
@@ -77,13 +77,12 @@ export const useEventFormPageModel = ({
     enabled: !!tripId,
   })
 
-  const { data: events, isLoading: isEventLoading } = useQuery({
-    queryKey: [QueryKeys.GetEvents, tripId],
-    queryFn: ({ signal }) => getEventsService(tripId, signal),
-    enabled: !!tripId && isEditMode,
+  const { data: editingEvent, isLoading: isEventLoading } = useQuery({
+    queryKey: [QueryKeys.GetEventById, eventId],
+    queryFn: ({ signal }) => getEventByIdService(tripId, eventId ?? '', signal),
+    enabled: !!tripId && !!eventId,
   })
 
-  const editingEvent = isEditMode ? (events?.find(e => e.id === eventId) ?? null) : null
   const participants = tripSummary?.participants ?? []
 
   const form = useForm<EventFormValues>({

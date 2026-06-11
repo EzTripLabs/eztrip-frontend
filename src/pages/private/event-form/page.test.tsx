@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JSX } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AddEventService, GetEventsService, UpdateEventService } from '@/services/event'
+import type { AddEventService, GetEventByIdService, UpdateEventService } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import type { EventSummary } from '@/types/event-types'
 import type { PermissionKey } from '@/types/permissions-types'
@@ -45,7 +45,7 @@ vi.mock('@/components/date-picker', () => ({
 
 describe('<EventFormPage />', () => {
   const getTripByIdServiceMock = vi.fn<GetTripByIdService>()
-  const getEventsServiceMock = vi.fn<GetEventsService>()
+  const getEventByIdServiceMock = vi.fn<GetEventByIdService>()
   const addEventServiceMock = vi.fn<AddEventService>()
   const updateEventServiceMock = vi.fn<UpdateEventService>()
 
@@ -103,19 +103,19 @@ describe('<EventFormPage />', () => {
     permissionsState.permissions = new Set<PermissionKey>(['Events.Add'])
 
     getTripByIdServiceMock.mockReset()
-    getEventsServiceMock.mockReset()
+    getEventByIdServiceMock.mockReset()
     addEventServiceMock.mockReset()
     updateEventServiceMock.mockReset()
 
     getTripByIdServiceMock.mockImplementation(async () => tripSummaryMock)
-    getEventsServiceMock.mockImplementation(async () => [editingEventMock])
+    getEventByIdServiceMock.mockImplementation(async () => editingEventMock)
   })
 
   const AddModeComponent = () => {
     const props = useEventFormPageModel({
       tripId,
       getTripByIdService: getTripByIdServiceMock,
-      getEventsService: getEventsServiceMock,
+      getEventByIdService: getEventByIdServiceMock,
       addEventService: addEventServiceMock,
       updateEventService: updateEventServiceMock,
     })
@@ -127,7 +127,7 @@ describe('<EventFormPage />', () => {
       tripId,
       eventId: 'event-1',
       getTripByIdService: getTripByIdServiceMock,
-      getEventsService: getEventsServiceMock,
+      getEventByIdService: getEventByIdServiceMock,
       addEventService: addEventServiceMock,
       updateEventService: updateEventServiceMock,
     })
@@ -277,7 +277,7 @@ describe('<EventFormPage />', () => {
     })
 
     it('should show access denied when user cannot edit', async () => {
-      getEventsServiceMock.mockImplementation(async () => [editEventOtherCreatorMock])
+      getEventByIdServiceMock.mockImplementation(async () => editEventOtherCreatorMock)
 
       await setup(<EditModeComponent />)
 

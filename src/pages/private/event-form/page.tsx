@@ -1,5 +1,5 @@
 import { useParams } from '@tanstack/react-router'
-import { addEventService, getEventsService, updateEventService } from '@/services/event'
+import { addEventService, getEventByIdService, updateEventService } from '@/services/event'
 import { getTripByIdService } from '@/services/trips'
 import { useEventFormPageModel } from './page-model'
 import { EventFormPageView } from './page-view'
@@ -10,7 +10,7 @@ export const AddEventPage = () => {
   const props = useEventFormPageModel({
     tripId,
     getTripByIdService,
-    getEventsService,
+    getEventByIdService,
     addEventService,
     updateEventService,
   })
@@ -25,7 +25,7 @@ export const EditEventPage = () => {
     tripId,
     eventId,
     getTripByIdService,
-    getEventsService,
+    getEventByIdService,
     addEventService,
     updateEventService,
   })
