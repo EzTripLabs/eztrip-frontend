@@ -89,6 +89,7 @@ const createEvent = (overrides: Partial<EventSummary> = {}): EventSummary => ({
   metadata: {},
   createdBy: 'user-1',
   participantsIds: ['user-1'],
+  expensesIds: ['user-1'],
   ...overrides,
 })
 

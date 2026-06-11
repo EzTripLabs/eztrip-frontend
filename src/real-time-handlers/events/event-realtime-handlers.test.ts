@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
-import type { EventDetail, EventSummary } from '@/types/event-types'
+import type { EventSummary } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import type { RealTimeHandlerResources } from '..'
 import { eventCreatedHandler } from './event-created-handler'
@@ -17,12 +17,7 @@ const createEventSummary = (overrides: Partial<EventSummary> = {}): EventSummary
   metadata: {},
   createdBy: 'user-1',
   participantsIds: ['user-1'],
-  ...overrides,
-})
-
-const createEventDetail = (overrides: Partial<EventDetail> = {}): EventDetail => ({
-  event: createEventSummary(),
-  expenses: [],
+  expensesIds: ['user-1'],
   ...overrides,
 })
 
@@ -101,7 +96,7 @@ describe('event realtime handlers', () => {
 
     it('updates the event detail cache when an event is updated', () => {
       const queryClient = new QueryClient()
-      const originalDetail = createEventDetail()
+      const originalDetail = createEventSummary()
       const updatedEvent = createEventSummary({ name: 'Updated museum visit' })
 
       queryClient.setQueryData([QueryKeys.GetEventById, updatedEvent.id], originalDetail)
@@ -110,7 +105,6 @@ describe('event realtime handlers', () => {
 
       expect(queryClient.getQueryData([QueryKeys.GetEventById, updatedEvent.id])).toEqual({
         event: updatedEvent,
-        expenses: originalDetail.expenses,
       })
     })
 
@@ -143,7 +137,7 @@ describe('event realtime handlers', () => {
     it('removes the deleted event from the detail cache', () => {
       const queryClient = new QueryClient()
       const deletedEvent = createEventSummary()
-      const detail = createEventDetail({ event: deletedEvent })
+      const detail = createEventSummary(deletedEvent)
 
       queryClient.setQueryData([QueryKeys.GetEventById, deletedEvent.id], detail)
 

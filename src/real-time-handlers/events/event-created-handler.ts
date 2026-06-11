@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { EventDetail, EventSummary } from '@/types/event-types'
+import type { EventSummary } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
 import type { IRealTimeHandler } from '..'
 
@@ -39,13 +39,7 @@ export const upsertEvent = (payload: EventCreatedMessage, queryClient: QueryClie
   const queryKey = [QueryKeys.GetEventById, payload.event.id]
 
   try {
-    queryClient.setQueryData<EventDetail | undefined>(queryKey, oldData => {
-      if (oldData) {
-        return { ...oldData, event: payload.event }
-      }
-
-      return { event: payload.event, expenses: [] }
-    })
+    queryClient.setQueryData<EventSummary | undefined>(queryKey, payload.event)
   } catch {
     queryClient.invalidateQueries({ queryKey })
   }

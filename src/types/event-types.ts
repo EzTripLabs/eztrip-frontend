@@ -47,26 +47,11 @@ export type EventSummary = {
   metadata: Record<string, string>
   createdBy?: string | null
   participantsIds: string[]
+  expensesIds: string[]
 }
 
 export type EventWithStatus = EventSummary & {
   status: EventStatus
-}
-
-// Despesa vinculada a um evento, no formato retornado por GET /events/{eventId}.
-export type EventExpense = {
-  id: string
-  title: string
-  category: string
-  totalAmount: number
-  currency: string
-  paidByUserId: string
-}
-
-// Resposta de GET /events/{eventId}: o evento + as despesas vinculadas a ele.
-export type EventDetail = {
-  event: EventSummary
-  expenses: EventExpense[]
 }
 
 export type EventsGroupedByDate = {

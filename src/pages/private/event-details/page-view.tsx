@@ -1,5 +1,16 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarDaysIcon, LogInIcon, LogOutIcon, MapPinIcon, PencilIcon, RadioIcon, Trash2Icon } from 'lucide-react'
+import { differenceInDays } from 'date-fns'
+import {
+  CalendarDaysIcon,
+  ChevronDownIcon,
+  LockKeyholeIcon,
+  LogInIcon,
+  LogOutIcon,
+  MapPinIcon,
+  PencilIcon,
+  Trash2Icon,
+  UsersIcon,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AppAvatar } from '@/components/avatar'
 import { PageHeader } from '@/components/page-header'
@@ -20,6 +31,7 @@ import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { cn } from '@/lib/utils'
 import { getEventTypeLabel, isKnownEventType } from '@/types/event-types'
+import type { ExpenseSummary } from '@/types/expense-types'
 import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '@/utils/expense-category-icons'
 import type { useEventDetailPageModel } from './page-model'
 
@@ -38,11 +50,9 @@ const costConfig: Record<string, { label: string; className: string }> = {
   },
 }
 
-const sectionLabelClassName = 'text-base text-foreground font-medium'
-
 export const EventDetailPageView = ({
   event,
-  expenses,
+  eventExpenses,
   participants,
   canManage,
   isCurrentUserParticipant,
@@ -53,6 +63,11 @@ export const EventDetailPageView = ({
   leaveEvent,
   isJoiningEvent,
   isLeavingEvent,
+  isParticipantsExpanded,
+  setIsParticipantsExpanded,
+  isExpensesExpanded,
+  setIsExpensesExpanded,
+  totalExpenses,
 }: ReturnType<typeof useEventDetailPageModel>) => {
   const { t } = useTranslation()
   const { formatDate } = useFormatDate()
@@ -88,153 +103,112 @@ export const EventDetailPageView = ({
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
       <PageHeader title={t('Event')} />
 
-      <main className="w-full max-w-4xl flex-1 overflow-y-auto">
-        <div className="px-4 py-4 flex flex-col gap-5">
-          <div className="flex flex-col gap-3 overflow-hidden">
-            {/* TITULO */}
-            <h2 className="max-w-full text-xl font-semibold leading-snug wrap-break-word">{event.name}</h2>
+      <main className="w-full max-w-4xl flex-1 overflow-y-auto p-4 flex flex-col gap-4 scrollbar-hidden">
+        {/* ── Hero Card ── */}
+        <section className="bg-card rounded-lg border p-4 shadow-sm flex flex-col gap-3">
+          <h2 className="text-xl font-semibold leading-snug wrap-break-word">{event.name}</h2>
 
-            {/* DATA HORA */}
-            <div className="flex min-w-0 items-start gap-2">
-              <CalendarDaysIcon className="size-5 shrink-0" />
+          <div className="flex items-start gap-2">
+            <CalendarDaysIcon className="size-5 shrink-0 mt-0.5 text-muted-foreground" />
+            <span className="text-sm wrap-break-word">
+              {formatDate(event.startAt, 'PPP')} &middot; {formatDate(event.startAt, 'p')}
+              {event.endAt && ` - ${formatDate(event.endAt, 'p')}`}
+            </span>
+          </div>
 
-              <span className="text-sm wrap-break-word">
-                {formatDate(event.startAt, 'PPP')} &middot; {formatDate(event.startAt, 'p')}
-                {event.endAt && ` - ${formatDate(event.endAt, 'p')}`}
-              </span>
+          {event.address && (
+            <div className="flex items-start gap-2">
+              <MapPinIcon className="size-5 shrink-0 mt-0.5 text-muted-foreground" />
+              <span className="text-sm wrap-break-word">{event.address}</span>
             </div>
+          )}
 
-            {/* ENDERECO */}
-            {event.address && (
-              <div className="flex min-w-0 items-start gap-2">
-                <MapPinIcon className="size-5 shrink-0" />
+          {event.description && (
+            <p className="text-sm leading-relaxed wrap-break-word text-muted-foreground">{event.description}</p>
+          )}
 
-                <span className="text-sm wrap-break-word">{event.address}</span>
-              </div>
-            )}
-
-            <div className="w-full grid grid-cols-2 gap-4">
-              {!isPast && isCurrentUserParticipant && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="flex-1"
-                  disabled={isSelfActionPending}
-                  onClick={() => leaveEvent()}
-                >
-                  <LogOutIcon className="size-5 shrink-0" />
+          {!isPast && (
+            <div className="flex justify-end pt-1">
+              {isCurrentUserParticipant ? (
+                <Button variant="outline" size="sm" disabled={isSelfActionPending} onClick={() => leaveEvent()}>
+                  <LogOutIcon className="size-4" />
                   {t('Leave event')}
                 </Button>
-              )}
-
-              {!isPast && !isCurrentUserParticipant && (
-                <Button
-                  type="button"
-                  variant="default"
-                  className="flex-1"
-                  disabled={isSelfActionPending}
-                  onClick={() => joinEvent()}
-                >
-                  <LogInIcon className="size-5 shrink-0" />
+              ) : (
+                <Button variant="outline" size="sm" disabled={isSelfActionPending} onClick={() => joinEvent()}>
+                  <LogInIcon className="size-4" />
                   {t('Join event')}
                 </Button>
               )}
             </div>
-
-            {(isOngoing || isPast || eventTypeLabel || cost) && (
-              <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
-                {isOngoing && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary">
-                    <RadioIcon className="size-4 shrink-0" />
-                    {t('Happening now')}
-                  </span>
-                )}
-
-                {isPast && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                    {t('Past')}
-                  </span>
-                )}
-
-                {eventTypeLabel && (
-                  <Badge variant="outline" className="max-w-max truncate">
-                    {eventTypeLabel}
-                  </Badge>
-                )}
-
-                {cost && (
-                  <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full', cost.className)}>
-                    {cost.label}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* <Separator /> */}
-
-          {event.description && (
-            <div className="flex flex-col gap-1">
-              <span className={sectionLabelClassName}>{t('Description')}</span>
-              <p className="text-sm leading-relaxed wrap-break-word">{event.description}</p>
-            </div>
           )}
+        </section>
 
-          {eventParticipants.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <span className={sectionLabelClassName}>
+        {/* ── Metadata Card ── */}
+        {(isOngoing || isPast || eventTypeLabel || cost) && (
+          <section className="bg-card rounded-lg border p-4 shadow-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              {isOngoing && <Badge variant="default">{t('Happening now')}</Badge>}
+              {isPast && <Badge variant="secondary">{t('Past')}</Badge>}
+              {eventTypeLabel && <Badge variant="outline">{eventTypeLabel}</Badge>}
+              {cost && (
+                <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full', cost.className)}>{cost.label}</span>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* ── Participants Card ── */}
+        {eventParticipants.length > 0 && (
+          <section className="bg-card rounded-lg border p-4 shadow-sm">
+            <button
+              type="button"
+              className="w-full flex items-center justify-between gap-4"
+              onClick={() => setIsParticipantsExpanded(prev => !prev)}
+            >
+              <span className="text-base font-medium">
                 {t('Participants')} ({eventParticipants.length})
               </span>
+              <ChevronDownIcon className={cn('size-5 transition-transform', isParticipantsExpanded && 'rotate-180')} />
+            </button>
 
-              <div className="flex flex-col gap-1">
+            {isParticipantsExpanded && (
+              <div className="flex flex-col gap-1 mt-3">
                 {eventParticipants.map(p => (
-                  <div key={p.userId} className="flex items-center justify-between gap-4 py-1">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <AppAvatar avatar={p.avatar} size="sm" alt={p.name} className="shrink-0" />
-                      <span className="truncate text-sm">{p.name}</span>
-                    </div>
+                  <div key={p.userId} className="flex items-center gap-2 py-1">
+                    <AppAvatar avatar={p.avatar} size="sm" alt={p.name} className="shrink-0" />
+                    <span className="truncate text-sm">{p.name}</span>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </section>
+        )}
 
-          {expenses.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <span className={sectionLabelClassName}>
-                {t('Expenses')} ({expenses.length})
+        {/* ── Expenses Card ── */}
+        {eventExpenses.length > 0 && (
+          <section className="bg-card rounded-lg border p-4 shadow-sm">
+            <button
+              type="button"
+              className="w-full flex items-center justify-between gap-4"
+              onClick={() => setIsExpensesExpanded(prev => !prev)}
+            >
+              <span className="text-base font-medium">
+                {t('Expenses')} ({eventExpenses.length}) &bull;{' '}
+                {formatCurrency(totalExpenses, eventExpenses[0]?.currency ?? 'BRL')}
               </span>
+              <ChevronDownIcon className={cn('size-5 transition-transform', isExpensesExpanded && 'rotate-180')} />
+            </button>
 
-              <div className="flex flex-col gap-2">
-                {expenses.map(expense => {
-                  const categoryConfig = CATEGORY_ICONS[expense.category]
-                  const CategoryIcon = categoryConfig?.icon ?? DEFAULT_CATEGORY_ICON
-
-                  return (
-                    <div key={expense.id} className="flex items-center justify-between gap-4 py-1">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary">
-                          <CategoryIcon className="size-4 text-primary" />
-                        </div>
-
-                        <div className="flex min-w-0 flex-col">
-                          <span className="truncate text-sm font-medium">{expense.title}</span>
-                          <span className="truncate text-xs text-muted-foreground">
-                            {t(categoryConfig?.label ?? expense.category)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <span className="shrink-0 text-sm font-semibold">
-                        {formatCurrency(expense.totalAmount, expense.currency)}
-                      </span>
-                    </div>
-                  )
-                })}
+            {isExpensesExpanded && (
+              <div className="flex flex-col gap-2 mt-3">
+                {eventExpenses.map(expense => (
+                  <ExpenseItem key={expense.id} expense={expense} />
+                ))}
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </section>
+        )}
 
         {canManage && (
           <>
@@ -291,6 +265,41 @@ export const EventDetailPageView = ({
           </>
         )}
       </main>
+    </div>
+  )
+}
+
+const ExpenseItem = ({ expense }: { expense: ExpenseSummary }) => {
+  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? DEFAULT_CATEGORY_ICON
+  const { formatDate } = useFormatDate()
+  const formatCurrency = useFormatCurrency()
+
+  return (
+    <div className="w-full p-3 flex items-center gap-3 bg-card rounded-lg border text-left hover:bg-card/80 transition-colors">
+      <div className="p-2.5 bg-secondary rounded-full shrink-0">
+        <Icon className="size-5 text-primary" />
+      </div>
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <span className="text-sm truncate">{expense.title}</span>
+        <span className="text-xs text-muted-foreground">
+          {formatDate(
+            new Date(expense.createdAt),
+            differenceInDays(new Date(), new Date(expense.createdAt)) > 7 ? 'P' : 'EEEE, HH:mm',
+          )}
+        </span>
+      </div>
+
+      <div className="flex flex-col items-end gap-1 shrink-0">
+        <span className="text-sm font-semibold">{formatCurrency(expense.totalAmount, expense.currency)}</span>
+        <div className="flex items-center gap-1 text-muted-foreground">
+          {expense.isPrivate && <LockKeyholeIcon className="size-4" />}
+          <div className="flex items-center gap-0.5">
+            <UsersIcon className="size-4" />
+            <span className="text-xs">{expense.participantsCount}</span>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

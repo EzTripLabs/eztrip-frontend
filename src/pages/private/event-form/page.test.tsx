@@ -87,6 +87,7 @@ describe('<EventFormPage />', () => {
     startAt: '2026-07-02T10:00:00.000Z',
     endAt: '2026-07-02T12:00:00.000Z',
     participantsIds: ['user-1', 'user-2'],
+    expensesIds: ['user-1', 'user-2'],
     metadata: { activityType: 'museum', avgCost: 'low' },
     createdBy: 'user-1',
   }

@@ -339,7 +339,7 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
         <span className="text-xs text-muted-foreground">
           {formatDate(
             new Date(expense.createdAt),
-            differenceInDays(new Date(), new Date(expense.createdAt)) > 7 ? 'dd/MM/yyyy' : 'EEEE, HH:mm',
+            differenceInDays(new Date(), new Date(expense.createdAt)) > 7 ? 'P' : 'EEEE, HH:mm',
           )}
         </span>
       </div>
