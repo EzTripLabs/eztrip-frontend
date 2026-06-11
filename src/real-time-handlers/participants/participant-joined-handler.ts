@@ -12,7 +12,7 @@ export const participantJoinedHandler: IRealTimeHandler<ParticipantJoinedMessage
   const isTheCurrentUserTheNewParticipant = resources.currentUser.id === payload.participantSummary.userId
 
   if (isTheCurrentUserTheNewParticipant) {
-    resources.sendToServer('JoinTripGroupAsync', payload.participantSummary.tripId)
+    resources.sendToServer('JoinTripGroupAsync', payload.participantSummary.tripId).catch(console.error)
 
     return
   }

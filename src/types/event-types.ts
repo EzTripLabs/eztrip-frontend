@@ -43,9 +43,9 @@ export type EventSummary = {
   description: string
   address: string
   startAt: string
-  endAt?: string
+  endAt?: string | null
   metadata: Record<string, string>
-  createdBy?: string
+  createdBy?: string | null
   participantsIds: string[]
 }
 
