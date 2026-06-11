@@ -5,44 +5,16 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
-import type {
-  AddEventParticipantsService,
-  DeleteEventService,
-  GenerateEventsRequest,
-  GenerateEventsService,
-  GetEventsService,
-  RemoveEventParticipantService,
-} from '@/services/event'
+import type { GenerateEventsRequest, GenerateEventsService, GetEventsService } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
-import { useAuthStore } from '@/stores/auth-store'
-import {
-  type EventStatus,
-  type EventSummary,
-  type EventsGroupedByDate as EventsGroupedByDay,
-  type EventWithStatus,
-} from '@/types/event-types'
+import type { EventSummary, EventsGroupedByDate as EventsGroupedByDay, EventWithStatus } from '@/types/event-types'
 import { QueryKeys } from '@/types/query-keys'
+import { getEventStatus } from './event-form-utils'
 
 type UseEventsPageModelProps = {
   getTripByIdService: GetTripByIdService
   getEventsService: GetEventsService
   generateEventsService: GenerateEventsService
-  deleteEventService: DeleteEventService
-  addEventParticipantsService: AddEventParticipantsService
-  removeEventParticipantService: RemoveEventParticipantService
-}
-
-const getEventStatus = (event: EventSummary, now: number): EventStatus => {
-  const startTime = new Date(event.startAt).getTime()
-  const endTime = event.endAt ? new Date(event.endAt).getTime() : startTime
-
-  if (endTime < now) {
-    return 'past'
-  }
-  if (startTime <= now && now <= endTime) {
-    return 'ongoing'
-  }
-  return 'upcoming'
 }
 
 const enrichEventsWithStatus = (events: EventSummary[]): EventWithStatus[] => {
@@ -69,9 +41,6 @@ export const useEventsPageModel = ({
   getTripByIdService,
   getEventsService,
   generateEventsService,
-  deleteEventService,
-  addEventParticipantsService,
-  removeEventParticipantService,
 }: UseEventsPageModelProps) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -79,8 +48,7 @@ export const useEventsPageModel = ({
   const { drawer: autoOpenDrawer } = useSearch({ from: '/private/trips/$tripId/events' })
   const { errorHandler } = useErrorHandler()
   const queryClient = useQueryClient()
-  const { hasPermission, canManageEvent } = usePermissions({ tripId })
-  const currentUserId = useAuthStore(state => state.userSummary?.id)
+  const { hasPermission } = usePermissions({ tripId })
 
   const canAddEvent = hasPermission('Events.Add')
 
@@ -109,81 +77,6 @@ export const useEventsPageModel = ({
     },
     onError(error) {
       errorHandler(error)
-    },
-  })
-
-  const { mutate: deleteEvent } = useMutation({
-    mutationFn: (eventId: string) => deleteEventService(tripId, eventId),
-    onSuccess() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-      toast.success(t('Event removed successfully'))
-    },
-    onError(error) {
-      errorHandler(error)
-    },
-  })
-
-  const { mutate: joinEvent, isPending: isJoiningEvent } = useMutation({
-    mutationFn: (eventId: string) => addEventParticipantsService(tripId, eventId, { userIds: [currentUserId ?? ''] }),
-    onMutate: async eventId => {
-      await queryClient.cancelQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-      const previous = queryClient.getQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId])
-
-      if (currentUserId) {
-        queryClient.setQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId], old =>
-          old?.map(event =>
-            event.id === eventId && !event.participantsIds.includes(currentUserId)
-              ? { ...event, participantsIds: [...event.participantsIds, currentUserId] }
-              : event,
-          ),
-        )
-      }
-
-      return { previous }
-    },
-    onError(error, _eventId, context) {
-      if (context?.previous) {
-        queryClient.setQueryData([QueryKeys.GetEvents, tripId], context.previous)
-      }
-      errorHandler(error)
-    },
-    onSettled() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-    },
-    onSuccess() {
-      toast.success(t('You joined the event'))
-    },
-  })
-
-  const { mutate: leaveEvent, isPending: isLeavingEvent } = useMutation({
-    mutationFn: (eventId: string) => removeEventParticipantService(tripId, eventId, currentUserId ?? ''),
-    onMutate: async eventId => {
-      await queryClient.cancelQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-      const previous = queryClient.getQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId])
-
-      if (currentUserId) {
-        queryClient.setQueryData<EventSummary[]>([QueryKeys.GetEvents, tripId], old =>
-          old?.map(event =>
-            event.id === eventId
-              ? { ...event, participantsIds: event.participantsIds.filter(id => id !== currentUserId) }
-              : event,
-          ),
-        )
-      }
-
-      return { previous }
-    },
-    onError(error, _eventId, context) {
-      if (context?.previous) {
-        queryClient.setQueryData([QueryKeys.GetEvents, tripId], context.previous)
-      }
-      errorHandler(error)
-    },
-    onSettled() {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
-    },
-    onSuccess() {
-      toast.success(t('You left the event'))
     },
   })
 
@@ -216,19 +109,12 @@ export const useEventsPageModel = ({
     isTripLoading,
     events: events ?? [],
     canAddEvent,
-    canManageEvent,
     isEventsLoading,
     eventsGroupedByDay,
     generateEvents,
     isGenerating,
     isGenerateDrawerOpen,
     setIsGenerateDrawerOpen,
-    deleteEvent,
     participants,
-    currentUserId,
-    joinEvent,
-    leaveEvent,
-    isJoiningEvent,
-    isLeavingEvent,
   }
 }

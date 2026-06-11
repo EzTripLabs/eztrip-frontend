@@ -9,10 +9,11 @@ export type EventCreatedMessage = {
 }
 
 export const eventCreatedHandler: IRealTimeHandler<EventCreatedMessage> = (payload, { queryClient }) => {
+  upsertEventList(payload, queryClient)
   upsertEvent(payload, queryClient)
 }
 
-export const upsertEvent = (payload: EventCreatedMessage, queryClient: QueryClient) => {
+export const upsertEventList = (payload: EventCreatedMessage, queryClient: QueryClient) => {
   const queryKey = [QueryKeys.GetEvents, payload.tripId]
 
   try {
@@ -29,6 +30,16 @@ export const upsertEvent = (payload: EventCreatedMessage, queryClient: QueryClie
 
       return [...oldData, payload.event]
     })
+  } catch {
+    queryClient.invalidateQueries({ queryKey })
+  }
+}
+
+export const upsertEvent = (payload: EventCreatedMessage, queryClient: QueryClient) => {
+  const queryKey = [QueryKeys.GetEventById, payload.event.id]
+
+  try {
+    queryClient.setQueryData<EventSummary | undefined>(queryKey, payload.event)
   } catch {
     queryClient.invalidateQueries({ queryKey })
   }

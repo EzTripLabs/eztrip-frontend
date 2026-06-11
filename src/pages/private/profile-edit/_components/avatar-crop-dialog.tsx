@@ -140,12 +140,12 @@ export const AvatarCropDialog = ({ imageUrl, onCropComplete, onClose }: AvatarCr
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} data-testid="crop-cancel-button">
-            {t('Cancel')}
-          </Button>
-
           <Button type="button" onClick={handleApply} disabled={isApplying} data-testid="crop-apply-button">
             {isApplying ? t('Applying...') : t('Apply')}
+          </Button>
+
+          <Button type="button" variant="outline" onClick={onClose} data-testid="crop-cancel-button">
+            {t('Cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -336,6 +336,8 @@ export const translationEnUs: TranslationContract = {
   'In this event': 'In this event',
   'Add participants': 'Add participants',
   'No participants in this trip yet.': 'No participants in this trip yet.',
+  'Event details': 'Event details',
+  'Linked expenses': 'Linked expenses',
   'Event generated successfully': 'Event generated successfully',
   'Event added successfully': 'Event added successfully',
   'Event updated successfully': 'Event updated successfully',
@@ -360,6 +362,16 @@ export const translationEnUs: TranslationContract = {
   'AI service temporarily unavailable. Please try again in a few seconds.':
     'AI service temporarily unavailable. Please try again in a few seconds.',
   'Register expense': 'Register expense',
+  'This event has just been deleted': 'This event has just been deleted',
+  'Delete event': 'Delete event',
+  'Are you sure you want to delete this event?': 'Are you sure you want to delete this event?',
+  'About': 'About',
+  'Status': 'Status',
+  'Type': 'Type',
+  'Estimated cost': 'Estimated cost',
+  'Low': 'Low',
+  'Medium': 'Medium',
+  'High': 'High',
   // #endregion
   'Delete expense': 'Delete expense',
   'Are you sure you want to delete this expense? This action cannot be undone.':

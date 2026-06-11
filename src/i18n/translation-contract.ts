@@ -305,6 +305,8 @@
   'In this event': string
   'Add participants': string
   'No participants in this trip yet.': string
+  'Event details': string
+  'Linked expenses': string
   'Event generated successfully': string
   'Event added successfully': string
   'Event updated successfully': string
@@ -327,6 +329,16 @@
   'AI did not return any valid suggestions for the given criteria': string
   'AI service temporarily unavailable. Please try again in a few seconds.': string
   'Register expense': string
+  'This event has just been deleted': string
+  'Delete event': string
+  'Are you sure you want to delete this event?': string
+  'About': string
+  'Status': string
+  'Type': string
+  'Estimated cost': string
+  'Low': string
+  'Medium': string
+  'High': string
   // #endregion
   'Delete expense': string
   'Are you sure you want to delete this expense? This action cannot be undone.': string

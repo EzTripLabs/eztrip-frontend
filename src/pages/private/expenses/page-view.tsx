@@ -10,13 +10,13 @@ import {
   CalendarArrowUpIcon,
   CalendarHeartIcon,
   CheckIcon,
-  CircleDollarSignIcon,
   CirclePlusIcon,
   LockKeyholeIcon,
   PencilIcon,
   Trash2Icon,
   UsersIcon,
 } from 'lucide-react'
+
 import type React from 'react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +33,7 @@ import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { cn } from '@/lib/utils'
 import type { ExpenseSummary } from '@/types/expense-types'
 import type { ParticipantSummary } from '@/types/participant-types'
-import { CATEGORY_ICONS } from '@/utils/category-icons'
+import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '@/utils/expense-category-icons'
 import { AddBudgetCta } from './_components/add-budget-cta'
 import { BudgetCard } from './_components/budget-card'
 import { BudgetFormDrawer } from './_components/budget-form-drawer'
@@ -246,11 +246,11 @@ const DeleteExpenseDialog = ({
         </DialogHeader>
         <p className="text-sm">{t('Are you sure you want to delete this expense? This action cannot be undone.')}</p>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
-            {t('Cancel')}
-          </Button>
           <Button variant="destructive" onClick={onConfirm} disabled={isDeleting}>
             {t('Delete')}
+          </Button>
+          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
+            {t('Cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -320,7 +320,7 @@ const SortPopover = ({ sort, onChange }: { sort: ExpenseSort; onChange: (value: 
 }
 
 const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: () => void }) => {
-  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
+  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? DEFAULT_CATEGORY_ICON
   const { formatDate } = useFormatDate()
   const formatCurrency = useFormatCurrency()
 
@@ -339,7 +339,7 @@ const ExpenseItem = ({ expense, onClick }: { expense: ExpenseSummary; onClick: (
         <span className="text-xs text-muted-foreground">
           {formatDate(
             new Date(expense.createdAt),
-            differenceInDays(new Date(), new Date(expense.createdAt)) > 7 ? 'dd/MM/yyyy' : 'EEEE, HH:mm',
+            differenceInDays(new Date(), new Date(expense.createdAt)) > 7 ? 'P' : 'EEEE, HH:mm',
           )}
         </span>
       </div>
@@ -382,7 +382,7 @@ const ExpenseDetailDialog = ({
     return null
   }
 
-  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? CircleDollarSignIcon
+  const Icon = CATEGORY_ICONS[expense.category]?.icon ?? DEFAULT_CATEGORY_ICON
   const payer = participants.find(p => p.userId === expense.paidByUserId)
 
   return (

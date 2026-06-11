@@ -2,13 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JSX } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type {
-  AddEventParticipantsService,
-  DeleteEventService,
-  GenerateEventsService,
-  GetEventsService,
-  RemoveEventParticipantService,
-} from '@/services/event'
+import type { GenerateEventsService, GetEventsService } from '@/services/event'
 import type { GetTripByIdService } from '@/services/trips'
 import type { PermissionKey } from '@/types/permissions-types'
 import type { TripSummary } from '@/types/trip-types'
@@ -45,9 +39,6 @@ describe('<EventsPage />', () => {
   const getTripByIdServiceMock = vi.fn<GetTripByIdService>()
   const getEventsServiceMock = vi.fn<GetEventsService>()
   const generateEventsServiceMock = vi.fn<GenerateEventsService>()
-  const deleteEventServiceMock = vi.fn<DeleteEventService>()
-  const addEventParticipantsServiceMock = vi.fn<AddEventParticipantsService>()
-  const removeEventParticipantServiceMock = vi.fn<RemoveEventParticipantService>()
 
   const tripId = 'trip-123'
 
@@ -82,6 +73,7 @@ describe('<EventsPage />', () => {
       startAt: '2026-07-02T10:00:00.000Z',
       endAt: '2026-07-02T12:00:00.000Z',
       participantsIds: ['user-1', 'user-2'],
+      expensesIds: ['user-1', 'user-2'],
       metadata: { activityType: 'museum', avgCost: 'low' },
       createdBy: 'user-1',
     },
@@ -95,9 +87,6 @@ describe('<EventsPage />', () => {
     getTripByIdServiceMock.mockReset()
     getEventsServiceMock.mockReset()
     generateEventsServiceMock.mockReset()
-    deleteEventServiceMock.mockReset()
-    addEventParticipantsServiceMock.mockReset()
-    removeEventParticipantServiceMock.mockReset()
 
     getTripByIdServiceMock.mockImplementation(async () => tripSummaryMock)
     getEventsServiceMock.mockImplementation(async () => eventsMock)
@@ -108,9 +97,6 @@ describe('<EventsPage />', () => {
       getTripByIdService: getTripByIdServiceMock,
       getEventsService: getEventsServiceMock,
       generateEventsService: generateEventsServiceMock,
-      deleteEventService: deleteEventServiceMock,
-      addEventParticipantsService: addEventParticipantsServiceMock,
-      removeEventParticipantService: removeEventParticipantServiceMock,
     })
     return <EventsPageView {...props} />
   }
@@ -178,6 +164,8 @@ describe('<EventsPage />', () => {
   })
 
   it('should open add event drawer when clicking add event button', async () => {
+    getEventsServiceMock.mockImplementation(async () => [])
+
     await setup(<EventsPageComponent />)
 
     await userEvent.click(await screen.findByText('Add event'))

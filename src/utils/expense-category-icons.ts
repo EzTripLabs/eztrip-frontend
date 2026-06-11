@@ -29,3 +29,5 @@ export const CATEGORY_ICONS: Record<string, { icon: React.ElementType; label: st
   Gifts: { icon: GiftIcon, label: 'Gifts' },
   Other: { icon: CircleDollarSignIcon, label: 'Other' },
 } as const
+
+export const DEFAULT_CATEGORY_ICON: React.ElementType = CircleDollarSignIcon

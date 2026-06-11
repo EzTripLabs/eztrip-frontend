@@ -5,7 +5,7 @@ import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { useFormatCurrency } from '@/hooks/helpers/use-format-currency'
 import { cn } from '@/lib/utils'
-import { CATEGORY_ICONS } from '@/utils/category-icons'
+import { CATEGORY_ICONS } from '@/utils/expense-category-icons'
 
 const categoryColors: Record<string, string> = {
   Food: 'oklch(0.72 0.18 140)',

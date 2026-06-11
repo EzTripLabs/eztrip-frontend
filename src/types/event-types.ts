@@ -47,6 +47,7 @@ export type EventSummary = {
   metadata: Record<string, string>
   createdBy?: string | null
   participantsIds: string[]
+  expensesIds: string[]
 }
 
 export type EventWithStatus = EventSummary & {

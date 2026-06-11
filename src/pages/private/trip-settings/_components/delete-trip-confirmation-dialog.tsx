@@ -82,10 +82,6 @@ export const DeleteTripConfirmationDialog = ({
         />
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
-            {t('Cancel')}
-          </Button>
-
           <Button
             variant="destructive"
             onClick={onConfirm}
@@ -93,6 +89,10 @@ export const DeleteTripConfirmationDialog = ({
             data-testid="trip-delete-confirm-button"
           >
             {t('Delete')}
+          </Button>
+
+          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
+            {t('Cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>

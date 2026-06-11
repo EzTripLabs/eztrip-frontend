@@ -10,6 +10,7 @@ export const QueryKeys = {
   GetParticipantPermissions: 'GetParticipantPermissions',
   GetTripPermissions: 'GetTripPermissions',
   GetEvents: 'GetEvents',
+  GetEventById: 'GetEventById',
   GetExpenses: 'GetExpenses',
   GetExpenseById: 'GetExpenseById',
   GetEmailInvitations: 'GetEmailInvitations',

@@ -1,4 +1,5 @@
 import { CalendarDaysIcon } from 'lucide-react'
+import { Separator } from '@/components/ui/separator'
 import { useFormatDate } from '@/hooks/helpers/use-format-date'
 import { cn } from '@/lib/utils'
 import type { EventsGroupedByDate } from '@/types/event-types'
@@ -8,65 +9,60 @@ import { EventCard } from './event-card'
 type EventDaySectionProps = {
   day: EventsGroupedByDate
   participants: ParticipantSummary[]
-  canManageEvent: (eventOwnerId?: string) => boolean
-  onDelete: (eventId: string) => void
-  currentUserId: string | undefined
-  onJoin: (eventId: string) => void
-  onLeave: (eventId: string) => void
-  isJoiningEvent: boolean
-  isLeavingEvent: boolean
 }
 
-export const EventDaySection = ({
-  day,
-  participants,
-  canManageEvent,
-  onDelete,
-  currentUserId,
-  onJoin,
-  onLeave,
-  isJoiningEvent,
-  isLeavingEvent,
-}: EventDaySectionProps) => {
+export const EventDaySection = ({ day, participants }: EventDaySectionProps) => {
   const { formatDate } = useFormatDate()
 
   const isAllPast = day.events.every(event => event.status === 'past')
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
+    <section className="flex flex-col">
+      <div className="flex items-center">
         <div
           className={cn(
             'flex items-center gap-1.5 px-3 py-1.5 rounded-full',
             isAllPast ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary',
           )}
         >
-          <CalendarDaysIcon className="size-3.5 shrink-0" />
+          <CalendarDaysIcon className="size-5 shrink-0" />
 
-          <span className="text-xs font-semibold">{formatDate(day.date, 'P')}</span>
+          <span className="text-sm font-semibold capitalize">{formatDate(day.date, 'EEE, P')}</span>
         </div>
 
         <div className="flex-1 h-px bg-border" />
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         {day.events.map((event, index) => {
-          const isCurrentUserParticipant = !!currentUserId && event.participantsIds.includes(currentUserId)
+          const isPast = event.status === 'past'
+          const isLast = day.events.length - 1 === index
+
           return (
-            <EventCard
-              key={event.id}
-              event={event}
-              status={event.status}
-              index={index}
-              participants={participants}
-              canManage={canManageEvent(event.createdBy ?? '')}
-              onDelete={() => onDelete(event.id)}
-              isCurrentUserParticipant={isCurrentUserParticipant}
-              onJoin={() => onJoin(event.id)}
-              onLeave={() => onLeave(event.id)}
-              isJoiningEvent={isJoiningEvent}
-              isLeavingEvent={isLeavingEvent}
-            />
+            <div key={event.id} className="relative flex gap-3">
+              <div className="grid grid-rows-[12px_auto_1fr] items-center justify-items-center">
+                <Separator orientation="vertical" />
+
+                <div
+                  className={cn(
+                    'size-7 rounded-full flex items-center justify-center shrink-0',
+                    isPast ? 'bg-muted' : 'bg-primary',
+                  )}
+                >
+                  <span
+                    className={cn('text-xs font-bold', isPast ? 'text-muted-foreground' : 'text-primary-foreground')}
+                  >
+                    {index + 1}
+                  </span>
+                </div>
+
+                <Separator orientation="vertical" />
+              </div>
+
+              <div className={cn('flex-1 min-w-0 pt-3', isLast && 'pb-3')}>
+                <EventCard event={event} status={event.status} index={index} participants={participants} />
+              </div>
+            </div>
           )
         })}
       </div>

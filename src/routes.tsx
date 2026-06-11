@@ -10,6 +10,7 @@ import { VerifyEmailPage } from '@/pages/auth/verify-email/page'
 import { RouteErrorPage } from '@/pages/error/page'
 import { RouteNotFoundPage } from '@/pages/not-found/page'
 import { CreateTripPage } from '@/pages/private/create-trip/page'
+import { EventDetailPage } from '@/pages/private/event-details/page'
 import { AddEventPage, EditEventPage } from '@/pages/private/event-form/page'
 import { EventsPage } from '@/pages/private/events/page'
 import { AddExpensePage, EditExpensePage } from '@/pages/private/expense-form/page'
@@ -291,6 +292,12 @@ const eventRoute = createRoute({
   validateSearch: eventsRouteSearchSchema,
 })
 
+const eventDetailRoute = createRoute({
+  getParentRoute: () => tripsRoute,
+  path: '/$tripId/events/$eventId',
+  component: () => <EventDetailPage />,
+})
+
 const addEventRoute = createRoute({
   getParentRoute: () => tripsRoute,
   path: '/$tripId/events/add',
@@ -376,6 +383,7 @@ const routeTree = rootRoute.addChildren([
       participantsRoute,
       participantPermissionsRoute,
       eventRoute,
+      eventDetailRoute,
       addEventRoute,
       editEventRoute,
       expensesRoute,

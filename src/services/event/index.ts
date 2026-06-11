@@ -9,6 +9,14 @@ export const getEventsService: GetEventsService = async (tripId, signal) => {
   return data?.events ?? []
 }
 
+export type GetEventByIdService = (tripId: string, eventId: string, signal: AbortSignal) => Promise<EventSummary>
+
+export const getEventByIdService: GetEventByIdService = async (tripId, eventId, signal) => {
+  const { data } = await eztripApi.get(`/trips/${tripId}/events/${eventId}`, { signal })
+
+  return data
+}
+
 export type GenerateEventsRequest = {
   startAt: string
   endAt: string
