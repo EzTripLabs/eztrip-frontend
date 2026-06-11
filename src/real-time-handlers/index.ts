@@ -36,7 +36,7 @@ import {
   type NotificationCreatedMessage,
   notificationCreatedHandler,
 } from './notifications/notification-created-handler'
-import { type PackingListUpdatedMessage, packingListUpdatedHandler } from './packing-lists/packing-list-updated-handler'
+
 import { type AdminTransferredMessage, adminTransferredHandler } from './participants/admin-transferred-handler'
 import { type ParticipantJoinedMessage, participantJoinedHandler } from './participants/participant-joined-handler'
 import { type ParticipantRemovedMessage, participantRemovedHandler } from './participants/participant-removed-handler'
@@ -67,7 +67,6 @@ enum RealTimeMessageType {
   EventCreated = 'EventCreated',
   EventUpdated = 'EventUpdated',
   EventDeleted = 'EventDeleted',
-  PackingListUpdated = 'PackingListUpdated',
 }
 
 export type RealTimeHandlerResources = {
@@ -104,7 +103,6 @@ type RealTimeMessagePayloadMap = {
   [RealTimeMessageType.EventCreated]: EventCreatedMessage
   [RealTimeMessageType.EventUpdated]: EventUpdatedMessage
   [RealTimeMessageType.EventDeleted]: EventDeletedMessage
-  [RealTimeMessageType.PackingListUpdated]: PackingListUpdatedMessage
 }
 
 type RealTimeHandlers = {
@@ -135,7 +133,6 @@ const handlers: RealTimeHandlers = {
   [RealTimeMessageType.EventCreated]: eventCreatedHandler,
   [RealTimeMessageType.EventUpdated]: eventUpdatedHandler,
   [RealTimeMessageType.EventDeleted]: eventDeletedHandler,
-  [RealTimeMessageType.PackingListUpdated]: packingListUpdatedHandler,
 }
 
 const resourcesRef = {

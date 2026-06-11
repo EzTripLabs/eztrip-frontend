@@ -9,7 +9,7 @@ import { PackingPageLoading } from './_components/packing-page-loading'
 import { PackingProgressCard } from './_components/packing-progress-card'
 import { categoryTemplates, usePackingViewModel } from './page-model'
 
-function resolveCategoryIcon(templateKey: string | null | undefined) {
+function resolveCategoryIcon(templateKey: string | undefined) {
   const template = categoryTemplates.find(item => item.templateKey === templateKey)
 
   return template?.icon ?? BoxIcon
