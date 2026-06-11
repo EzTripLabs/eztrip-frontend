@@ -86,7 +86,7 @@ export const useEventDetailPageModel = ({
 
   const expenses = eventDetail?.expenses ?? []
 
-  const canManage = !!event && canManageEvent(event.createdBy)
+  const canManage = !!event && canManageEvent(event.createdBy ?? '')
   const isCurrentUserParticipant = !!currentUserId && !!event?.participantsIds.includes(currentUserId)
 
   // Invalida tanto o detalhe quanto a lista, mantendo as duas telas em sincronia.

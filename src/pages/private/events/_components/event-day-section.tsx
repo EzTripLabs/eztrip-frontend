@@ -65,9 +65,6 @@ export const EventDaySection = ({ day, participants }: EventDaySectionProps) => 
             </div>
           )
         })}
-        {/* {day.events.map((event, index) => (
-          <EventCard key={event.id} event={event} status={event.status} index={index} participants={participants} />
-        ))} */}
       </div>
     </section>
   )
