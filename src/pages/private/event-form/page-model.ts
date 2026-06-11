@@ -150,10 +150,10 @@ export const useEventFormPageModel = ({
 
   const { mutate: addEvent, isPending: isAddEventLoading } = useMutation({
     mutationFn: (values: EventFormValues) => addEventService(tripId, buildRequestBody(values)),
-    onSuccess() {
+    onSuccess(data) {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Event added successfully'))
-      navigate({ to: '/trips/$tripId/events', params: { tripId } })
+      navigate({ to: '/trips/$tripId/events/$eventId', params: { tripId, eventId: data.itemId } })
     },
     onError(error) {
       errorHandler(error)
@@ -170,7 +170,7 @@ export const useEventFormPageModel = ({
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Event updated successfully'))
-      navigate({ to: '/trips/$tripId/events', params: { tripId } })
+      navigate({ to: '/trips/$tripId/events/$eventId', params: { tripId, eventId: editingEvent?.id ?? '' } })
     },
     onError(error) {
       errorHandler(error)

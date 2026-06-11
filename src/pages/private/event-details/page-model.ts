@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useErrorHandler } from '@/hooks/helpers/use-error-handler'
 import { usePermissions } from '@/hooks/helpers/use-permissions'
+import { markPendingLocalDeletion } from '@/real-time-handlers/events/event-deleted-handler'
 import type {
   AddEventParticipantsService,
   DeleteEventService,
@@ -102,6 +103,9 @@ export const useEventDetailPageModel = ({
       }
       return deleteEventService(tripId, event.id)
     },
+    onMutate: () => {
+      markPendingLocalDeletion(eventId)
+    },
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GetEvents, tripId] })
       toast.success(t('Event removed successfully'))
@@ -139,9 +143,6 @@ export const useEventDetailPageModel = ({
     onSettled() {
       invalidateEventQueries()
     },
-    onSuccess() {
-      toast.success(t('You joined the event'))
-    },
   })
 
   const { mutate: leaveEvent, isPending: isLeavingEvent } = useMutation({
@@ -164,9 +165,6 @@ export const useEventDetailPageModel = ({
     },
     onSettled() {
       invalidateEventQueries()
-    },
-    onSuccess() {
-      toast.success(t('You left the event'))
     },
   })
 

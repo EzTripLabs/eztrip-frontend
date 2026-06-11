@@ -362,6 +362,7 @@ export const translationPtBr: TranslationContract = {
   'AI service temporarily unavailable. Please try again in a few seconds.':
     'Serviço de IA temporariamente indisponível. Tente novamente em alguns segundos.',
   'Register expense': 'Registrar gasto',
+  'This event has just been deleted': 'Este evento acaba de ser excluído',
   // #endregion
   'Delete expense': 'Excluir gasto',
   'Are you sure you want to delete this expense? This action cannot be undone.':
