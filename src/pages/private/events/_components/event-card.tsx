@@ -65,6 +65,7 @@ export const EventCard = ({ event, status, participants }: EventCardProps) => {
       to="/trips/$tripId/events/$eventId"
       from="/trips/$tripId/events"
       params={p => ({ ...p, eventId: event.id })}
+      resetScroll={false}
       className="relative w-full text-left rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-sm bg-card/80 backdrop-blur-sm overflow-hidden border border-border/50 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* Bolha colorida desfocada no canto direito */}

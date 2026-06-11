@@ -8,11 +8,11 @@ type PageHeaderProps<TRouter extends RegisteredRouter = RegisteredRouter, TOptio
   historyGoBackBehavior?: boolean
 }
 
-export function PageHeader({ title, goBackTo = '..', rightComponent, historyGoBackBehavior }: PageHeaderProps) {
+export function PageHeader({ title, goBackTo = '..', rightComponent, historyGoBackBehavior = false }: PageHeaderProps) {
   const router = useRouter()
   const canGoBack = useCanGoBack()
 
-  const goBack = () => (canGoBack ? router.history.back() : router.navigate({ to: goBackTo }))
+  const goBack = () => (canGoBack ? router.history.back() : router.navigate({ to: goBackTo, resetScroll: false }))
 
   return (
     <header className="h-16 w-full grid grid-cols-[4rem_1fr_4rem] items-center border-b border-border">
@@ -23,7 +23,7 @@ export function PageHeader({ title, goBackTo = '..', rightComponent, historyGoBa
       )}
 
       {!historyGoBackBehavior && (
-        <Link to={goBackTo} className="size-16 flex items-center justify-center">
+        <Link to={goBackTo} resetScroll={false} className="size-16 flex items-center justify-center">
           <ArrowLeftIcon className="size-6 shrink-0" />
         </Link>
       )}

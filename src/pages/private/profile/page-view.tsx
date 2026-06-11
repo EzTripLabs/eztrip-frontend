@@ -18,7 +18,7 @@ export const ProfilePageView = ({
   const { t } = useTranslation()
   return (
     <div className="w-full h-full flex flex-col items-center overflow-y-hidden">
-      <PageHeader title={t('Profile')} />
+      <PageHeader title={t('Profile')} historyGoBackBehavior />
 
       <main className="w-full max-w-4xl flex-1 overflow-y-auto p-4 flex flex-col gap-6">
         {userSummary && (
