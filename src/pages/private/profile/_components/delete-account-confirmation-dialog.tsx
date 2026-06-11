@@ -72,10 +72,6 @@ export const DeleteAccountConfirmationDialog = ({
         />
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
-            {t('Cancel')}
-          </Button>
-
           <Button
             variant="destructive"
             onClick={onConfirm}
@@ -83,6 +79,10 @@ export const DeleteAccountConfirmationDialog = ({
             data-testid="delete-account-confirm-button"
           >
             {t('Delete account')}
+          </Button>
+
+          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
+            {t('Cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -337,7 +337,7 @@ export const translationPtBr: TranslationContract = {
   'Add participants': 'Adicionar participantes',
   'No participants in this trip yet.': 'Nenhum participante nesta viagem ainda.',
   'Event details': 'Detalhes do evento',
-  'Linked expenses': 'Despesas vinculadas',
+  'Linked expenses': 'Gastos vinculadas',
   'Event generated successfully': 'Evento gerado com sucesso',
   'Event added successfully': 'Evento adicionado com sucesso',
   'Event updated successfully': 'Evento atualizado com sucesso',
@@ -363,6 +363,8 @@ export const translationPtBr: TranslationContract = {
     'Serviço de IA temporariamente indisponível. Tente novamente em alguns segundos.',
   'Register expense': 'Registrar gasto',
   'This event has just been deleted': 'Este evento acaba de ser excluído',
+  'Delete event': 'Excluir evento',
+  'Are you sure you want to delete this event?': 'Tem certeza que deseja excluir este evento?',
   // #endregion
   'Delete expense': 'Excluir gasto',
   'Are you sure you want to delete this expense? This action cannot be undone.':

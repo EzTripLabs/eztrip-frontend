@@ -246,11 +246,11 @@ const DeleteExpenseDialog = ({
         </DialogHeader>
         <p className="text-sm">{t('Are you sure you want to delete this expense? This action cannot be undone.')}</p>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
-            {t('Cancel')}
-          </Button>
           <Button variant="destructive" onClick={onConfirm} disabled={isDeleting}>
             {t('Delete')}
+          </Button>
+          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
+            {t('Cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>
