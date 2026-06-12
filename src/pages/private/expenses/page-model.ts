@@ -12,6 +12,7 @@ import type { DeleteExpenseService, GetExpensesService } from '@/services/expens
 import type { GetParticipantBudgetService, SetParticipantBudgetService } from '@/services/participants'
 import type { GetTripByIdService } from '@/services/trips'
 import { QueryKeys } from '@/types/query-keys'
+import type { BudgetSummary } from '@/types/trip-types'
 import type { UserSummary } from '@/types/user-types'
 
 export type ExpenseFilter = 'all' | 'mine' | 'private'
@@ -173,13 +174,40 @@ export const useExpensesPageModel = ({
   const { mutate: saveBudget, isPending: isSavingBudget } = useMutation({
     mutationFn: (values: BudgetFormOutput) =>
       setParticipantBudgetService({ tripId, amount: values.amount, currency: values.currency }),
+    onMutate(values, context) {
+      const queryKey = [QueryKeys.GetMyBudget, tripId]
+
+      context.client.cancelQueries({ queryKey })
+
+      const previousData = context.client.getQueryData<BudgetSummary | null>(queryKey)
+
+      context.client.setQueryData<BudgetSummary | null | undefined>(queryKey, oldData => {
+        if (!oldData) {
+          return null
+        }
+
+        return {
+          ...oldData,
+          amount: values.amount,
+          currency: values.currency,
+        }
+      })
+
+      return { queryKey, previousData }
+    },
     onSuccess(_data, _values, _onMutateResult, context) {
-      context.client.invalidateQueries({ queryKey: [QueryKeys.GetTripById, tripId] })
+      context.client.invalidateQueries({ queryKey: [QueryKeys.GetMyBudget, tripId] })
       toast.success(t('Budget saved successfully'))
       setIsBudgetDrawerOpen(false)
       budgetForm.reset()
     },
-    onError: errorHandler,
+    onError(error, _, onMutateResult, context) {
+      if (onMutateResult) {
+        context.client.setQueryData(onMutateResult.queryKey, onMutateResult.previousData)
+      }
+
+      errorHandler(error)
+    },
   })
 
   const handleBudgetSubmit = budgetForm.handleSubmit(values => saveBudget(values))

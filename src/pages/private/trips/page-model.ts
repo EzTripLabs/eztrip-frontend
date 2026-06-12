@@ -66,6 +66,7 @@ export const useTripsPageModel = ({
       trip => trip.destination,
       trip => `${formatDate(trip.startAt)} - ${formatDate(trip.endAt)}`,
     ],
+    sortExtractor: trip => trip.name,
   })
 
   return {
