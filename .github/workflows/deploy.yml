@@ -2,8 +2,6 @@ name: Deploy Frontend to AWS
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["main"]
 
 env:
   S3_BUCKET: eztrip-frontend
