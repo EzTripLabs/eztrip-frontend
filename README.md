@@ -1,145 +1,119 @@
-# EzTrip Frontend
+# EzTrip — Web
 
-A modern React application for trip management built with TypeScript and Vite.
+Interface do **EzTrip**, uma aplicação web para organizar viagens em grupo: convites, permissões, eventos, despesas divididas, lista de bagagem e notificações em tempo real.
 
-## Tech Stack
+Trabalho de conclusão de curso de Análise e Desenvolvimento de Sistemas (FATEC Ipiranga, 2026), desenvolvido em trio. Este repositório é a interface; a API está em [EzTripLabs/eztrip-backend](https://github.com/EzTripLabs/eztrip-backend) e a documentação do TCC em [EzTripLabs/documentation](https://github.com/EzTripLabs/documentation).
 
-- **Framework**: React 19
-- **Build Tool**: Vite 7
-- **Language**: TypeScript 5.9
-- **Routing**: TanStack Router (type-safe routing)
-- **State Management**: 
-  - Zustand (global state)
-  - TanStack Query (server state)
-- **Styling**: 
-  - TailwindCSS 4
-  - Class Variance Authority (component variants)
-  - tailwind-merge (class merging utilities)
-- **Internationalization**: i18next
-- **HTTP Client**: Axios
-- **Code Quality**:
-  - Biome (linting and formatting)
-  - TypeScript strict mode
+`React 19` · `TypeScript` · `Vite` · `TanStack Router` · `TanStack Query` · `Zustand` · `Tailwind CSS 4` · `Radix UI` · `SignalR` · `i18next`
 
-## Architecture & Patterns
+## O que o sistema faz
 
-### MVVM Pattern
-The project follows the Model-View-ViewModel pattern:
-- **Model**: Data and business logic
-- **View**: Pure presentational components
-- **ViewModel**: State management and business logic that connects Model and View
+- **Landing** pública, com termos de uso e política de privacidade.
+- **Conta**: cadastro, confirmação de e-mail, recuperação de senha e login com Google.
+- **Viagens**: listagem, criação, detalhes e configurações.
+- **Convites**: link com QR code, convite por e-mail e tela pública de aceite.
+- **Participantes** e permissões por módulo — quem não é administrador vê só o que foi liberado.
+- **Eventos** da viagem, com tela de detalhe.
+- **Despesas** e orçamento por participante.
+- **Lista de bagagem** colaborativa.
+- **Notificações em tempo real** por SignalR.
+- **Perfil** com edição de dados e avatar com recorte.
+- **Dois idiomas**: português e inglês.
 
-Example structure in `pages/auth/login`:
-```
-login/
-  ├── page.model.ts    # Data models and business logic
-  ├── page.tsx         # ViewModel component
-  └── page.view.tsx    # Pure presentational component
-```
+## Arquitetura
 
-### Project Structure
+Cada página segue MVVM, com três arquivos: `page.model.ts` (dados e regras), `page.tsx` (ligação com o estado) e `page.view.tsx` (componente sem lógica). O componente visual recebe tudo por props, então dá para olhar uma tela e saber o que ela mostra sem seguir efeito colateral.
 
 ```
 src/
-├── components/        # Shared UI components
-├── i18n/             # Internationalization files
-├── lib/              # Core configurations and utilities
-├── pages/            # Application routes and pages
-├── services/         # API and external services
-├── stores/           # Global state management
-├── types/            # TypeScript type definitions
-└── utils/            # Utility functions
+  pages/
+    public/         landing, convite, termos, privacidade
+    private/        viagens, eventos, despesas, bagagem, participantes, perfil
+    auth/           login, cadastro, confirmação, recuperação
+  components/       UI compartilhada
+  services/         cliente HTTP e serviços por domínio
+  stores/           estado global de UI (Zustand)
+  real-time-handlers/  um handler por mensagem do SignalR
+  hooks/            hooks reutilizáveis
+  i18n/             pt-br, en-us e o contrato de tradução
+  lib/              configuração de query client, i18n e utilitários
 ```
 
-#### Key Files & Directories
+```mermaid
+flowchart LR
+  P[Página .view] --> V[page.tsx]
+  V --> Q[TanStack Query]
+  V --> Z[Zustand]
+  Q --> H[services/http-client]
+  H --> A[API .NET]
+  A -. SignalR .-> R[real-time-handlers]
+  R --> Q
+```
 
-- `routes.tsx`: Application routing configuration
-- `root-component.tsx`: Root React component
-- `services/http-client.ts`: Axios configuration and interceptors
-- `lib/query-client.ts`: TanStack Query configuration
-- `lib/i18n.ts`: i18next setup and configuration
+## Decisões
 
-### Styling System
+**MVVM por página, não componente gigante.** A separação entre modelo, ligação e view deixa a regra testável sem renderizar, e a view reaproveitável. O custo é mais arquivos por tela — aceitável num projeto em que a mesma tela precisa de permissão, tempo real e dois idiomas.
 
-The project uses a modern styling approach with:
+**TanStack Query para estado do servidor, Zustand só para UI.** Dado que vem da API tem cache, invalidação e refetch; o que é escolha de tela (aba aberta, filtro) fica no Zustand. Misturar os dois é o caminho mais curto para cache inconsistente.
 
-1. **TailwindCSS**
-   - Utility-first CSS framework
-   - Custom configurations in `tailwind.config.js`
-   - Responsive design utilities
+**TanStack Router com rotas tipadas.** Parâmetro de rota e busca são verificados em tempo de compilação; link quebrado vira erro de build, não tela em branco.
 
-2. **Component Styling**
-   - Using `class-variance-authority` for component variants
-   - `tailwind-merge` for class conflicts resolution
-   - Type-safe component styling
+**React Hook Form com Zod.** O mesmo schema valida o formulário e tipa o payload. Erro de validação aparece antes de qualquer requisição.
 
-### Development Tools
+**Radix UI com Tailwind e CVA.** Componente acessível por padrão (foco, teclado, ARIA) e variante de estilo declarada em vez de espalhada por classes condicionais.
 
-- **Development Server**: `pnpm dev`
-- **Type Checking**: `pnpm check-types`
-- **Code Formatting**: `pnpm format`
-- **Linting**: `pnpm lint`
-- **Production Build**: `pnpm build`
+**i18n com contrato tipado.** `translation-contract.ts` define o conjunto de chaves; `pt-br` e `en-us` precisam cobri-lo inteiro, ou o TypeScript quebra. Tradução faltando deixa de ser bug em produção.
 
-### Best Practices
+**SignalR tratado por handler.** Cada mensagem do servidor tem um arquivo em `real-time-handlers`, que atualiza o cache do Query. O componente não sabe que existe WebSocket.
 
-1. **Type Safety**
-   - Strict TypeScript configuration
-   - Type-safe routing with TanStack Router
-   - Type-safe translations
+**Biome no lugar de ESLint e Prettier.** Uma ferramenta, uma configuração, e o mesmo comando no CI e no pre-commit via Husky.
 
-2. **Code Organization**
-   - Feature-based folder structure
-   - Clear separation of concerns (MVVM)
-   - Shared components and utilities
+**nginx com proxy para a API.** O mesmo container serve o SPA e encaminha `/api`, com os cabeçalhos de upgrade que o SignalR exige — sem CORS no navegador.
 
-3. **State Management**
-   - Server state with TanStack Query
-   - Global state with Zustand
-   - Component-level state with React hooks
+## Como rodar
 
-4. **Performance**
-   - Code splitting by routes
-   - Optimized builds with Vite
-   - React Query caching
+Pré-requisitos: Node 24, pnpm 11 e a API rodando (http://localhost:5000).
 
-## Getting Started
-
-1. Install dependencies:
 ```bash
 pnpm install
-```
-
-2. Copy ```.env.example```, paste and rename it to ```.env```
-
-3. Start development server:
-```bash
+cp .env.example .env    # VITE_API_URL=http://localhost:5000
 pnpm dev
 ```
 
-4. Build for production:
+A aplicação sobe em http://localhost:5173.
+
+| Comando | O que faz |
+| --- | --- |
+| `pnpm dev` | Servidor de desenvolvimento |
+| `pnpm build` | Checagem de tipos e build de produção |
+| `pnpm test` | Testes com Vitest |
+| `pnpm lint` | Biome check |
+| `pnpm check-types` | `tsc -b` |
+
+Para subir em container, o `Dockerfile` gera a imagem com nginx; no compose da organização, o proxy aponta para o serviço `api`.
+
+## Testes
+
 ```bash
-pnpm build
+pnpm test
 ```
 
-## Development Guidelines
+Vitest com Testing Library, cobrindo componentes e hooks.
 
-1. **Naming Conventions**
-   - Components: PascalCase
-   - Files: kebab-case
-   - Variables/Functions: camelCase
+## Deploy
 
-2. **Code Style**
-   - Follow Biome's formatting rules
-   - Use TypeScript strict mode
-   - Document complex logic
+| Workflow | O que faz |
+| --- | --- |
+| `validations.yml` | Formatação, lint, tipos e testes em pull request |
+| `deploy.yml` | Build, envio para o S3 e invalidação do CloudFront |
+| `app-publish.yml` | Imagem publicada no GHCR |
 
-3. **Component Structure**
-   - Follow MVVM pattern for pages
-   - Keep components focused and reusable
-   - Use TypeScript types for props
+## Limites conhecidos
 
-4. **State Management**
-   - Use TanStack Query for API data
-   - Zustand for global UI state
-   - React state for component-level state
+- SPA estática: sem SSR e sem renderização no servidor.
+- Sem PWA nem cache offline.
+- Sem teste de ponta a ponta; a cobertura é de componente e hook.
+
+## Licença
+
+Ver [LICENSE](LICENSE).
